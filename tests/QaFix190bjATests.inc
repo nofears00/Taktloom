@@ -1,5 +1,5 @@
 // Round 190bj: fixes for QA 190bh (/mnt/e/lynx-work/qa190bh/BUGS.md) in round 190bf's areas: B3 (Disk recording format
-// one take late), B4 ("Open" on LYNX SHARE), B8 (stage and preview rows), B9 (the held row in the key help).
+// one take late), B4 ("Open" on Taktloom), B8 (stage and preview rows), B9 (the held row in the key help).
 // Needs PluginDb190baTests.inc (plugindb190ba helpers) before it.
 
 #include "core/FruityDance.h"
@@ -55,7 +55,7 @@ TEST (qafix190bj_take_format_changes_before_the_first_sample)
     fs::remove_all (dir, ec);
 }
 
-// B4: "Open" on the Browser's own groups opens their folder: LYNX SHARE = Effects/LYNX SHARE (not Installed/Effects)
+// B4: "Open" on the Browser's own groups opens their folder: Taktloom = Effects/Taktloom (not Installed/Effects)
 TEST (qafix190bj_group_folders)
 {
     using namespace plugindb190ba;
@@ -63,17 +63,17 @@ TEST (qafix190bj_group_folders)
     lynx::plugindb::State state;
     lynx::plugindb::refresh (t.root, plugins(), state);
     auto same = [] (const std::string& a, const fs::path& b) { return fs::path ((const char8_t*) a.c_str()) == b; };
-    CHECK (same (lynx::plugindb::groupFolder (t.root, false, "LYNX"), t.fx ("LYNX SHARE")));
+    CHECK (same (lynx::plugindb::groupFolder (t.root, false, "LYNX"), t.fx ("Taktloom")));
     CHECK (same (lynx::plugindb::groupFolder (t.root, false, "FL engines"), u8 (t.root) / "Installed/Effects/FL engines"));
     CHECK (same (lynx::plugindb::groupFolder (t.root, false, ""), u8 (t.root) / "Installed/Effects"));
     CHECK (same (lynx::plugindb::groupFolder (t.root, true, "FL engines"), u8 (t.root) / "Installed/Generators/FL engines"));
-    // no LYNX SHARE folder of generators here (Sytrus is FL's): their Installed entries; a format folder that is not there:
+    // no Taktloom folder of generators here (Sytrus is FL's): their Installed entries; a format folder that is not there:
     // Installed of the kind
     CHECK (same (lynx::plugindb::groupFolder (t.root, true, "LYNX"), u8 (t.root) / "Installed/Generators"));
     CHECK (same (lynx::plugindb::groupFolder (t.root, true, "VFX"), u8 (t.root) / "Installed/Generators"));
-    // the user moved every LYNX SHARE effect away and removed the folder: the Installed LYNX entries
-    fs::rename (t.fx ("LYNX SHARE/Facet EQ.lynxplugin"), t.fx ("Facet EQ.lynxplugin"));
-    fs::remove (t.fx ("LYNX SHARE"));
+    // the user moved every Taktloom effect away and removed the folder: the Installed LYNX entries
+    fs::rename (t.fx ("Taktloom/Facet EQ.lynxplugin"), t.fx ("Facet EQ.lynxplugin"));
+    fs::remove (t.fx ("Taktloom"));
     CHECK (same (lynx::plugindb::groupFolder (t.root, false, "LYNX"), u8 (t.root) / "Installed/Effects/LYNX"));
 }
 

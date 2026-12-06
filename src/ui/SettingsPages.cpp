@@ -1,3 +1,4 @@
+#include "CrashReporter.h"
 #include "ui/AutoLookEditor.h"
 #include "ui/KeyText.h" // round 190uv (issue #393)
 #include "ui/RemoteControl.h"
@@ -215,7 +216,7 @@ public:
         add (remoteTitle);
         add (remoteControl);
         add (remoteStatus);
-        toggle (remoteControl, tr ("Let other apps on this PC control LYNX (Remote API)"), options.remoteControl, // (owner wording, 11-25)
+        toggle (remoteControl, tr ("Let other apps on this PC control Taktloom (Remote API)"), options.remoteControl, // (owner wording, 11-25)
                 [this] (bool on) { options.remoteControl = on; });
         remoteControl.setEnabled (hooks.setGeneral != nullptr);
         remoteControl.setTooltip (tr ("Allows authenticated local applications to read and edit this project."));
@@ -627,9 +628,10 @@ public:
         crashBox.addItem (tr ("Never send"), 3);
         crashBox.setSelectedId (juce::jlimit (0, 2, options.crashReports) + 1, juce::dontSendNotification);
         crashBox.onChange = [this] { change ([&] { options.crashReports = crashBox.getSelectedId() - 1; }); };
-        styleNote (crashNote, tr ("A report holds Taktloom's version, your system and audio device, the crash or freeze file and the last steps, without "
-                                  "your name, file names or projects. It goes to lynx-share.com only with your consent (Help > Report a problem... "
-                                  "sends one by hand)."));
+        crashBox.setEnabled (crashreporter::canUpload());
+        styleNote (crashNote, crashreporter::canUpload()
+                                 ? tr ("A crash report includes system information, an error log, and recent actions.")
+                                 : tr ("Review a local crash report under Help > Report a problem, then choose whether to file a GitHub issue."));
 
         // round 166b: the update check (ui/Updater.h); the Store build has none (the Store updates it)
         toggle (checkUpdates, tr ("Check for updates automatically"), options.checkUpdates, [this] (bool on) { options.checkUpdates = on; });

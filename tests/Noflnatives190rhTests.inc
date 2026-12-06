@@ -445,7 +445,7 @@ TEST (noflnatives190rh_flp_export_names_nothing_of_lynx)
         const auto project = flpexport::toProject (song, options, report);
         int notes = 0, own = 0;
         for (const auto& n : report.notes)
-            notes += n.find ("LYNX SHARE's own") != std::string::npos ? 1 : 0;
+            notes += n.find ("Taktloom's own") != std::string::npos ? 1 : 0;
         for (std::size_t i = 0; i < song.channels.size() && i < project.channels.size(); ++i)
         {
             const auto& st = song.channels[i].pluginState;

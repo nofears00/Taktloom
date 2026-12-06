@@ -11029,7 +11029,7 @@ juce::AlertWindow* MainComponent::buildSaveCopyWindow (const juce::String& json,
 {
     // round 190hq (B20): the release, and what the copy loses there (worked out again for each release)
     const auto releases = olderlynx::releases();
-    auto* w = new juce::AlertWindow (tr ("Save a copy for an older LYNX"),
+    auto* w = new juce::AlertWindow (tr ("Save a copy for an older version"),
                                      tr ("The copy opens in the release you pick. The open project stays as it is."), juce::MessageBoxIconType::NoIcon);
     juce::StringArray names;
     for (const auto& r : releases)
@@ -13109,7 +13109,7 @@ juce::PopupMenu MainComponent::buildBarMenu (int barIndex, const juce::String&)
             workflowextras::setExtra ("file.alwaysCollect", ! saveextras::alwaysCollect());
         });
         menu.addItem (tr ("Save as template..."), [this] { saveAsTemplate(); });
-        menu.addItem (tr ("Save a copy for an older LYNX..."), [this] { saveCopyForOlder(); }); // (round 190hq, LYNX extra)
+        menu.addItem (tr ("Save a copy for an older version..."), [this] { saveCopyForOlder(); }); // (round 190hq, LYNX extra)
         // round 190og (FLM coverage app-0003, LYNX extra: FL Studio writes no .flm): the song for FL Studio Mobile, with
         // what the copy loses listed first (ui/FlmExportDialog.h)
         menu.addItem (tr ("Save a copy as FL Studio Mobile project (.flm)..."), [this] {
@@ -13562,7 +13562,7 @@ juce::PopupMenu MainComponent::buildBarMenu (int barIndex, const juce::String&)
         }
         // round 190fq (LYNX's own): an optional way to donate, next to About in every layout; it never unlocks anything
         menu.addItem (tr ("Support upstream development..."), [] { support::showSupportWindow(); });
-        menu.addItem (brand::isTaktloom ? tr ("About Taktloom") : tr ("About Taktloom"), [this] { showAboutWindow(); });
+        menu.addItem (tr ("About Taktloom"), [this] { showAboutWindow(); });
     }
 
     return menu;
@@ -13640,7 +13640,7 @@ void MainComponent::applyMacMenu (bool install)
     chordOfShortcutText.clear(); // (the key map may have changed)
     if (appleMenuItems.getNumItems() == 0)
     {
-        appleMenuItems.addItem (brand::isTaktloom ? tr ("About Taktloom") : tr ("About Taktloom"), [this] { showAboutWindow(); });
+        appleMenuItems.addItem (tr ("About Taktloom"), [this] { showAboutWindow(); });
         appleMenuItems.addSeparator();
         // macOS's place and key for an app's settings (⌘,)
         juce::PopupMenu::Item settings (tr ("Settings..."));

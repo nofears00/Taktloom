@@ -79,7 +79,7 @@ public:
     {
         auto& host = engine.getPluginHost();
 
-        title.setText (brand::isTaktloom ? tr ("Welcome to Taktloom") : tr ("Welcome to Taktloom"), juce::dontSendNotification);
+        title.setText (tr ("Welcome to Taktloom"), juce::dontSendNotification);
         title.setFont (theme::font (theme::type::display, true));
         title.setColour (juce::Label::textColourId, theme::colour::textPrimary);
         intro.setText (tr ("A few things to get started. Everything here can be changed later (Options > Setup wizard)."),

@@ -27,3 +27,5 @@ The executable or app bundle is under `build/Taktloom_artefacts/Release`.
 ## License and credits
 
 Taktloom is based on [LYNX SHARE](https://github.com/Ka1-S/LYNX-SHARE) by Ka1-S and contributors. See the [GNU AGPL-3.0 license](LICENSE) and [third-party notices](THIRD_PARTY.md). The inherited changelog and website archive document the upstream project.
+
+[Support upstream development](https://ko-fi.com/lynxshare) · [Privacy](PRIVACY.md)

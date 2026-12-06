@@ -6716,7 +6716,8 @@ public:
 
         const auto session = lynx::crashreporter::parseSession (uncleanSessionText);
         auto* devices = engine != nullptr ? &engine->getDeviceManager() : nullptr;
-        const auto action = lynx::crashreport::actionFor (lynx::crashreporter::consent());
+        const auto action = lynx::crashreporter::canUpload() ? lynx::crashreport::actionFor (lynx::crashreporter::consent())
+                                                             : lynx::crashreport::Action::askUser;
         lynx::crashreporter::retryPending();
         if (action == lynx::crashreport::Action::askUser)
         {

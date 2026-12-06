@@ -1,7 +1,7 @@
 // Round 190fq: an optional, low-key way to donate (LYNX's own; FL has nothing like it). The rules of the start-up
 // support note (core/SupportNote.h): the 10th start shows it, "Not now" waits 30 more starts, "Don't show again" and
 // the Settings box off mean never, test / CI runs never count or show it. The donation page is one constant
-// (core/Links.h) used everywhere; Help › Support LYNX SHARE... is in the Help menu of every layout. The app side
+// (core/Links.h) used everywhere; Help › Support upstream development... is in the Help menu of every layout. The app side
 // (the card in the window, the menus of the three layouts, the windows) is checked by LYNX --donateshot.
 #include "core/Links.h"
 #include "core/SupportNote.h"
@@ -191,15 +191,15 @@ TEST (donate190fq_help_has_support_next_to_about_in_every_layout)
     // the Help menu is one branch for the three layouts (Pattern, Clip-launch, Simple): the item sits right above
     // About, outside the Simple-only block at the menu's top (LYNX --donateshot checks the built menus of all three)
     const auto ui = donate190fq::fileText ("src/ui/MainComponent.cpp");
-    const auto item = ui.find ("menu.addItem (tr (\"Support LYNX SHARE...\"), [] { support::showSupportWindow(); });\n        menu.addItem (tr (\"About LYNX SHARE\")");
+    const auto item = ui.find ("menu.addItem (tr (\"Support upstream development...\"), [] { support::showSupportWindow(); });\n        menu.addItem (tr (\"About Taktloom\")");
     CHECK (item != std::string::npos);
-    CHECK (donate190fq::count (ui, "tr (\"Support LYNX SHARE...\")") == 1);
+    CHECK (donate190fq::count (ui, "tr (\"Support upstream development...\")") == 1);
     const auto simpleOnly = ui.rfind ("if (layoutStyle == layoutstyle::Style::simple && simpleWorkflow != nullptr)", item);
     const auto blockEnd = ui.find ("menu.addItem (tr (\"Shortcuts\")", simpleOnly);
     CHECK (simpleOnly != std::string::npos && blockEnd != std::string::npos && blockEnd < item);
     CHECK (ui.find ("layoutStyle", blockEnd) > item); // (no layout condition between the common items and it)
     // the About window's button opens the same window (round 190sw: in MainComponent::showAboutWindow, which the Mac
     // application menu's About uses too)
-    CHECK (ui.find ("if (result == 2) // \"Support LYNX SHARE\"\n                                     support::showSupportWindow();") != std::string::npos);
-    CHECK (ui.find ("menu.addItem (tr (\"About LYNX SHARE\"), [this] { showAboutWindow(); });") != std::string::npos);
+    CHECK (ui.find ("if (result == 2) // \"Support upstream development\"\n                                     support::showSupportWindow();") != std::string::npos);
+    CHECK (ui.find ("menu.addItem (tr (\"About Taktloom\"), [this] { showAboutWindow(); });") != std::string::npos);
 }

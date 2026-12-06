@@ -526,6 +526,8 @@ Uploader& uploader()
 }
 } // namespace
 
+bool canUpload() { return endpoint().isNotEmpty(); }
+
 void send (const juce::String& json, const juce::String& id, std::function<void (bool, const juce::String&)> done)
 {
     pendingFolder().createDirectory();
@@ -596,8 +598,8 @@ public:
         ui::dialog::styleTitle (titleLabel);
         addAndMakeVisible (titleLabel);
 
-        const auto canUpload = endpoint().isNotEmpty();
-        settingsui::styleLabel (message, ! canUpload ? (manual ? tr ("Review the report and open GitHub to file an issue.")
+        const auto uploadingEnabled = canUpload();
+        settingsui::styleLabel (message, ! uploadingEnabled ? (manual ? tr ("Review the report and open GitHub to file an issue.")
                                                                : tr ("Taktloom closed unexpectedly last time.") + "\n\n" + notice)
                                                : manual ? tr ("Describe what happened. Taktloom adds its version, your system (operating system, CPU, graphics "
                                                      "card, audio device) and, if you want, the newest crash / freeze files and this session's last "
@@ -650,7 +652,7 @@ public:
         for (auto* b : { &sendButton, &showButton, &cancelButton, &githubButton, &folderButton })
             addAndMakeVisible (*b);
 
-        if (! canUpload)
+        if (! uploadingEnabled)
         {
             sendButton.setVisible (false);
             always.setEnabled (false);

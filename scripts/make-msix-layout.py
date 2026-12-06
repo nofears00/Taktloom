@@ -20,12 +20,10 @@ import shutil
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-# Taktloom's identity in Partner Center (Product identity; family name KA1WARE.LYNXSHARE_sj8hjwabzpdr8, Store ID
-# 9NQRFBFDCX6N): the defaults, so a local package matches the release workflow's (whose repository variables hold
-# the same values)
-DEFAULT_NAME = "KA1WARE.LYNXSHARE"
-DEFAULT_PUBLISHER = "CN=BACBB786-A595-4AC3-9807-A70EAA268E4C"
-DEFAULT_DISPLAY = "KA1WARE"
+# Default identity for local packages. Store builds provide their reserved identity through the repository variables.
+DEFAULT_NAME = "nofears00.Taktloom"
+DEFAULT_PUBLISHER = "CN=Taktloom"
+DEFAULT_DISPLAY = "Taktloom"
 UNSIGNED_OID = "OID.2.25.311729368913984317654407730594956997722=1"
 APP_FILES = ("Taktloom.exe", "lynx-asio.dll", "onnxruntime.dll", "LYNX-bridge32.exe")  # (lynx-asio32.dll is for registering with 32-bit hosts: not in the package)
 

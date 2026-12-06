@@ -161,7 +161,7 @@ TEST (fl190bf_root_entries_and_menu_views)
     std::vector<std::string> names;
     for (const auto& f : tree)
         names.push_back (f.name);
-    CHECK (names == (std::vector<std::string> { "LYNX SHARE", "Dynamics" })); // "Empty" is left out (FL: hidden in menus)
+    CHECK (names == (std::vector<std::string> { "Taktloom", "Dynamics" })); // "Empty" is left out (FL: hidden in menus)
     CHECK (state.folders.effects.count ("Empty") == 1); // (the Browser still has it)
     // Simple: every plugin once
     auto all = pc::allItems (tree);

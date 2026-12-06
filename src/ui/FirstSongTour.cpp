@@ -434,7 +434,7 @@ public:
         setComponentID ("tour.welcome");
         setWantsKeyboardFocus (true);
         getProperties().set ("lynxKeepsKeys", true); // (round 190fc: Esc and its options' keys while it is up)
-        title.setText (brand::isTaktloom ? tr ("Welcome to Taktloom") : tr ("Welcome to Taktloom"), juce::dontSendNotification);
+        title.setText (tr ("Welcome to Taktloom"), juce::dontSendNotification);
         ui::dialog::styleTitle (title); // (round 190jp: the one dialog title, design190ia SG-20)
         // round 190hw: what this workflow is, then the question (two lines: wrapped, never squeezed)
         subtitle.setText (tr ("The Simple workflow: tracks and a timeline, loops, pads and quick recording, all in one window. What would you like to do?"), juce::dontSendNotification);

@@ -22,11 +22,11 @@
     </p>
   </description>
   <launchable type="desktop-id">com.nofears00.taktloom.desktop</launchable>
-  <icon type="stock">lynx</icon>
-  <url type="homepage">https://lynx-share.com</url>
-  <url type="bugtracker">https://github.com/Ka1-S/LYNX-SHARE/issues</url>
-  <url type="vcs-browser">https://github.com/Ka1-S/LYNX-SHARE</url>
-  <developer id="com.lynx_share">
+  <icon type="stock">taktloom</icon>
+  <url type="homepage">https://github.com/nofears00/Taktloom</url>
+  <url type="bugtracker">https://github.com/nofears00/Taktloom/issues</url>
+  <url type="vcs-browser">https://github.com/nofears00/Taktloom</url>
+  <developer id="com.nofears00.taktloom">
     <name>Taktloom contributors</name>
   </developer>
   <categories>

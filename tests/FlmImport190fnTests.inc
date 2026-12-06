@@ -269,7 +269,7 @@ TEST (flm190fn_flp_mobile_rack_left_as_stand_in_when_not_rebuilt)
         const auto s = importFlp (flm190fn::flpWithRack (state), o);
         CHECK (s.channels.size() == 1 && s.channels.front().instrument == InstrumentKind::synth);
         CHECK (s.channels.size() == 1 && s.channels.front().mixerTrack == 3);
-        CHECK (report.unsupported.count (line + "; played with a LYNX SHARE synth preset") == 1);
+        CHECK (report.unsupported.count (line + "; played with a Taktloom synth preset") == 1);
         CHECK (report.converted.empty());
     };
     // a drum kit, an Arpeggiator, a state that is not a rack (round 190jv: two instruments, an effect first and the note

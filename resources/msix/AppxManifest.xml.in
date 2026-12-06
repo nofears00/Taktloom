@@ -3,9 +3,7 @@
   Taktloom's MSIX package manifest for the Microsoft Store (round 165n, docs/STORE.md).
   scripts/make-msix-layout.py fills the @...@ fields: the identity comes from Partner Center (Product identity page),
   through the repository variables MSIX_IDENTITY_NAME, MSIX_PUBLISHER and MSIX_PUBLISHER_DISPLAY, and the display
-  Store name (Properties/DisplayName) must be the name reserved there (MSIX_DISPLAY_NAME, default "Taktloom":
-  "Taktloom" was taken). Since v0.1.20 the product is Taktloom everywhere: Start menu, taskbar and the app say it too
-  (VisualElements DisplayName / ShortName); the Application Id, Taktloom.exe and the data folders keep "Taktloom".
+  In a Store submission, MSIX_DISPLAY_NAME must match the name reserved in Partner Center.
 -->
 <Package
   xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"

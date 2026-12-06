@@ -19,6 +19,7 @@
 
 namespace lynx::crashreporter
 {
+bool canUpload();
 crashreport::Consent consent();
 void setConsent (crashreport::Consent);
 

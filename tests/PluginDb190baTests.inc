@@ -38,7 +38,7 @@ inline std::vector<lynx::plugindb::Plugin> plugins()
     return {
         P { "lynx:fx:Fruity Limiter", "Fruity Limiter", "FL engines", false, true, "Dynamics" },
         P { "lynx:fx:Maximus", "Maximus", "FL engines", false, true, "Dynamics" },
-        P { "lynx:fx:Facet EQ", "Facet EQ", "LYNX", false, true, "LYNX SHARE" },
+        P { "lynx:fx:Facet EQ", "Facet EQ", "LYNX", false, true, "Taktloom" },
         P { "lynx:gen:Sytrus", "Sytrus", "FL engines", true, true, "Synth classic" },
         P { "VST3-ProQ-1234", "Pro-Q 3", "VST3", false, false, "" },
         P { "VST-ProQ-99", "Pro-Q 3", "VST", false, false, "" },
@@ -107,7 +107,7 @@ TEST (plugindb190ba_first_run_makes_the_tree_from_the_settings)
     CHECK (t.has (t.fx ("Stock/Dynamics/Maximus.lynxplugin")));
     CHECK (t.has (t.fx ("Third party/Pro-Q 3.lynxplugin")));
     CHECK (t.has (t.fx ("Dynamics/1_Limiter.lynxplugin"))); // the renamed one under its name, in its default folder
-    CHECK (t.has (t.fx ("LYNX SHARE/Facet EQ.lynxplugin")));
+    CHECK (t.has (t.fx ("Taktloom/Facet EQ.lynxplugin")));
     CHECK (t.has (t.gen ("Synth classic/Sytrus.lynxplugin")));
     CHECK (fs::is_directory (t.gen ("Empty one")));
     CHECK (t.has (u8 (t.root) / "database.index") && t.has (u8 (t.root) / "Read me.txt"));
@@ -142,7 +142,7 @@ TEST (plugindb190ba_changes_made_in_the_file_manager_are_respected)
     fs::copy_file (u8 (t.root) / "Installed/Effects/VST3/Pro-Q 3.lynxplugin", t.fx ("3rd Party/\xe6\x97\xa5\xe6\x9c\xac EQ/Pro-Q 3.lynxplugin"));
     // a rename, a delete, an empty folder
     fs::rename (t.fx ("Dynamics/Fruity Limiter.lynxplugin"), t.fx ("Dynamics/1_Limiter.lynxplugin"));
-    fs::remove (t.fx ("LYNX SHARE/Facet EQ.lynxplugin"));
+    fs::remove (t.fx ("Taktloom/Facet EQ.lynxplugin"));
     fs::create_directories (t.gen ("Later"));
 
     auto r = lynx::plugindb::refresh (t.root, plugins(), state);
@@ -180,10 +180,10 @@ TEST (plugindb190ba_changes_made_in_the_file_manager_are_respected)
 
     // a plugin that is new to LYNX gets its entry in its default folder; one that left keeps its file
     auto more = plugins();
-    more.push_back ({ "lynx:fx:New One", "New One", "LYNX", false, true, "LYNX SHARE" });
+    more.push_back ({ "lynx:fx:New One", "New One", "LYNX", false, true, "Taktloom" });
     more.erase (more.begin()); // Fruity Limiter (e.g. the FL engines' data is not there now)
     r = lynx::plugindb::refresh (t.root, more, state);
-    CHECK (r.created == 1 && t.has (t.fx ("LYNX SHARE/New One.lynxplugin")) && t.has (t.fx ("Dynamics/1_Limiter.lynxplugin")));
+    CHECK (r.created == 1 && t.has (t.fx ("Taktloom/New One.lynxplugin")) && t.has (t.fx ("Dynamics/1_Limiter.lynxplugin")));
     CHECK (! t.has (u8 (t.root) / "Installed/Effects/FL engines/Fruity Limiter.lynxplugin") && t.has (u8 (t.root) / "Installed/Effects/LYNX/New One.lynxplugin"));
     lynx::plugindb::refresh (t.root, plugins(), state);
     CHECK (state.names.at ("lynx:fx:Fruity Limiter") == "1_Limiter");
@@ -256,7 +256,7 @@ TEST (plugindb190ba_changes_made_in_lynx_go_to_the_tree)
     CHECK (! state.folders.of.count ("VST3-ProQ-1234") && ! state.folders.effects.count ("Mixing"));
 
     // a plugin taken out in the file manager comes back when it is filed in LYNX
-    fs::remove (t.fx ("LYNX SHARE/Facet EQ.lynxplugin"));
+    fs::remove (t.fx ("Taktloom/Facet EQ.lynxplugin"));
     lynx::plugindb::refresh (t.root, all, state);
     CHECK (state.folders.hidden.count ("lynx:fx:Facet EQ"));
     edit ([] (lynx::plugindb::State& s) { lynx::plugincatalog::moveToFolder (s.folders, false, "lynx:fx:Facet EQ", "Back"); });
@@ -284,7 +284,7 @@ TEST (plugindb190ba_odd_trees)
         std::ofstream junk (t.fx ("A/broken.lynxplugin"));
         junk << "not an entry";
     }
-    fs::rename (t.fx ("LYNX SHARE/Facet EQ.lynxplugin"), t.fx ("Facet EQ.lynxplugin"));
+    fs::rename (t.fx ("Taktloom/Facet EQ.lynxplugin"), t.fx ("Facet EQ.lynxplugin"));
     fs::create_directories (t.fx ("1/2/3/4/5/6"));
     fs::copy_file (u8 (t.root) / "Installed/Effects/VST3/Pro-Q 3.lynxplugin", t.fx ("1/2/3/4/5/6/Pro-Q 3.lynxplugin"));
     const auto r = lynx::plugindb::refresh (t.root, plugins(), state);

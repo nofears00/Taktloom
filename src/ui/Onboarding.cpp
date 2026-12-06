@@ -329,7 +329,7 @@ public:
     {
         const auto card = getLocalBounds().toFloat();
         ui::dialog::paintFrame (g, card, ui::dialog::Kind::overlay, true);
-        ui::dialog::paintTitle (g, getLocalBounds(), brand::isTaktloom ? tr ("Welcome to Taktloom") : tr ("Welcome to Taktloom"));
+        ui::dialog::paintTitle (g, getLocalBounds(), tr ("Welcome to Taktloom"));
         auto body = getLocalBounds().withTrimmedTop (titleRow + 1).reduced (pad, 0);
         body.removeFromTop (14);
         g.setColour (cardText());

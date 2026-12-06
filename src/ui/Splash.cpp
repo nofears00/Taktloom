@@ -300,42 +300,24 @@ void drawSplashFrame (juce::Graphics& g, const SplashFrame& frame)
         g.setOpacity (1.0f);
     }
 
-    // "Taktloom" (v0.1.20 rename): "LYNX" big, "SHARE" under it in the accent colour, spaced out to the same
-    // width; the letters slide in one after another
     {
-        const juce::String word ("LYNX"), word2 ("SHARE");
-        const auto& big = fonts[0];
-        const auto& small = fonts[1];
-        const auto left = 300.0f;
-        const auto baseline = 150.0f, baseline2 = 188.0f;
-
-        auto lynxWidth = 0.0f;
+        const juce::String word ("Taktloom");
+        const auto& typeface = fonts[0];
+        const auto baseline2 = 188.0f;
+        const auto baseline = 163;
+        auto x = 300.0f;
+        g.setFont (typeface);
         for (int i = 0; i < word.length(); ++i)
-            lynxWidth += juce::GlyphArrangement::getStringWidth (big, word.substring (i, i + 1)) + 3.0f;
-        lynxWidth -= 3.0f;
-        auto shareWidth = 0.0f;
-        for (int i = 0; i < word2.length(); ++i)
-            shareWidth += juce::GlyphArrangement::getStringWidth (small, word2.substring (i, i + 1));
-        const auto tracking = juce::jmax (2.0f, (lynxWidth - shareWidth) / (float) juce::jmax (1, word2.length() - 1));
-
-        const auto drawWord = [&] (const juce::String& w, const juce::Font& f, float y, float gap, double start, juce::Colour c)
         {
-            g.setFont (f);
-            auto x = left;
-            for (int i = 0; i < w.length(); ++i)
+            const auto letter = word.substring (i, i + 1);
+            const auto progress = (float) easeOutCubic ((t - 0.50 - 0.075 * i) / 0.30);
+            if (progress > 0.0f)
             {
-                const auto letter = w.substring (i, i + 1);
-                const auto p = (float) easeOutCubic ((t - start - 0.075 * i) / 0.30);
-                if (p > 0.0f)
-                {
-                    g.setColour (c.withMultipliedAlpha (p));
-                    g.drawSingleLineText (letter, juce::roundToInt (x + (1.0f - p) * 26.0f), juce::roundToInt (y));
-                }
-                x += juce::GlyphArrangement::getStringWidth (f, letter) + gap;
+                g.setColour (colour::textPrimary.withMultipliedAlpha (progress));
+                g.drawSingleLineText (letter, juce::roundToInt (x + (1.0f - progress) * 26.0f), baseline);
             }
-        };
-        drawWord (word, big, baseline, 3.0f, 0.50, colour::textPrimary);
-        drawWord (word2, small, baseline2, tracking, 0.68, colour::accent);
+            x += juce::GlyphArrangement::getStringWidth (typeface, letter) + 2.0f;
+        }
 
         // an accent underline that grows after the words
         const auto line = (float) easeOutCubic ((t - 0.95) / 0.35);

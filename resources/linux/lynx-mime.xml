@@ -3,7 +3,7 @@
   <mime-type type="application/x-lynx-project">
     <comment>Taktloom project</comment>
     <comment xml:lang="pt_BR">Projeto do Taktloom</comment>
-    <icon name="lynx"/>
+    <icon name="taktloom"/>
     <glob pattern="*.lynx"/>
   </mime-type>
 </mime-info>

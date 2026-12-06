@@ -31,7 +31,7 @@ add-extensions:
     add-ld-path: lib
     merge-dirs: clap;lv2;vst;vst3
 modules:
-  - name: lynx
+  - name: taktloom
     buildsystem: simple
     sources:
       - type: dir
@@ -45,16 +45,16 @@ modules:
       - install -Dm755 -t /app/bin stage/Taktloom stage/libonnxruntime.so.*
       - install -Dm644 stage/taktloom.desktop /app/share/applications/${FLATPAK_ID}.desktop
       - sed -i 's|^Exec=Taktloom |Exec=/app/bin/Taktloom |' /app/share/applications/${FLATPAK_ID}.desktop
-      - sed -i 's/^Icon=lynx$/Icon=com.nofears00.taktloom/' /app/share/applications/com.nofears00.taktloom.desktop
+      - sed -i 's/^Icon=taktloom$/Icon=com.nofears00.taktloom/' /app/share/applications/com.nofears00.taktloom.desktop
       - |
         for icon in stage/icons/hicolor/*/apps/taktloom.png; do
           size="$(basename "$(dirname "$(dirname "$icon")")")"
           install -Dm644 "$icon" "/app/share/icons/hicolor/$size/apps/${FLATPAK_ID}.png"
         done
-      - install -Dm644 stage/lynx-mime.xml /app/share/mime/packages/${FLATPAK_ID}.xml
-      - sed -i 's|<icon name="lynx"/>|<icon name="com.nofears00.taktloom"/>|' /app/share/mime/packages/com.nofears00.taktloom.xml
+      - install -Dm644 stage/taktloom-mime.xml /app/share/mime/packages/${FLATPAK_ID}.xml
+      - sed -i 's|<icon name="taktloom"/>|<icon name="com.nofears00.taktloom"/>|' /app/share/mime/packages/com.nofears00.taktloom.xml
       - install -Dm644 ${FLATPAK_ID}.appdata.xml /app/share/metainfo/${FLATPAK_ID}.metainfo.xml
-      - sed -i 's|<icon type="stock">lynx</icon>|<icon type="stock">com.nofears00.taktloom</icon>|' /app/share/metainfo/com.nofears00.taktloom.metainfo.xml
+      - sed -i 's|<icon type="stock">taktloom</icon>|<icon type="stock">com.nofears00.taktloom</icon>|' /app/share/metainfo/com.nofears00.taktloom.metainfo.xml
       - install -Dm644 -t /app/share/licenses/${FLATPAK_ID} stage/LICENSE stage/THIRD_PARTY.md stage/PRIVACY.md
       - cp -r stage/licenses /app/share/licenses/${FLATPAK_ID}/licenses
       - if [ -f stage/Demo.lynx ]; then install -Dm644 stage/Demo.lynx /app/share/Taktloom/Demo.lynx; fi
