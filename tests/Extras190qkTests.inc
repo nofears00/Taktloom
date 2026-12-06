@@ -65,8 +65,8 @@ TEST (extras190qk_default_lists)
     // every extra but the game controller and the Soft look (round 190qw: kept in the theme) is kept in ui-options.txt
     for (const auto& item : extras::items)
         CHECK (extras::uiKeyOf (item).empty() == (item.id == "midi.gamepad" || item.id == "theme.softLook" || item.id == "theme.tracksFromAccent"));
-    // the Soft look (round 190qw) is off by default and in FL-exact
-    CHECK (! extras::defaultOn ("theme.softLook") && ! extras::flExactOn ("theme.softLook"));
+    // Taktloom uses the Soft look by default and turns it off in FL-exact
+    CHECK (extras::defaultOn ("theme.softLook") && ! extras::flExactOn ("theme.softLook"));
 }
 
 TEST (extras190qk_user_set_list_text)

@@ -69,6 +69,7 @@ inline constexpr std::string_view onSince0132[] = {
 // On by default since 0.1.33 (round 190so): new extras that show nothing until used (a pin) or take no FL gesture (FL does
 // nothing on a double-click on its empty workspace)
 inline constexpr std::string_view onSince0133[] = {
+    "theme.softLook", // Taktloom’s default workspace theme.
     "playlist.pinnedTracks",
     "general.emptyDoubleClick",
     "toolbar.meterValues", // (visual only; measured +0.2..0.5 % in the views under the toolbar)
