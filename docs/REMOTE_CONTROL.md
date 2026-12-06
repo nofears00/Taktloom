@@ -9,25 +9,24 @@ Enable **Settings › General › Let other apps on this PC control Taktloom (Re
 application displays its active status. Disabling it stops the listener and
 removes its discovery record. Automated launches can explicitly set
 `LYNX_CONTROL_ENABLED=1`; setting a discovery path alone does not enable access.
-The ordinary update preference and automatic update check are unchanged.
 
-`LYNX --demo` (a developer mode for scripted recordings, [DEMO_MODE.md](DEMO_MODE.md)) turns Remote Control on for
+`Taktloom --demo` (a developer mode for scripted recordings, [DEMO_MODE.md](DEMO_MODE.md)) turns Remote Control on for
 that run, hides its status strip and adds view operations (`ui.*`, `session.*`) that find and click controls by
 component ID.
 
 ## Discovery and authentication
 
-The default record is `control/connection.json` inside LYNX's settings folder:
+The default record is `control/connection.json` inside Taktloom's settings folder:
 
 | Platform | Default location |
 | --- | --- |
-| Windows | `%APPDATA%\LYNX\control\connection.json` |
-| macOS | `~/Library/Application Support/LYNX/control/connection.json` |
-| Linux | `$XDG_CONFIG_HOME/LYNX/control/connection.json`, normally `~/.config/LYNX/control/connection.json` |
+| Windows | `%APPDATA%\Taktloom\control\connection.json` |
+| macOS | `~/Library/Application Support/Taktloom/control/connection.json` |
+| Linux | `$XDG_CONFIG_HOME/Taktloom/control/connection.json`, normally `~/.config/Taktloom/control/connection.json` |
 
 Store-packaged Windows builds use their redirected application-data folder.
 `LYNX_CONTROL_DISCOVERY` can select an absolute record path. Test profiles use
-`$LYNX_PROFILE_DIR/LYNX/control/connection.json`.
+`$LYNX_PROFILE_DIR/Taktloom/control/connection.json`.
 
 The record contains `protocol: "lynx-control/1"`, `host: "127.0.0.1"`, an ephemeral
 `port`, `pid`, `appVersion`, and a random 64-character lower-case hexadecimal
@@ -148,13 +147,13 @@ stopped playback/recording, and commits one remote-owned native undo step.
 Names contain 1–256 characters, include non-whitespace text and have no control
 characters. `lengthTicks` (PPQ 960) is zero, which follows the notes
 automatically, or a whole number of bars of the song's meter from 1 through 999
-(`barTicks` from `status` times the bar count), the lengths LYNX's own pattern
+(`barTicks` from `status` times the bar count), the lengths Taktloom's own pattern
 length box sets. Restating a pattern's current length is a no-op even when it is
 not a whole bar (an imported project). A positive length cannot end before an
 existing note. Creation/cloning select
 the new pattern. Playlist clips, Pattern Blocks across arrangements and channel
 Loop Starter references keep their source targets as indices shift. Length
-changes resize untrimmed full-pattern clips as in LYNX's UI; trimmed clips keep
+changes resize untrimmed full-pattern clips as in Taktloom's UI; trimmed clips keep
 their lengths. Results include `index`, `patternId`, `name`, `lengthTicks`,
 `effectiveLengthTicks`, `patternCount` and `changed`, plus the common identity
 metadata. Session pattern rows expose explicit/effective length and colour.
@@ -164,7 +163,7 @@ to its reference and identity rules.
 
 ## Read a complete project document
 
-`project.read` exposes every field of LYNX's native versioned project format,
+`project.read` exposes every field of Taktloom's native versioned project format,
 including channels, native synthesis data, hosted and nested device state,
 patterns/notes/expression, routing, automation and all arrangements. It uses the
 same native JSON field schema as `.lynx` projects, with full model numeric
@@ -265,7 +264,7 @@ native engine data/DLL paths, effect sources, stand-in files, plugin loader IDs
 or foreign-plugin locators. This check also covers nested Patcher nodes, bus-head
 effects and parallel effect branches, and applies to new entities as well as
 existing ones. New UNC, device and relative-path aliases are not normalized into
-an allowlisted resource. Import new assets in LYNX first; use the catalog-based
+an allowlisted resource. Import new assets in Taktloom first; use the catalog-based
 typed operations to load new instruments or effects. The project data/output
 folder and each mixer's recording output destination remain unchanged through
 document transactions. Asset import and output-path configuration need separate
@@ -288,7 +287,7 @@ when a fresh device instance is intended.
 The known native formats above are checked before a commit. Opaque hosted device
 state is not a portable parameter schema and remains read-only in `project.edit`.
 Restoring existing state through native history or the plugin editor calls the
-corresponding device inside LYNX; that device may perform its own filesystem or network I/O. Remote
+corresponding device inside Taktloom; that device may perform its own filesystem or network I/O. Remote
 Control is not a sandbox for plugins or state blobs. Use only trusted clients and
 trusted device state even when explicit path fields are restricted.
 

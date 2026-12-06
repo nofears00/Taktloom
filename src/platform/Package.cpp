@@ -3,6 +3,7 @@
 
 #include "core/StorePackage.h"
 #include "platform/Paths.h"
+#include "platform/AppBrand.h"
 
 #if JUCE_WINDOWS
  #ifndef NOMINMAX
@@ -67,9 +68,9 @@ void migrateFromUnpackaged (const juce::File& target)
     const auto marker = target.getChildFile (store::migrationMarker);
     if (marker.exists())
         return;
-    // a packaged process reading %APPDATA%\LYNX sees the real folder merged with its redirected one; the redirected
+    // a packaged process reading %APPDATA%\Taktloom sees the real folder merged with its redirected one; the redirected
     // one is `target` itself, so whatever is found there that `target` lacks is the real, unpackaged folder's
-    const auto old = juce::File::getSpecialLocation (juce::File::userApplicationDataDirectory).getChildFile ("LYNX");
+    const auto old = juce::File::getSpecialLocation (juce::File::userApplicationDataDirectory).getChildFile (brand::profileFolder);
     juce::StringArray copied;
     if (old.isDirectory() && old != target)
     {

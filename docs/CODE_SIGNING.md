@@ -1,6 +1,6 @@
 # Code signing (SignPath Foundation)
 
-Windows SmartScreen warns about `LYNX.exe` because it is not signed. The
+Windows SmartScreen warns about `Taktloom.exe` because it is not signed. The
 [SignPath Foundation](https://signpath.org) signs open-source software for free, with a certificate issued to
 "SignPath Foundation", as long as the project follows their [terms](https://signpath.org/terms). This page lists what
 the repository already does for that and what the maintainer has to do by hand.
@@ -9,16 +9,16 @@ the repository already does for that and what the maintainer has to do by hand.
 
 | Requirement | Where |
 |---|---|
-| OSI-approved licence for LYNX and every component, no proprietary code | [`LICENSE`](../LICENSE) (AGPL-3.0), [`THIRD_PARTY.md`](../THIRD_PARTY.md) |
+| OSI-approved licence for Taktloom and every component, no proprietary code | [`LICENSE`](../LICENSE) (AGPL-3.0), [`THIRD_PARTY.md`](../THIRD_PARTY.md) |
 | Binaries built automatically from the public source | [`.github/workflows/release.yml`](../.github/workflows/release.yml): tag push `v*` or manual run |
-| Product name and version in the exe | `VERSIONINFO` in [`resources/LYNX.rc`](../resources/LYNX.rc); version from `project(LYNX VERSION ...)` in `CMakeLists.txt` |
+| Product name and version in the exe | `VERSIONINFO` in [`resources/Taktloom.rc`](../resources/Taktloom.rc); version from `project(Taktloom VERSION ...)` in `CMakeLists.txt` |
 | Code signing policy on the README and website | [README](../README.md#code-signing-policy), lynx-share.com (section *Code signing & privacy*) |
 | Privacy statement | [`PRIVACY.md`](../PRIVACY.md) |
 | SignPath step in CI, off until approved | job `sign` in `release.yml`, switched on by the repository variable `SIGNPATH_ENABLED` |
 
-The release workflow: `build` (Ubuntu) cross-compiles `LYNX.exe` with Zig 0.14.1 and JUCE 8.0.4 (both downloaded and
+The release workflow: `build` (Ubuntu) cross-compiles `Taktloom.exe` with Zig 0.14.1 and JUCE 8.0.4 (both downloaded and
 checked by SHA-256) → `sign` (SignPath, when enabled) → `package` (Windows) checks the version resource and the
-signature, runs `LYNX.exe --selftest`, writes `Demo.lynx`, builds `LYNX-<version>-windows-x64.zip` and
+signature, runs `Taktloom.exe --selftest`, writes `Demo.lynx`, builds `Taktloom-<version>-windows-x64.zip` and
 `SHA256SUMS.txt`, and on a tag push attaches them to the GitHub release (creating a draft release if none exists).
 
 ## Step by step for the maintainer
@@ -34,14 +34,14 @@ SignPath requires MFA for everyone with commit or approval rights.
 ### 2. Apply
 
 1. Open <https://signpath.org/apply> (linked from <https://signpath.org>) and fill in the form. Suggested answers:
-   - **Project name:** LYNX
+   - **Project name:** Taktloom
    - **Repository:** https://github.com/Ka1-S/LYNX-SHARE
-   - **Homepage / download page:** https://lynx-share.com and https://github.com/Ka1-S/LYNX-SHARE/releases
+   - **Homepage / download page:** https://lynx-share.com and https://github.com/nofears00/Taktloom/releases
    - **Licence:** GNU AGPL-3.0 (OSI approved); components listed in `THIRD_PARTY.md`
    - **Description:** a free, open-source digital audio workstation for Windows (C++/JUCE) with a pattern-based
      workflow; it opens `.flp` project files.
    - **Build system:** GitHub Actions, workflow `.github/workflows/release.yml`, GitHub-hosted runners
-   - **Artifacts to sign:** `LYNX.exe` (64-bit PE); later also the installer, if one is added
+   - **Artifacts to sign:** `Taktloom.exe` (64-bit PE); later also the installer, if one is added
    - **Code signing policy URL:** https://github.com/Ka1-S/LYNX-SHARE#code-signing-policy
    - **Privacy policy URL:** https://github.com/Ka1-S/LYNX-SHARE/blob/main/PRIVACY.md
    - **Team / roles:** Ka1-S is author, reviewer and approver
@@ -51,22 +51,22 @@ SignPath requires MFA for everyone with commit or approval rights.
 
 ### 3. After approval: set up SignPath
 
-SignPath creates an organization for LYNX and invites you to <https://app.signpath.io>.
+SignPath creates an organization for Taktloom and invites you to <https://app.signpath.io>.
 
 1. Log in, enable MFA on the SignPath account too.
 2. **Trusted build system:** link GitHub.com (*Trusted Build Systems* → GitHub.com) and install the SignPath GitHub
    app on `Ka1-S/LYNX-SHARE` when asked. This lets SignPath verify that the artifact came from this repository's workflow.
-3. **Project:** create (or check) the project with slug `LYNX`, repository `https://github.com/Ka1-S/LYNX-SHARE`.
-4. **Artifact configuration** (the GitHub artifact `LYNX-unsigned` is a zip containing `LYNX.exe`):
+3. **Project:** create (or check) the project with slug `Taktloom`, repository `https://github.com/Ka1-S/LYNX-SHARE`.
+4. **Artifact configuration** (the GitHub artifact `Taktloom-unsigned` is a zip containing `Taktloom.exe`):
 
    ```xml
    <?xml version="1.0" encoding="utf-8"?>
    <artifact-configuration xmlns="http://signpath.io/artifact-configuration/v1">
      <zip-file>
-       <pe-file path="LYNX.exe">
+       <pe-file path="Taktloom.exe">
          <authenticode-sign/>
        </pe-file>
-       <!-- the 32-bit plugin bridge (round 176a), started by LYNX.exe for 32-bit plugins -->
+       <!-- the 32-bit plugin bridge (round 176a), started by Taktloom.exe for 32-bit plugins -->
        <pe-file path="LYNX-bridge32.exe">
          <authenticode-sign/>
        </pe-file>
@@ -86,7 +86,7 @@ GitHub → repo *Settings* → *Secrets and variables* → *Actions*:
 |---|---|---|
 | Secret | `SIGNPATH_API_TOKEN` | the CI user's API token |
 | Variable | `SIGNPATH_ORGANIZATION_ID` | organization id (SignPath → *Settings*, a GUID) |
-| Variable | `SIGNPATH_PROJECT_SLUG` | `LYNX` (only needed if different) |
+| Variable | `SIGNPATH_PROJECT_SLUG` | `Taktloom` (only needed if different) |
 | Variable | `SIGNPATH_POLICY_SLUG` | `release-signing` (only needed if different) |
 | Variable | `SIGNPATH_ENABLED` | `true` |
 
@@ -95,12 +95,12 @@ English and `PT` strings) remove "pending approval", and drop the SmartScreen no
 
 ### 5. Every release
 
-1. Bump `project(LYNX VERSION x.y.z)` in `CMakeLists.txt` (the only version source), commit, then
+1. Bump `project(Taktloom VERSION x.y.z)` in `CMakeLists.txt` (the only version source), commit, then
    `git tag vX.Y.Z-alpha && git push origin vX.Y.Z-alpha`.
 2. The `Release` workflow starts; the `sign` job submits a signing request and waits.
 3. Open the request in <https://app.signpath.io> (you also get an e-mail), check that it comes from the expected
    commit and workflow run, and click **Approve** within 5 h 45 min (GitHub stops a hosted job at 6 h; if it times out, use the separate **Sign release** workflow, section 6).
-4. The `package` job self-tests the signed exe and attaches `LYNX.exe`, the zip and `SHA256SUMS.txt` to the release
+4. The `package` job self-tests the signed exe and attaches `Taktloom.exe`, the zip and `SHA256SUMS.txt` to the release
    (a draft is created if the release does not exist yet). Edit the notes and publish.
 
 Only binaries from this workflow may be signed; never upload a locally built exe for signing.
@@ -114,9 +114,9 @@ files of the tag's draft or published release, so it is also the way to sign a r
 
 Inputs: `tag` (e.g. `v0.1.30-alpha`), `signing_request_id` (optional), `dry_run` (optional).
 
-1. **Run it with the tag.** Job `prepare` downloads `LYNX-<label>-windows-x64.zip` from the release and takes the unsigned
-   `LYNX.exe` and `LYNX-bridge32.exe` out of it. Job `sign` submits them to SignPath with the same project
-   (`SIGNPATH_PROJECT_SLUG`, default `LYNX`), policy (`SIGNPATH_POLICY_SLUG`, default `release-signing`),
+1. **Run it with the tag.** Job `prepare` downloads `Taktloom-<label>-windows-x64.zip` from the release and takes the unsigned
+   `Taktloom.exe` and `LYNX-bridge32.exe` out of it. Job `sign` submits them to SignPath with the same project
+   (`SIGNPATH_PROJECT_SLUG`, default `Taktloom`), policy (`SIGNPATH_POLICY_SLUG`, default `release-signing`),
    organization and token as `release.yml`, and prints the **request id and its SignPath link in the job summary**.
    Running the workflow is the switch: `SIGNPATH_ENABLED` is not consulted.
 2. **Approve in SignPath.** Open the request link (or <https://app.signpath.io> › *Signing requests*), check that it
@@ -128,8 +128,8 @@ Inputs: `tag` (e.g. `v0.1.30-alpha`), `signing_request_id` (optional), `dry_run`
 4. **Only a verified signature changes the release.** Job `publish` (Windows) checks the Authenticode signature of both
    files (`Valid`; with the `test-signing` policy: a signature from SignPath's test certificate, as in `release.yml`),
    checks the version resource, rebuilds the portable zip and the installer from the zip's contents with the signed files,
-   self-tests the signed `LYNX.exe` and runs an install/uninstall of the new installer. Only then it uploads
-   `LYNX.exe`, `LYNX-<label>-windows-x64.zip`, `LYNX-<label>-setup-x64.exe` and a `SHA256SUMS.txt` with those three lines
+   self-tests the signed `Taktloom.exe` and runs an install/uninstall of the new installer. Only then it uploads
+   `Taktloom.exe`, `Taktloom-<label>-windows-x64.zip`, `Taktloom-<label>-setup-x64.exe` and a `SHA256SUMS.txt` with those three lines
    updated (`--clobber`). Any failure leaves the release exactly as it was. The Store package is not touched (the Store
    signs it).
 5. **`dry_run: true`** only does step 1 (download, unpack, hash, upload the SignPath input as a workflow artifact): no
@@ -137,13 +137,13 @@ Inputs: `tag` (e.g. `v0.1.30-alpha`), `signing_request_id` (optional), `dry_run`
 
 `release.yml`'s own `sign` job keeps working as before (test signing, and release signing while the approval arrives within
 5 h 45 min); the two paths are independent. The installer file itself is not Authenticode-signed (SignPath's artifact
-configuration lists `LYNX.exe` and `LYNX-bridge32.exe`); it contains the signed ones.
+configuration lists `Taktloom.exe` and `LYNX-bridge32.exe`); it contains the signed ones.
 
 ## Things to keep in mind
 
 - SignPath signs only what the project builds itself. Do not bundle other people's binaries (plugins, DLLs) in a
   signed release.
-- The FL Studio behaviour reproduced in LYNX is documented clean-room work (`docs/analise/`), with no Image-Line code
+- The FL Studio behaviour reproduced in Taktloom is documented clean-room work (`docs/analise/`), with no Image-Line code
   or content. If SignPath asks about it, point them to that folder and to the *Credits and notice* section of the
   README.
 - If an installer is added (`scripts/make-installer.sh`), add it to the `build`/`package` jobs and to the artifact

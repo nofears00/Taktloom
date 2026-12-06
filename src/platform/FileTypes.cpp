@@ -19,7 +19,7 @@ namespace
 {
 #if JUCE_LINUX || JUCE_BSD
 constexpr const char* entryName = "com.nofears00.taktloom.desktop"; // = the AppStream id inside the AppImage
-constexpr const char* marker = "X-LYNX-AppImage=true";
+constexpr const char* marker = "X-Taktloom-AppImage=true";
 
 juce::File dataHome()
 {
@@ -43,8 +43,8 @@ juce::File appDir()
 }
 
 juce::File entryFile() { return dataHome().getChildFile ("applications").getChildFile (entryName); }
-juce::File mimeFile() { return dataHome().getChildFile ("mime/packages/lynx-mime.xml"); }
-juce::File iconFile() { return dataHome().getChildFile ("icons/hicolor/256x256/apps/lynx.png"); }
+juce::File mimeFile() { return dataHome().getChildFile ("mime/packages/taktloom-mime.xml"); }
+juce::File iconFile() { return dataHome().getChildFile ("icons/hicolor/256x256/apps/taktloom.png"); }
 
 // the Exec= value for one path: quoted with ", \\, ` and $ escaped, then backslashes doubled again (the desktop file's
 // own string escaping) and % doubled (field codes)
@@ -91,22 +91,22 @@ bool writeEntry (const juce::File& appImage)
 {
     auto text = appDir().getChildFile (entryName).loadFileAsString();
     if (text.isEmpty())
-        text = "[Desktop Entry]\nType=Application\nName=Taktloom\nIcon=lynx\nTerminal=false\nCategories=AudioVideo;Audio;Midi;Music;Sequencer;\n"
+        text = "[Desktop Entry]\nType=Application\nName=Taktloom\nIcon=taktloom\nTerminal=false\nCategories=AudioVideo;Audio;Midi;Music;Sequencer;\n"
                "MimeType=application/x-lynx-project;\n";
     juce::StringArray lines;
     lines.addLines (text);
     lines.removeEmptyStrings();
     for (int i = lines.size(); --i >= 0;)
-        if (lines[i].startsWith ("Exec=") || lines[i].startsWith ("TryExec=") || lines[i].startsWith ("X-LYNX-"))
+        if (lines[i].startsWith ("Exec=") || lines[i].startsWith ("TryExec=") || lines[i].startsWith ("X-Taktloom-"))
             lines.remove (i);
     lines.insert (1, "Exec=" + quoted (appImage.getFullPathName()) + " %F");
     lines.insert (2, "TryExec=" + appImage.getFullPathName());
     lines.add (marker);
 
     const auto ok = entryFile().getParentDirectory().createDirectory() && safewrite::replaceWithText (entryFile(), lines.joinIntoString ("\n") + "\n");
-    if (const auto icon = appDir().getChildFile ("lynx.png"); icon.existsAsFile() && iconFile().getParentDirectory().createDirectory())
+    if (const auto icon = appDir().getChildFile ("taktloom.png"); icon.existsAsFile() && iconFile().getParentDirectory().createDirectory())
         icon.copyFileTo (iconFile());
-    if (const auto mime = appDir().getChildFile ("usr/share/mime/packages/lynx-mime.xml"); mime.existsAsFile() && mimeFile().getParentDirectory().createDirectory())
+    if (const auto mime = appDir().getChildFile ("usr/share/mime/packages/taktloom-mime.xml"); mime.existsAsFile() && mimeFile().getParentDirectory().createDirectory())
         mime.copyFileTo (mimeFile());
     refreshDesktopDatabases();
     return ok;
@@ -151,7 +151,7 @@ bool setAppImageMenuEntry (bool on)
     entryFile().deleteFile();
     mimeFile().deleteFile();
     // the icon stays when the .tar.gz's install.sh put LYNX in the menu too (it uses the same icon file)
-    if (! dataHome().getChildFile ("applications/lynx.desktop").existsAsFile())
+    if (! dataHome().getChildFile ("applications/taktloom.desktop").existsAsFile())
         iconFile().deleteFile();
     refreshDesktopDatabases();
     return true;
@@ -192,9 +192,9 @@ void registerFileTypes()
     using juce::WindowsRegistry;
     const auto exe = juce::File::getSpecialLocation (juce::File::currentExecutableFile).getFullPathName();
     const juce::String classes = "HKEY_CURRENT_USER\\Software\\Classes\\";
-    const juce::String progId = "LYNX.Project";
+    const juce::String progId = "Taktloom.Project";
     const auto command = "\"" + exe + "\" \"%1\"";
-    const auto icon = "\"" + exe + "\",-2"; // resource id 2 in resources/LYNX.rc: the project-file icon
+    const auto icon = "\"" + exe + "\",-2"; // resource id 2 in resources/Taktloom.rc: the project-file icon
 
     if (WindowsRegistry::getValue (classes + ".lynx\\") == progId && WindowsRegistry::getValue (classes + ".lynxpack\\") == progId
         && WindowsRegistry::getValue (classes + progId + "\\shell\\open\\command\\") == command

@@ -1,6 +1,6 @@
 # Platforms
 
-LYNX SHARE runs on Windows, macOS and Linux from one code base. The core (`src/core`, `src/flp`) is plain C++20 without
+Taktloom runs on Windows, macOS and Linux from one code base. The core (`src/core`, `src/flp`) is plain C++20 without
 JUCE and builds anywhere; the app uses JUCE 8.0.4. Everything that differs per OS sits behind a few small helpers in
 `src/platform/`, so the rest of the code never spells out `%APPDATA%` or an `HWND`.
 
@@ -9,16 +9,16 @@ JUCE and builds anywhere; the app uses JUCE 8.0.4. Everything that differs per O
 | Builds | Zig cross build from Linux/WSL (`scripts/build-windows-zig.sh`, used for releases) or CMake + MSVC | CMake + Apple clang, universal arm64 + x86_64 | CMake + GCC or Clang |
 | Package | per-user installer (NSIS) + portable .zip | .dmg (ad-hoc signed, **not notarized**) | AppImage + .tar.gz (`install.sh`) |
 | Minimum | Windows 10 x64 | macOS 11 Big Sur | x86_64 or arm64 (aarch64, from 0.1.31), glibc 2.35 (Ubuntu 22.04, Debian 12, Fedora 36), X11 or XWayland |
-| Audio drivers | Windows Audio (WASAPI shared / low-latency / exclusive), DirectSound, ASIO, built-in LYNX ASIO | Core Audio | PipeWire (LYNX SHARE's own client, loaded at run time), JACK, ALSA ([LINUX.md](LINUX.md)) |
+| Audio drivers | Windows Audio (WASAPI shared / low-latency / exclusive), DirectSound, ASIO, built-in Taktloom ASIO | Core Audio | PipeWire (Taktloom's own client, loaded at run time), JACK, ALSA ([LINUX.md](LINUX.md)) |
 | Plugin formats | VST3, CLAP, VST2 | VST3, CLAP, Audio Units | VST3, CLAP, LV2, VST2 |
 | Plugin sandbox (separate process) | yes (opt-in) | yes (opt-in, since 0.1.25) | yes (opt-in) |
-| Settings | `%APPDATA%\LYNX` | `~/Library/Application Support/LYNX` | `$XDG_CONFIG_HOME/LYNX` (`~/.config/LYNX`) |
-| Waveform cache | `%APPDATA%\LYNX\wavecache` | `~/Library/Caches/LYNX/wavecache` | `$XDG_CACHE_HOME/LYNX/wavecache` (`~/.cache/LYNX`) |
+| Settings | `%APPDATA%\Taktloom` | `~/Library/Application Support/Taktloom` | `$XDG_CONFIG_HOME/Taktloom` (`~/.config/Taktloom`) |
+| Waveform cache | `%APPDATA%\Taktloom\wavecache` | `~/Library/Caches/Taktloom/wavecache` | `$XDG_CACHE_HOME/Taktloom/wavecache` (`~/.cache/Taktloom`) |
 | Moving playheads while playing (`src/ui/MotionOverlay.h`) | DirectComposition visual (on) | Core Animation layer (**off by default**, `LYNX_OVERLAY_MAC=1`; checked headless on CI only) | drawn by the X server with XRender (on) ([LINUX.md](LINUX.md)) |
-| Crash report + emergency save | `%APPDATA%\LYNX\autosave` | `.../Application Support/LYNX/autosave` | `~/.config/LYNX/autosave` |
+| Crash report + emergency save | `%APPDATA%\Taktloom\autosave` | `.../Application Support/Taktloom/autosave` | `~/.config/Taktloom/autosave` |
 | FL Studio installation (factory samples, plugin database) | registry, else `Program Files\Image-Line\FL Studio*` | `/Applications/FL Studio*.app/Contents/Resources/FL` (layout not confirmed) | a Windows FL Studio under Wine: `$WINEPREFIX` or `~/.wine`, `drive_c/Program Files/Image-Line/FL Studio*` |
 
-`LYNX_FL_INSTALL=<folder>` points LYNX SHARE at an FL Studio installation anywhere (the folder that contains `Data`).
+`LYNX_FL_INSTALL=<folder>` points Taktloom at an FL Studio installation anywhere (the folder that contains `Data`).
 Importing `.flp`, `.als` and `.flm` projects and tracker modules (`.mod`, `.xm`, `.s3m`, `.it`) works everywhere; the FL Studio installation only adds FL's factory samples and plugin database.
 
 ## Platform helpers (`src/platform/`)
@@ -43,7 +43,7 @@ Other per-OS code, kept small and guarded in place:
 - `engine/PipeWireDevice.cpp` — Linux: the native PipeWire driver (`libpipewire-0.3.so.0` through dlopen, vendored MIT
   headers in `third_party/pipewire`). `platform/LinuxRealtime.cpp` — Linux: real-time priority for the audio threads
   through RLIMIT_RTPRIO, RealtimeKit or the desktop portal (`libdbus-1.so.3` through dlopen); no-ops elsewhere.
-- `engine/DllAsioDevice.cpp`, `asio/` — ASIO and the LYNX ASIO driver: Windows only (ASIO is a Windows driver model).
+- `engine/DllAsioDevice.cpp`, `asio/` — ASIO and the Taktloom ASIO driver: Windows only (ASIO is a Windows driver model).
 - `engine/PluginSandbox.cpp` — out-of-process plugins: Win32 shared memory and events (Windows), POSIX shared memory
   (`shm_open`) and process-shared semaphores (Linux), the same shared memory with two named FIFOs as doorbells (macOS);
   a `pidfd` (Linux) or a kqueue (macOS) notices a crashed child at once.
@@ -54,7 +54,7 @@ Other per-OS code, kept small and guarded in place:
   Linux fonts (issue #142): JUCE 8.0.4 lists the installed fonts from the `<dir>` entries of `/etc/fonts/fonts.conf`
   only, without its `<include>`s, so on NixOS (each font package in its own `/nix/store` folder, added by an included
   file) it found DejaVu Sans alone and no monospaced font; a font whose family is not installed has no typeface on
-  Linux, and drawing text with one crashed (0.1.25). LYNX now hands JUCE fontconfig's own folder list (through JUCE's
+  Linux, and drawing text with one crashed (0.1.25). Taktloom now hands JUCE fontconfig's own folder list (through JUCE's
   `JUCE_FONT_PATH`; a value the user set is kept), gives every font without a typeface the bundled Open Sans
   (`LookAndFeel::getTypefaceForFont`), and JUCE fix 19 (`cmake/LynxPatchJuce.cmake`) makes a font without a typeface
   draw nothing instead of crashing. `FONTS=none scripts/check-appimage-start.sh <AppImage>` starts the AppImage with
@@ -74,11 +74,11 @@ round 117 notes (`docs/analise/REA_rodada117.md`) list the measured differences.
 - Linux: see README ("Build from source"). Release builds run in an Ubuntu 22.04 container with GCC 13
   (toolchain PPA) and a static libstdc++/libgcc, so they need only glibc 2.35; `scripts/check-linux-compat.sh <binary>`
   checks that (highest GLIBC_ symbol version, no system libstdc++) and `scripts/check-appimage-start.sh <AppImage>`
-  starts the AppImage offline on Xvfb like the AppImage catalog test does; `cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake --build build --target LYNX`,
-  then `scripts/package-linux.sh build/LYNX_artefacts/Release/LYNX <label> dist`.
+  starts the AppImage offline on Xvfb like the AppImage catalog test does; `cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake --build build --target Taktloom`,
+  then `scripts/package-linux.sh build/Taktloom_artefacts/Release/Taktloom <label> dist`.
 - Linux arm64: the same commands on an arm64 machine; see "Linux arm64" below.
-- macOS: `cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64" && cmake --build build --target LYNX`,
-  then `scripts/package-macos.sh build/LYNX_artefacts/Release/LYNX.app <label> dist`.
+- macOS: `cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64" && cmake --build build --target Taktloom`,
+  then `scripts/package-macos.sh build/Taktloom_artefacts/Release/Taktloom.app <label> dist`.
 - CI: `.github/workflows/tests.yml` runs the core tests on Linux (GCC, Clang) and macOS and builds + self-tests the
   app on Linux and macOS; `release.yml` builds all three platforms on a tag and attaches the packages and
   `SHA256SUMS.txt` to the draft release.
@@ -86,7 +86,7 @@ round 117 notes (`docs/analise/REA_rodada117.md`) list the measured differences.
 ## Linux arm64
 
 Round 190oy (asked for on Discord: Raspberry Pi 5 / Ubuntu arm64). From 0.1.31 every release has
-`LYNX-<v>-aarch64.AppImage` (+ `.zsync`) and `LYNX-<v>-linux-aarch64.tar.gz`, built natively by
+`Taktloom-<v>-aarch64.AppImage` (+ `.zsync`) and `Taktloom-<v>-linux-aarch64.tar.gz`, built natively by
 `.github/workflows/linux-arm64.yml` on GitHub's `ubuntu-24.04-arm` runners (free for public repositories) in the same
 Ubuntu 22.04 container with GCC 13 as the x86_64 package, so they need glibc 2.35 and no system libstdc++. The job runs
 the self-test, the open test, the demo project and both AppImage start checks; `release.yml` calls it, and `publish`
@@ -116,7 +116,7 @@ x86_64 runner side by side.
   (`scripts/fetch-onnxruntime.sh linux-aarch64`, pinned hash).
 - **Plugins**: VST3 (`Contents/aarch64-linux`), CLAP and LV2 plugins built for arm64; x86_64 plugins can't load.
 - **Updates**: an arm64 build only takes the arm64 files (`update::assetFor`, `buildLinuxArch()`); the AppImage asks
-  `https://lynx-share.com/update/LYNX-aarch64.AppImage.zsync`, which `scripts/publish-appimage-update.sh` points at a
+  `https://lynx-share.com/update/Taktloom-aarch64.AppImage.zsync`, which `scripts/publish-appimage-update.sh` points at a
   release that has an arm64 AppImage.
 
 Cross build from x86_64 (no root): GCC 13's aarch64 cross compiler from Ubuntu's packages
@@ -140,7 +140,7 @@ instructions and cycles per sample, a hash of every output sample), the same sou
 Windows `perfbench.exe` linked from a Windows build's own objects (thread cycles).
 - **Windows** (`scripts/build-windows-zig.sh`): `-O2`, `-ffp-contract=off` (as Linux and macOS; it was missing), and a
   link that drops unreferenced code and folds identical functions (`-OPT:REF -OPT:SAFEICF`, objects with
-  `-ffunction-sections -fdata-sections -faddrsig`; see the script for why zig needs a hand here). LYNX.exe 53.8 →
+  `-ffunction-sections -fdata-sections -faddrsig`; see the script for why zig needs a hand here). Taktloom.exe 53.8 →
   48.2 MB (`.text` −9 %, `.rdata` −13 %), the same output, render cost within the run-to-run noise (±5 %).
   - ThinLTO (`LYNX_WIN_LTO=thin`): streamed audio −14 %, synth100 −4 %, the rest −1…+5 %, and the FL Harmless engine
     ran 1.5× slower under it (Harmless.cpp is kept out of LTO when it is on); the link takes 15–25 minutes. Off
@@ -159,9 +159,9 @@ Windows `perfbench.exe` linked from a Windows build's own objects (thread cycles
 ### Round 190kz: release code generation (owner decision)
 
 The Windows release builds (`.github/workflows/release.yml`) use a real `-O3` (`LYNX_WIN_OPT="-O2 -Xclang -O3"`: zig
-0.14.1 still maps its own `-O3` to clang's `-O2`, checked again: identical code) and ThinLTO of LYNX's own objects
+0.14.1 still maps its own `-O3` to clang's `-O2`, checked again: identical code) and ThinLTO of Taktloom's own objects
 (`LYNX_WIN_LTO=thin`; JUCE's modules stay out of it). The instruction set stays the x86-64 baseline (SSE2), so every
-64-bit CPU still runs LYNX; the hottest loops pick AVX2 at run time instead (below).
+64-bit CPU still runs Taktloom; the hottest loops pick AVX2 at run time instead (below).
 - Measured on Windows (Ryzen 5 3600; `perfbench.exe` linked from each build's own objects, one thread pinned, block 128
   unless named, thread cycles per sample; the variants interleaved, their order rotated each rep; Δ = median over reps
   of each rep's variant/`-O2` ratio; the same output hash in every cell; the machine was not idle, single reps vary by
@@ -188,11 +188,11 @@ The Windows release builds (`.github/workflows/release.yml`) use a real `-O3` (`
   22.6 min at `-O2` without LTO (link 41 s) and 30.8 min with `-O3` + ThinLTO (link 530 s): +8 minutes, all in the
   link. The release's Windows job (about 40 minutes before) stays shorter than the macOS jobs it waits for.
 - The plugins' Windows build (`plugins.yml`) stays at `-O2` without LTO: each of its nine links (the CLAP, seven VST3s,
-  plugexporttest) would run its own LTO back end over all of LYNX's objects, and `-O3` alone is not better (above).
+  plugexporttest) would run its own LTO back end over all of Taktloom's objects, and `-O3` alone is not better (above).
 - Round builds (`round-build.yml`) keep the fast default (`-O2`, no LTO); `LYNX_CI_RELEASE_OPT=1 tools/ci-round-build.sh`
   marks the commit `[release-opt]` and the run builds with the release's flags.
-- `LYNX_WIN_LTO_SKIP`: LYNX sources compiled outside ThinLTO in an LTO build (default `src/core/Harmless.cpp`; empty =
-  every LYNX source in it). `LYNX_WIN_LTO_SCOPE=core` keeps ThinLTO to the engine (`src/core`, `src/flp`) and compiles
+- `LYNX_WIN_LTO_SKIP`: Taktloom sources compiled outside ThinLTO in an LTO build (default `src/core/Harmless.cpp`; empty =
+  every Taktloom source in it). `LYNX_WIN_LTO_SCOPE=core` keeps ThinLTO to the engine (`src/core`, `src/flp`) and compiles
   the UI as plain objects: a shorter link (measured locally only), not used by the release.
 
 ## Runtime CPU dispatch
@@ -213,8 +213,8 @@ AVX register state): SSE4.1, AVX, AVX2. A dispatched loop is compiled a second t
 ## Windows plugins on Linux (yabridge)
 
 [yabridge](https://github.com/robbert-vdh/yabridge) turns Windows VST2/VST3 plugins into Linux ones running in Wine.
-LYNX SHARE treats them like any other Linux plugin: add the folder yabridge syncs to (`~/.vst3/yabridge` for VST3, the folder
+Taktloom treats them like any other Linux plugin: add the folder yabridge syncs to (`~/.vst3/yabridge` for VST3, the folder
 of the `.so` files for VST2) in *Options › Plugins* or let the standard folders be scanned. Checked in round 161 with
 yabridge 5.1.1 and Wine 10.0: scanning, the plugin window, playback, export, and the plugin sandbox (the Wine host then
-runs under the sandbox child, so a crash there leaves LYNX SHARE running). Wine has to be installed by the user; LYNX SHARE
+runs under the sandbox child, so a crash there leaves Taktloom running). Wine has to be installed by the user; Taktloom
 itself needs nothing extra.

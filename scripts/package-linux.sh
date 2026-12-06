@@ -50,7 +50,7 @@ sed -e "s/@VERSION@/$LABEL/" -e "s/@DATE@/$RELDATE/" resources/linux/$APPID.appd
 cp -r "$PKG/icons/hicolor" "$APPDIR/usr/share/icons/hicolor"
 install -m 644 resources/taktloom/icon-256.png "$APPDIR/taktloom.png"
 ln -sf taktloom.png "$APPDIR/.DirIcon"
-install -m 644 resources/linux/lynx-mime.xml "$APPDIR/usr/share/mime/packages/lynx-mime.xml"
+install -m 644 resources/linux/lynx-mime.xml "$APPDIR/usr/share/mime/packages/taktloom-mime.xml"
 for f in LICENSE THIRD_PARTY.md PRIVACY.md; do install -m 644 "$f" "$APPDIR/usr/share/$f"; done
 cp -r "$PKG/licenses" "$APPDIR/usr/share/licenses"
 cat > "$APPDIR/AppRun" <<'EOF'

@@ -94,10 +94,9 @@ juce::File settingsFolder()
         return folder;
     }
    #if JUCE_WINDOWS
-    // the Microsoft Store build: the real path of the package's redirected %APPDATA%\LYNX (platform/Package.h)
-    if (! brand::isTaktloom)
-        if (const auto packaged = packagedSettingsFolder(); packaged != juce::File())
-            return packaged;
+    // the Microsoft Store build: the real path of the package's redirected %APPDATA%\Taktloom (platform/Package.h)
+    if (const auto packaged = packagedSettingsFolder(); packaged != juce::File())
+        return packaged;
     auto folder = juce::File::getSpecialLocation (juce::File::userApplicationDataDirectory).getChildFile (brand::profileFolder);
    #elif JUCE_MAC
     auto folder = home().getChildFile ("Library/Application Support").getChildFile (brand::profileFolder);

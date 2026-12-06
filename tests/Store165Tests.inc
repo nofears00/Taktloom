@@ -6,12 +6,12 @@ TEST (store165_packaged_settings_folder)
 {
     namespace st = lynx::store;
     CHECK (st::packagedSettingsFolder ("C:\\Users\\ana\\AppData\\Local", "LYNX.LYNX_abc123")
-           == "C:\\Users\\ana\\AppData\\Local\\Packages\\LYNX.LYNX_abc123\\LocalCache\\Roaming\\LYNX");
+           == "C:\\Users\\ana\\AppData\\Local\\Packages\\LYNX.LYNX_abc123\\LocalCache\\Roaming\\Taktloom");
     CHECK (st::packagedSettingsFolder ("C:\\Users\\ana\\AppData\\Local\\", "F_x")
-           == "C:\\Users\\ana\\AppData\\Local\\Packages\\F_x\\LocalCache\\Roaming\\LYNX");
+           == "C:\\Users\\ana\\AppData\\Local\\Packages\\F_x\\LocalCache\\Roaming\\Taktloom");
     CHECK (st::packagedSettingsFolder ("", "F_x").empty());
     CHECK (st::packagedSettingsFolder ("C:\\L", "").empty());
-    CHECK (st::appsFolderTarget ("LYNX.LYNX_abc123") == "shell:AppsFolder\\LYNX.LYNX_abc123!LYNX");
+    CHECK (st::appsFolderTarget ("LYNX.LYNX_abc123") == "shell:AppsFolder\\LYNX.LYNX_abc123!Taktloom");
 }
 
 TEST (store165_migration_keeps_preferences_not_caches)
