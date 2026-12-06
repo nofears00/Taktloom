@@ -1,6 +1,6 @@
 #pragma once
 
-// Touch mode (round 190pm, research190oe P23; a LYNX extra, off by default; Settings › LYNX extras "simple.touchMode",
+// Touch mode (round 190pm, research190oe P23; a LYNX extra, off by default; Settings › Taktloom extras "simple.touchMode",
 // View › Touch mode in the Simple layout; suggested once when a finger is first seen on the window).
 //
 // With it on, a finger on the Playlist, the Piano roll and the Simple dock's knobs is read as a touch (core/TouchGestures.h):

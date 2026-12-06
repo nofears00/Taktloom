@@ -1216,7 +1216,7 @@ public:
         // Generators
         {
             auto gens = folder (root.get(), tr ("Generators"), Icon::keyboard);
-            auto lynxGens = folder (gens.get(), "LYNX SHARE", Icon::folder);
+            auto lynxGens = folder (gens.get(), "Taktloom", Icon::folder);
             auto flGens = folder (gens.get(), tr ("FL engines"), Icon::folder);
             // FL's VFX note processors (round 164b): channels with no sound, they play other channels / Patcher nodes
             auto vfxGens = folder (gens.get(), tr ("VFX (note effects)"), Icon::folder);
@@ -1252,7 +1252,7 @@ public:
         // Effects
         {
             auto fxs = folder (root.get(), tr ("Effects"), Icon::mixer);
-            auto lynxFx = folder (fxs.get(), "LYNX SHARE", Icon::folder);
+            auto lynxFx = folder (fxs.get(), "Taktloom", Icon::folder);
             auto flFx = folder (fxs.get(), tr ("FL engines"), Icon::folder);
             auto installed = folder (fxs.get(), tr ("Installed"), Icon::folder);
             auto jsfxFx = folder (fxs.get(), "JSFX", Icon::folder); // (round 190pj)
@@ -2310,7 +2310,7 @@ public:
                 }
                 return itemHint (n);
             case Kind::plugins:
-                h.text = tr ("Plugin database: LYNX SHARE's built-in generators and effects, FL's engines and the installed plugins") + "  "
+                h.text = tr ("Plugin database: Taktloom's built-in generators and effects, FL's engines and the installed plugins") + "  "
                          + (n.expanded ? tr ("[LMB] close") : tr ("[LMB] open"));
                 h.value = n.detail;
                 return h;
@@ -3177,7 +3177,7 @@ private:
             {
                 // round 190ba (issue #104): the Plugin database is a folder the user can arrange in the file manager, as
                 // FL's (its Browser opens the folder from this menu too). The database itself, Effects / Generators, one
-                // of the user's folders; LYNX's own groups (LYNX SHARE, FL engines, Installed) open the Installed entries
+                // of the user's folders; LYNX's own groups (Taktloom, FL engines, Installed) open the Installed entries
                 juce::File dir = quickpick::pluginDatabaseFolder();
                 if (n.folderKind >= 0)
                     dir = quickpick::pluginDatabaseFolder (n.folderKind == 1, n.userFolder);
@@ -4249,7 +4249,7 @@ void BrowserComponent::saveCollections()
     const auto& store = collectionStore();
     collectionsFile().getParentDirectory().createDirectory();
     safewrite::replaceWithText (collectionsFile(), juce::String::fromUTF8 (store.toText().c_str()));
-    juce::String starredText; // (an older LYNX SHARE reads this one)
+    juce::String starredText; // (an older Taktloom reads this one)
     for (const auto& path : store.starredPaths())
         starredText << juce::String::fromUTF8 (path.c_str()) << "\n";
     safewrite::replaceWithText (starredFile(), starredText);
@@ -5125,7 +5125,7 @@ std::vector<BrowserComponent::FolderEntry> BrowserComponent::folderEntries() con
     std::vector<FolderEntry> out;
     out.push_back ({ browserview::projectRootId, tr ("Current project"), tr ("the project's patterns, channels, samples and history"),
                      view.shows (browserview::projectRootId), false, false });
-    out.push_back ({ browserview::pluginsRootId, tr ("Plugin database"), tr ("LYNX SHARE's, FL's and your installed plugins"),
+    out.push_back ({ browserview::pluginsRootId, tr ("Plugin database"), tr ("Taktloom's, FL's and your installed plugins"),
                      view.shows (browserview::pluginsRootId), false, false });
     for (int i = 0; i < allRoots.size(); ++i)
     {
@@ -7194,7 +7194,7 @@ void BrowserComponent::loadSelected()
     {
         // Enter: into the selected LYNX Soundfont channel, else a new one
         if (! openSoundFontFile (engine, file, engine.getSelectedChannel()))
-            juce::AlertWindow::showMessageBoxAsync (juce::MessageBoxIconType::WarningIcon, tr ("Load SoundFont"), tr ("This file is not a SoundFont LYNX SHARE can read."));
+            juce::AlertWindow::showMessageBoxAsync (juce::MessageBoxIconType::WarningIcon, tr ("Load SoundFont"), tr ("This file is not a SoundFont Taktloom can read."));
         return;
     }
     if (! onLoadIntoChannel || ! onLoadIntoChannel (file))
@@ -7316,7 +7316,7 @@ void BrowserComponent::openFile (const juce::File& file)
     if (file.hasFileExtension ("sf2;sf3;sfz"))
     {
         if (! openSoundFontFile (engine, file))
-            juce::AlertWindow::showMessageBoxAsync (juce::MessageBoxIconType::WarningIcon, tr ("Load SoundFont"), tr ("This file is not a SoundFont LYNX SHARE can read."));
+            juce::AlertWindow::showMessageBoxAsync (juce::MessageBoxIconType::WarningIcon, tr ("Load SoundFont"), tr ("This file is not a SoundFont Taktloom can read."));
         return;
     }
     if (isSamplerInstrumentFile (file))
@@ -7397,7 +7397,7 @@ void BrowserComponent::openFile (const juce::File& file)
         }
         else
             juce::AlertWindow::showMessageBoxAsync (juce::MessageBoxIconType::InfoIcon, tr ("Preset"),
-                                                    tr ("LYNX SHARE reads presets from 3x Osc, Sytrus, Harmor, GMS, Harmless, MiniSynth, DX10, Fruit Kick, Ogun and Sakura."));
+                                                    tr ("Taktloom reads presets from 3x Osc, Sytrus, Harmor, GMS, Harmless, MiniSynth, DX10, Fruit Kick, Ogun and Sakura."));
         return;
     }
 

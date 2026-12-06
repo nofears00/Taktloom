@@ -6,7 +6,7 @@
 #
 #   scripts/ui-monkey.sh <run folder> [ui_monkey.py arguments: --app --display --seed --minutes --layout --project ...]
 #
-# env: MONKEY_RO="..." read-only folders; APP_LD_LIBRARY_PATH for LYNX (a devroot without system packages)
+# env: MONKEY_RO="..." read-only folders; APP_LD_LIBRARY_PATH for Taktloom (a devroot without system packages)
 set -euo pipefail
 here="$(cd "$(dirname "$0")/.." && pwd)"
 out="$1"; shift

@@ -2,7 +2,7 @@
 
 // SFZ instruments (round 167o, issue #22; https://sfzformat.com): an .sfz file is read into a LYNX Soundfont font
 // (core/SoundFont.h) and played by its voices. FL Studio loads SFZ through DirectWave (its import list has .sfz,
-// docs/analise/REA_rodada167o.md); in LYNX SHARE an .sfz opens as a channel of LYNX's own sampler-player.
+// docs/analise/REA_rodada167o.md); in Taktloom an .sfz opens as a channel of LYNX's own sampler-player.
 //
 // Supported: the headers <control> <global> <master> <group> <region> with their inheritance, comments, #define and
 // #include, default_path / note_offset / octave_offset, note names (c4 = 60), and the opcodes

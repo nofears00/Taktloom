@@ -29,7 +29,7 @@
 namespace lynx::live
 {
 // 2 (round 169j): resume after a drop, chat, transport, permissions during the session, live stand-ins, FLAC media
-// 3 (round 190ah): a guest whose LYNX SHARE restarted resumes as itself ("bye" with its token when it does not),
+// 3 (round 190ah): a guest whose Taktloom restarted resumes as itself ("bye" with its token when it does not),
 //   "perms" after a replayed resume, media limits ("limit")
 // 3 (round 190ai): P5-A1 remote plugins — PluginRef::playedBy / values, the host's "shared" and "rbusy" messages
 // 4: both rounds' 3 together (each was a 3 of its own on its branch: one number above both, so neither ever meets this)
@@ -249,7 +249,7 @@ public:
     // the host epoch the confirmed state belongs to (Authority::epoch)
     std::uint64_t epoch = 0;
 
-    // A guest's own LYNX SHARE restarted (round 190ah): its journal holds base() at baseRevision() — the confirmed
+    // A guest's own Taktloom restarted (round 190ah): its journal holds base() at baseRevision() — the confirmed
     // state the working song was last rebased on — and the working song. A replica made again from those, then
     // restored(), resumes like one whose connection dropped: the host replays what it missed (or sends a snapshot),
     // and what the working song has on top of the base is proposed again with that old base (the conflict check

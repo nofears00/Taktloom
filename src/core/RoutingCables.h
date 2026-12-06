@@ -29,7 +29,7 @@
 
 namespace lynx::routecables
 {
-// Settings › LYNX extras "Routing cables beside the Playlist tracks (LYNX)" (ui-options.txt routingCables), also in the
+// Settings › Taktloom extras "Routing cables beside the Playlist tracks (LYNX)" (ui-options.txt routingCables), also in the
 // Playlist menu › View
 inline bool on = false;
 inline constexpr int gutterWidth = 40; // px at 100 %

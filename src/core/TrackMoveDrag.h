@@ -6,7 +6,7 @@
 // press selects the track alone and the drag goes nowhere (FL reorders tracks with Shift+wheel over the headers and the
 // track menu's Move up / down; its only header drags are Ctrl's range, Ctrl+Shift's add / remove, the right-edge strip's
 // range and the bottom edge's resize). So a plain drag is free, and the LYNX extra "playlist.dragMovesTracks" (on by
-// default, Settings › LYNX extras; ui-options.txt "trackDragMoves") makes it move the track as Alt+drag does. Off: FL's
+// default, Settings › Taktloom extras; ui-options.txt "trackDragMoves") makes it move the track as Alt+drag does. Off: FL's
 // way (only Alt+drag moves). The Simple layout's headers keep their own presses (no move there, as before).
 //
 // No JUCE: tests/TrackMove190tpTests.inc.

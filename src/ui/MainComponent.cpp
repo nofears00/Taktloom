@@ -59,6 +59,7 @@
 #include "ui/UiTrace.h"
 #include "core/LoadTrace.h"
 #include "ui/MainComponent.h"
+#include "platform/AppBrand.h"
 #include "ui/MenuCustomUi.h" // round 190tr (#300)
 #include "core/MarkerJump.h" // round 190so (#312)
 #include "core/MixerRows.h" // round 190so
@@ -296,7 +297,7 @@ MainComponent::MainComponent (AudioEngine& e, bool restoreUserSettings)
     remoteControlBar.setColour (juce::Label::textColourId, theme::colour::textPrimary);
     remoteControlBar.setJustificationType (juce::Justification::centredLeft);
     updateBar.onVisibilityChanged = [this] { resized(); };
-    // issue #232 stage 2 (round 190nz): the other LYNX SHARE windows (Window menu, the audio device only one may use)
+    // issue #232 stage 2 (round 190nz): the other Taktloom windows (Window menu, the audio device only one may use)
     addChildComponent (windowAudioBar);
     windowAudio = std::make_unique<windowaudio::Link> (engine, windowAudioBar, [this] { resized(); }, [this] { engine.stop(); });
     if (restoreUserSettings && windows::enabled())
@@ -855,6 +856,11 @@ MainComponent::MainComponent (AudioEngine& e, bool restoreUserSettings)
     rackPatternSelector.onMenu = [this] { showRackPatternList(); };
     ui::setHint (rackPatternSelector, tr ("Pattern the Channel Rack edits: [LMB] on the name: the list of patterns, on the arrows: previous / next  [Wheel] step") + "  " + tr ("[LMB] drag up / down: step through the patterns"));
     rackTitleTools.addAndMakeVisible (rackPatternSelector);
+    rackPlacePatternButton.setComponentID ("rack.placePattern");
+    rackPlacePatternButton.setText (tr ("Place"));
+    rackPlacePatternButton.onClick = [this] { runAction ("pattern.placeAtPlayhead"); };
+    ui::setHint (rackPlacePatternButton, tr ("Place the current pattern at the Playlist playhead"));
+    rackTitleTools.addAndMakeVisible (rackPlacePatternButton);
     rackTitleTools.addAndMakeVisible (rackFilterBox);
     rackTitleTools.addAndMakeVisible (swingSlider);
     // the pattern length in bars (issue #12)
@@ -890,6 +896,10 @@ MainComponent::MainComponent (AudioEngine& e, bool restoreUserSettings)
             c.setBounds (fixedHeight ? box : box.reduced (0, dy));
         };
         place (rackPatternSelector, rackPatternSelectorWidth, 0, 3);
+        if (r.getWidth() >= rackPlacePatternWidth + 4 + rackFilterBoxWidth + 6)
+            place (rackPlacePatternButton, rackPlacePatternWidth, 4, 2);
+        else
+            rackPlacePatternButton.setVisible (false);
         place (rackFilterBox, rackFilterBoxWidth, 6, 3);
         place (swingSlider, 26, 4, 0, true);
         place (rackLengthBox, rackLengthBoxWidth, 4, 3);
@@ -1131,7 +1141,7 @@ MainComponent::MainComponent (AudioEngine& e, bool restoreUserSettings)
         if (auto* e = vst3MenuEngine())
             if (const auto t = e->targetOfPlugin (plugin, param))
             {
-                menu.addSectionHeader ("LYNX SHARE - " + describeAutomationTarget (*e, *t));
+                menu.addSectionHeader ("Taktloom - " + describeAutomationTarget (*e, *t));
                 addAutomationItem (menu, *e, *t, true);
             }
     };
@@ -1276,7 +1286,7 @@ MainComponent::MainComponent (AudioEngine& e, bool restoreUserSettings)
         safe->projectName = hostName.isNotEmpty() ? tr ("Live session with {0}", { hostName }) : tr ("Live session");
         safe->updateTitle();
     };
-    // round 169j: the host's LYNX SHARE restarted during a session: its journal's song becomes the open project again
+    // round 169j: the host's Taktloom restarted during a session: its journal's song becomes the open project again
     live->onResumed = [safe = juce::Component::SafePointer<MainComponent> (this)] (Song song) {
         if (safe == nullptr)
             return;
@@ -1289,7 +1299,7 @@ MainComponent::MainComponent (AudioEngine& e, bool restoreUserSettings)
         }
         safe->updateTitle();
     };
-    // round 190ah: a guest's LYNX SHARE restarted during a session: the project it had is open again
+    // round 190ah: a guest's Taktloom restarted during a session: the project it had is open again
     live->onRejoined = [safe = juce::Component::SafePointer<MainComponent> (this)] (Song song) {
         if (safe == nullptr)
             return;
@@ -1302,7 +1312,7 @@ MainComponent::MainComponent (AudioEngine& e, bool restoreUserSettings)
     engine.onSessionUndoSkipped = [] (const juce::StringArray& skipped) {
         ui::postHint ({ tr ("Undo left alone what someone else changed since: {0}", { skipped.joinIntoString (", ") }), {} }, 4000);
     };
-    // round 190gh (B8): a MIDI device plugged in or out while LYNX SHARE runs (FL: "New MIDI device detected")
+    // round 190gh (B8): a MIDI device plugged in or out while Taktloom runs (FL: "New MIDI device detected")
     engine.onMidiDevicesChanged = [] (const juce::StringArray& added, const juce::StringArray& removed) {
         juce::StringArray lines;
         if (! added.isEmpty())
@@ -1319,8 +1329,8 @@ MainComponent::MainComponent (AudioEngine& e, bool restoreUserSettings)
         n.kind = ui::Notice::Kind::problem;
         n.id = "audio.deviceLost";
         n.text = tr ("The audio device {0} stopped", { device });
-        n.detail = recordingStopped ? tr ("Recording stopped and the take is kept. LYNX SHARE opens {0} again when it is back.", { device })
-                                    : tr ("LYNX SHARE opens {0} again when it is back.", { device });
+        n.detail = recordingStopped ? tr ("Recording stopped and the take is kept. Taktloom opens {0} again when it is back.", { device })
+                                    : tr ("Taktloom opens {0} again when it is back.", { device });
         n.holdMs = recordingStopped ? 10 * 60 * 1000 : 0;
         ui::notify (std::move (n));
     };
@@ -1334,7 +1344,7 @@ MainComponent::MainComponent (AudioEngine& e, bool restoreUserSettings)
         const auto device = hung.fromFirstOccurrenceOf (": ", false, false);
         const auto instead = now != nullptr ? now->getName() : tr ("no audio device");
         auto* w = new juce::AlertWindow (tr ("The audio driver did not answer"),
-                                         tr ("LYNX SHARE waited {0} s for {1} to open and uses {2} for now. The driver may be busy in another "
+                                         tr ("Taktloom waited {0} s for {1} to open and uses {2} for now. The driver may be busy in another "
                                              "program or need a restart.",
                                              { juce::String (deviceguard::timeoutMs() / 1000), device, instead }),
                                          juce::MessageBoxIconType::WarningIcon);
@@ -1355,7 +1365,7 @@ MainComponent::MainComponent (AudioEngine& e, bool restoreUserSettings)
                                     ui::Notice n;
                                     n.kind = ui::Notice::Kind::problem;
                                     n.id = "audio.deviceHung";
-                                    n.text = tr ("{0} still did not answer. LYNX SHARE uses {1} for now.", { device, d != nullptr ? d->getName() : tr ("no audio device") });
+                                    n.text = tr ("{0} still did not answer. Taktloom uses {1} for now.", { device, d != nullptr ? d->getName() : tr ("no audio device") });
                                     ui::notify (std::move (n));
                                 }
                                 else
@@ -1368,7 +1378,7 @@ MainComponent::MainComponent (AudioEngine& e, bool restoreUserSettings)
         ui::Notice n;
         n.kind = ui::Notice::Kind::done;
         n.id = "audio.deviceLost"; // (replaces the notice of its loss)
-        n.text = tr ("{0} is back: LYNX SHARE uses it again", { device });
+        n.text = tr ("{0} is back: Taktloom uses it again", { device });
         ui::notify (std::move (n));
     };
     if (startStyle.style != layoutstyle::Style::pattern)
@@ -1545,7 +1555,13 @@ void MainComponent::paint (juce::Graphics& g)
 
     // round 170e3: each panel sits in its own quiet well (transport, master, recording, snap and pattern, windows,
     // file, meters), so the groups read at a glance; with "Separators" off, only hairlines between them
-    if (toolbarLayout.grouped) // round 190qg: the Grouped look, each panel in a raised frame (LYNX's own)
+    if (brand::isTaktloom && ! toolbarLayout.grouped)
+    {
+        g.setColour (colour::borderStrong);
+        for (auto x : dividers)
+            g.fillRect (x, bar.getY() + 10, 1, juce::jmax (0, bar.getHeight() - pinRowHeight - 20));
+    }
+    else if (toolbarLayout.grouped) // round 190qg: the Grouped look, each panel in a raised frame (LYNX's own)
     {
         for (const auto& r : panelBounds)
             if (! r.isEmpty())
@@ -1615,27 +1631,28 @@ void MainComponent::paint (juce::Graphics& g)
         // the people of a live session first (round 169b), the project's name after them
         const auto people = live != nullptr ? liveui::paintPresence (g, titleArea, *live) : 0;
         const auto name = projectName.isNotEmpty() ? projectName : tr ("Untitled");
+        const auto label = brand::isTaktloom ? juce::String (brand::name) + "  /  " + name : name;
         g.setFont (font (type::small, true));
         g.setColour (colour::textSecondary);
         if (const auto rest = titleArea.withTrimmedLeft (people > 0 ? people + 10 : 0); rest.getWidth() >= 50)
-            g.drawFittedText ((engine.isModified() ? juce::String ("* ") : juce::String()) + name
+            g.drawFittedText ((engine.isModified() ? juce::String ("* ") : juce::String()) + label
                                   + (engine.pluginsOff() ? " " + tr ("(third-party plugins off)") : juce::String()), // round 190ap
                               rest, juce::Justification::centredRight, 1, 1.0f);
     }
 
     // captions that name the snap and pattern selectors, after their icons (the magnet is a button)
-    g.setFont (font (type::caption - 1.0f, true));
+    g.setFont (font (type::caption - (brand::isTaktloom ? 0.0f : 1.0f), true));
     g.setColour (colour::textSecondary); // (round 190oj: textDisabled was 3.98:1 on the toolbar)
     if (! snapLabelArea.isEmpty())
         if (snapLabelArea.getWidth() > rowHeight + 20) // (the narrowest toolbar keeps only the magnet)
-            g.drawText (tr ("SNAP"), snapLabelArea.withTrimmedLeft (rowHeight + 4), juce::Justification::centredLeft, true); // (+3: it touched the magnet)
+            g.drawText (brand::isTaktloom ? tr ("Snap") : tr ("SNAP"), snapLabelArea.withTrimmedLeft (rowHeight + 4), juce::Justification::centredLeft, true); // (+3: it touched the magnet)
     if (! patternLabelArea.isEmpty())
     {
         const auto iconBox = patternLabelArea.withWidth (rowHeight).toFloat();
         icons::draw (g, Icon::pattern, iconBox.withSizeKeepingCentre (14.0f, 14.0f), colour::textDisabled);
         g.setColour (colour::textSecondary);
         if (patternLabelArea.getWidth() > rowHeight + 20)
-            g.drawText (tr ("PATTERN"), patternLabelArea.withTrimmedLeft (rowHeight + 1), juce::Justification::centredLeft, true);
+            g.drawText (brand::isTaktloom ? tr ("Pattern") : tr ("PATTERN"), patternLabelArea.withTrimmedLeft (rowHeight + 1), juce::Justification::centredLeft, true);
     }
 }
 
@@ -3160,7 +3177,7 @@ bool MainComponent::keyFromPluginView (const juce::KeyPress& key, bool optionOn)
 
 // #228 (round 190nq): the action search over the main window ("?"); Enter runs the action as its keys would.
 // Round 190on (research190oe P2): the command palette (Ctrl+Shift+Y, "?" and the toolbar's magnifier) — the same box
-// with the main menus' items, the LYNX extras' switches, the Settings pages and the recent projects too. Built on every
+// with the main menus' items, the Taktloom extras' switches, the Settings pages and the recent projects too. Built on every
 // open (menus show what can run now; nothing is kept while the box is closed).
 std::vector<PaletteItem> MainComponent::commandPaletteItems()
 {
@@ -3202,7 +3219,7 @@ std::vector<PaletteItem> MainComponent::commandPaletteItems()
             addMenuItems (items, own, tr (name));
         }
     }
-    // 3. the LYNX extras' switches, as Settings › LYNX extras switches them
+    // 3. the Taktloom extras' switches, as Settings › Taktloom extras switches them
     for (const auto& x : extras::items)
     {
         PaletteItem p;
@@ -3228,7 +3245,7 @@ std::vector<PaletteItem> MainComponent::commandPaletteItems()
                                                            { SettingsPage::general, TR_NOOP ("General") }, { SettingsPage::files, TR_NOOP ("Files") },
                                                            { SettingsPage::theme, TR_NOOP ("Theme") },     { SettingsPage::project, TR_NOOP ("Project") },
                                                            { SettingsPage::info, TR_NOOP ("Info") },       { SettingsPage::link, TR_NOOP ("Ableton Link") },
-                                                           { SettingsPage::extras, TR_NOOP ("LYNX extras") } };
+                                                           { SettingsPage::extras, TR_NOOP ("Taktloom extras") } };
     for (const auto& [page, name] : pages)
     {
         PaletteItem p;
@@ -3464,6 +3481,11 @@ bool MainComponent::runAction (const std::string& id)
     else if (is ("pattern.next")) selectPattern (stepPattern (engine.getSong(), 1));
     else if (is ("pattern.previous")) selectPattern (stepPattern (engine.getSong(), -1));
     else if (is ("pattern.nextEmpty")) nextEmptyPattern();
+    else if (is ("pattern.placeAtPlayhead"))
+    {
+        if (playlist.placeCurrentPatternAtPlayhead())
+            showPanel (Panel::playlist);
+    }
     else if (is ("pattern.firstEmpty")) { engine.editSong ([] (Song& s) { gotoFirstEmptyPattern (s); }); showRenamePattern (engine.getSong().currentPattern); }
     else if (is ("pattern.nextEmptyNoName")) engine.editSong ([] (Song& s) { gotoNextEmptyPattern (s); });
     else if (is ("pattern.delete")) deleteCurrentPattern();
@@ -4173,7 +4195,7 @@ void MainComponent::connectBrowser (BrowserComponent& b)
             return false;
         if (! mixer.loadPresetOnSelection (file))
             juce::AlertWindow::showMessageBoxAsync (juce::MessageBoxIconType::WarningIcon, tr ("Open mixer track state"),
-                                                    tr ("This file is not a mixer track state LYNX SHARE can read."));
+                                                    tr ("This file is not a mixer track state Taktloom can read."));
         return true;
     };
     // the Browser's "Current project" items (REA_rodada115)
@@ -4397,7 +4419,7 @@ void MainComponent::loadUiSettings()
             PlaylistComponent::darkenMutedTracks = on;
         else if (key == "macMenuBar") // issue #322 (round 190sw): Settings › General › Menu bar (macOS)
             macmenu::mode() = macmenu::clamp (line.fromFirstOccurrenceOf ("=", false, false).trim().getIntValue());
-        else if (key == "routingHints") // round 190rs (G-01): Settings › LYNX extras › Routing hints (LYNX)
+        else if (key == "routingHints") // round 190rs (G-01): Settings › Taktloom extras › Routing hints (LYNX)
             PlaylistComponent::routingHints = on;
         else if (key == "automationLanes") // round 177b: Playlist › Automation lanes
             autolanes::setShown (on);
@@ -5050,7 +5072,7 @@ void MainComponent::saveUiSettings()
                                       + "\nrecordPostRoll=" + juce::String (engine.getRecordOptions().postRollBars) + "\nmixerUsedOnly=" + juce::String (MixerStrips::showUsedOnly ? 1 : 0) + "\nmixerWaveforms=" + juce::String (MixerStrips::meterWaveforms ? 1 : 0) + "\nmixerPeakValues=" + juce::String (MixerStrips::showPeakValues ? 1 : 0) + "\nmixerCorrelation=" + juce::String (MixerStrips::showCorrelation ? 1 : 0) + "\naudioEditorWheelScrolls=" + juce::String (audioEditorWheelScrollsLynx() ? 1 : 0) + "\nmixerLoudness=" + juce::String (MixerStrips::showLoudness ? 1 : 0) + "\nmixerStripInserts=" + juce::String (MixerStrips::showStripInserts ? 1 : 0) + "\ngrossBeatFlLocator=" + juce::String (gblocator::flStyle() ? 1 : 0) + "\nmixerKeepLostLinks=" + juce::String (MixerStrips::keepLostLinks ? 1 : 0) + "\nmixerFollowPlaylist=" + juce::String (MixerStrips::followPlaylist ? 1 : 0) + "\nmixerLayout=" + juce::String ((int) MixerStrips::layout)
                                       + "\nquantizeSongJumps=" + juce::String (engine.quantizeSongJumps.load()) + "\n"
                                       + juce::String (newProjectDefaults().toText()));
-    // round 190qk (core/ExtrasDefaults.h): the LYNX extras the user set, so the others follow a new default
+    // round 190qk (core/ExtrasDefaults.h): the Taktloom extras the user set, so the others follow a new default
     safewrite::replaceWithText (uiSettingsFile(), text + juce::String (extras::noteUserChoices (text.toStdString())));
 }
 
@@ -5236,7 +5258,7 @@ void MainComponent::showStopMenu()
     menu.addSeparator();
     menu.addItem (tr ("All notes off (panic)") + "\t" + tr ("double-click"), [this] { engine.panic(); });
     menu.addItem (tr ("Back to the start"), [this] { stopAndRewind (true); });
-    // issue #195: the LYNX extra beside FL's Home (Settings › LYNX extras, the same switch)
+    // issue #195: the LYNX extra beside FL's Home (Settings › Taktloom extras, the same switch)
     menu.addSeparator();
     menu.addItem (tr ("W moves the playback marker to the start (as Home)"), true, transportedit::wGoesToStart(),
                   [] { workflowextras::setExtra ("transport.wToStart", ! transportedit::wGoesToStart()); });
@@ -5261,16 +5283,18 @@ void MainComponent::togglePanel (Panel panel)
 void MainComponent::fitChannelRack (bool width)
 {
     rack.updateSize();
+    fittedChannelCount = (int) engine.getSong().channels.size();
+    if (workspace.usesSplitPatternWorkspace())
+        return; // the lower pane retains its height as channels are added or removed
     const auto scrollbar = rackViewport.getScrollBarThickness();
-    // compact like FL's rack: at most two bars of steps are shown, longer patterns scroll sideways, so the
-    // rack does not cover the Playlist after a project with long patterns is opened
-    // and never past the desktop's right edge from where the rack is (the default layout keeps the Playlist's track
-    // names uncovered on a small desktop, round 167v)
-    const auto maxWidth = juce::jmin (juce::jmax (300, workspace.getWidth() - 16 - workspace.getPanelBounds (Panel::channelRack).getX() - scrollbar - 8), rack.widthForSteps (32));
+    // Keep the floating rack to one bar in Taktloom. Longer patterns scroll without covering the arrangement.
+    const auto barSteps = (int) ((engine.getSong().barTicks() + ticksPerStep - 1) / ticksPerStep);
+    const auto visibleSteps = brand::isTaktloom ? juce::jlimit (4, 32, barSteps) : 32;
+    const auto desktopRoom = juce::jmax (300, workspace.getWidth() - 16 - workspace.getPanelBounds (Panel::channelRack).getX() - scrollbar - 8);
+    const auto maxWidth = juce::jmin (desktopRoom, rack.widthForSteps (visibleSteps));
     const auto contentWidth = juce::jmin (rack.naturalWidth(), maxWidth); // the ghost steps only fill a wider rack
     const auto needsHorizontal = rack.naturalWidth() > contentWidth;
     workspace.fitPanelContent (Panel::channelRack, width ? contentWidth + scrollbar : 0, rack.getHeight() + (needsHorizontal ? scrollbar : 0));
-    fittedChannelCount = (int) engine.getSong().channels.size();
 }
 
 void MainComponent::showPanel (Panel panel)
@@ -8072,6 +8096,7 @@ void MainComponent::showRackPatternList()
     menu.addSeparator();
     menu.addItem (tr ("New pattern"), [this] { newPatternButton.onClick(); });
     menu.addItem (tr ("Rename and color the pattern") + shortcutText ("pattern.rename"), [this] { runAction ("pattern.rename"); });
+    menu.addItem (tr ("Place at Playlist playhead") + shortcutText ("pattern.placeAtPlayhead"), [this] { runAction ("pattern.placeAtPlayhead"); });
     menu.showMenuAsync (juce::PopupMenu::Options().withTargetComponent (&rackPatternSelector));
 }
 
@@ -8343,6 +8368,9 @@ juce::PopupMenu MainComponent::makePatternMenu (std::vector<int> picked)
     menu.addItem (tr ("First empty pattern (and name it)") + shortcutText ("pattern.firstEmpty"), [this] { runAction ("pattern.firstEmpty"); });
     menu.addItem (tr ("Next empty pattern (and name it)") + shortcutText ("pattern.nextEmpty"), [this] { nextEmptyPattern(); });
     menu.addItem (tr ("Next empty pattern (no naming)") + shortcutText ("pattern.nextEmptyNoName"), [this] { runAction ("pattern.nextEmptyNoName"); });
+    menu.addSeparator();
+    menu.addItem (tr ("Open Piano Roll") + shortcutText ("panel.pianoRoll"), [this] { openPianoRoll(); });
+    menu.addItem (tr ("Place at Playlist playhead") + shortcutText ("pattern.placeAtPlayhead"), [this] { runAction ("pattern.placeAtPlayhead"); });
     menu.addSeparator();
     menu.addItem (tr ("Rename and color...") + shortcutText ("pattern.rename"), [this, index] { showRenamePattern (index); });
     menu.addSubMenu (tr ("Color"), colours);
@@ -9337,7 +9365,7 @@ juce::PopupMenu MainComponent::makeKeyMenu()
     menu.addSubMenu (tr ("More scales"), more);
     menu.addSeparator();
     menu.addItem (tr ("None"), true, ! current, [this] { setProjectKey (std::nullopt); });
-    if (layoutStyle == layoutstyle::Style::clipLaunch) // round 190oo (O-5, LYNX extra; also in Settings › LYNX extras)
+    if (layoutStyle == layoutstyle::Style::clipLaunch) // round 190oo (O-5, LYNX extra; also in Settings › Taktloom extras)
     {
         menu.addSeparator();
         menu.addItem (tr ("Live's scale control: switch, root and mode (LYNX)"), true, livescale::shown, [this] { setLiveScaleControl (! livescale::shown); });
@@ -9808,10 +9836,10 @@ void MainComponent::timerCallback()
             if (lynx::rt::shouldShowHint (PluginHost::settingsFolder().getChildFile ("realtime-hint-shown")))
                 juce::AlertWindow::showMessageBoxAsync (
                     juce::MessageBoxIconType::InfoIcon, tr ("Real-time priority"),
-                    tr ("The sound broke up, and Linux runs LYNX SHARE's audio thread at normal priority. Real-time priority makes dropouts much rarer:\n\n"
+                    tr ("The sound broke up, and Linux runs Taktloom's audio thread at normal priority. Real-time priority makes dropouts much rarer:\n\n"
                         "- install rtkit (package \"rtkit\"; most desktops already have it), or\n"
                         "- add yourself to the \"audio\" group with an rtprio limit in /etc/security/limits.d (as for JACK),\n\n"
-                        "then log out and in again. LYNX SHARE never needs root. Options > Audio settings shows the current state."));
+                        "then log out and in again. Taktloom never needs root. Options > Audio settings shows the current state."));
         }
     }
 
@@ -9874,7 +9902,8 @@ void MainComponent::updateTitle()
         // round 190ap: opened without third-party plugins, while some are still off
         const auto pluginsOff = engine.pluginsOff() ? " " + tr ("(third-party plugins off)") : juce::String();
         window->setName ((engine.isModified() ? "* " : "")
-                         + (projectName.isNotEmpty() ? "LYNX SHARE - " + projectName : juce::String ("LYNX SHARE")) + importedSuffix + pluginsOff + liveState);
+                         + juce::String (brand::name) + (projectName.isNotEmpty() ? " - " + projectName : juce::String())
+                         + importedSuffix + pluginsOff + liveState);
     }
 }
 
@@ -10720,7 +10749,7 @@ void MainComponent::checkInterruptedTakes()
         names.add (juce::File (juce::String::fromUTF8 (j.wav.c_str())).getFileName());
     const auto folder = juce::File (juce::String::fromUTF8 (takes.front().wav.c_str())).getParentDirectory();
     auto* w = new juce::AlertWindow (tr ("Recordings recovered"),
-                                     tr ("LYNX SHARE was recording when it stopped. These takes were saved and repaired:\n{0}\n\nPut them on the Playlist "
+                                     tr ("Taktloom was recording when it stopped. These takes were saved and repaired:\n{0}\n\nPut them on the Playlist "
                                          "where they were recorded?", { names.joinIntoString ("\n") }),
                                      juce::MessageBoxIconType::InfoIcon);
     w->addButton (tr ("Put them on the Playlist"), 1, juce::KeyPress (juce::KeyPress::returnKey));
@@ -10768,7 +10797,7 @@ void MainComponent::checkPreviousSession (juce::Time sessionStart)
     const auto message = recoveryBoxForTest (backup, buttons);
     const auto pluginNamed = recoveryPlugin.isNotEmpty();
     platform::testModeLog ("recovery box: " + backup.getFileName() + (pluginNamed ? " (plugin " + recoveryPlugin + ")" : juce::String()));
-    auto* w = new juce::AlertWindow (tr ("LYNX SHARE did not close properly"), message, juce::MessageBoxIconType::WarningIcon);
+    auto* w = new juce::AlertWindow (tr ("Taktloom did not close properly"), message, juce::MessageBoxIconType::WarningIcon);
     if (pluginNamed)
     {
         w->addButton (tr ("Open backup without third-party plugins"), 3, juce::KeyPress (juce::KeyPress::returnKey));
@@ -10821,7 +10850,7 @@ void MainComponent::newProject (bool askAlways)
             auto song = makeDefaultTemplateProject (&missing);
             startNewProject (std::move (song), {});
             if (missing)
-                ui::postHint ({ tr ("The default template was not found; LYNX SHARE's default project opened instead") }, 6000);
+                ui::postHint ({ tr ("The default template was not found; Taktloom's default project opened instead") }, 6000);
             return;
         }
         showNewProjectDialog ([safe = juce::Component::SafePointer<MainComponent> (this)] (Song song, juce::File file) {
@@ -10862,7 +10891,7 @@ void MainComponent::openStartupProject()
     auto song = makeDefaultTemplateProject (&missing);
     if (missing)
     {
-        ui::postHint ({ tr ("The default template was not found; LYNX SHARE's default project opened instead") }, 6000);
+        ui::postHint ({ tr ("The default template was not found; Taktloom's default project opened instead") }, 6000);
         return;
     }
     startNewProject (std::move (song), {});
@@ -10918,7 +10947,7 @@ void MainComponent::announceEditorCrash (const juce::String& plugin)
                        .withIconType (juce::MessageBoxIconType::WarningIcon)
                        .withTitle (tr ("Plugin crashed"))
                        .withMessage (tr ("{0} crashed. Save your project now (as a new file is safest).", { plugin }) + "\n\n"
-                                     + tr ("Its window was closed so that LYNX SHARE could keep running. The plugin may not work "
+                                     + tr ("Its window was closed so that Taktloom could keep running. The plugin may not work "
                                            "properly until the project is opened again."))
                        .withButton (tr ("Save as..."));
     if (offerSeparate)
@@ -10958,7 +10987,7 @@ void MainComponent::announceSeparateProcessCrash (const juce::String& plugin, bo
                        .withIconType (juce::MessageBoxIconType::WarningIcon)
                        .withTitle (tr ("Plugin crashed"))
                        .withMessage ((crashed ? where : tr ("{0} stopped responding (separate process).", { name })) + group + "\n\n"
-                                     + tr ("Only its process was affected: LYNX SHARE and your project kept running, and the plugin "
+                                     + tr ("Only its process was affected: Taktloom and your project kept running, and the plugin "
                                            "was muted. Save your project.")
                                      + " " + tr ("Reload starts it again with the settings from the last save or backup."))
                        .withButton (tr ("Reload")) // (round 190ao: without reopening the project; only on request)
@@ -11004,7 +11033,7 @@ juce::AlertWindow* MainComponent::buildSaveCopyWindow (const juce::String& json,
                                      tr ("The copy opens in the release you pick. The open project stays as it is."), juce::MessageBoxIconType::NoIcon);
     juce::StringArray names;
     for (const auto& r : releases)
-        names.add ("LYNX SHARE " + r);
+        names.add ("Taktloom " + r);
     w->addComboBox ("release", names, tr ("For"));
     list->setMultiLine (true);
     list->setReadOnly (true);
@@ -11051,7 +11080,7 @@ void MainComponent::saveCopyForOlder()
         const auto start = (safe->currentFile != juce::File() ? safe->currentFile.getParentDirectory()
                                                               : juce::File::getSpecialLocation (juce::File::userDocumentsDirectory))
                                .getChildFile (olderlynx::copyName (projectStem (safe->projectName), release) + ProjectFile::extension);
-        safe->fileChooser = lynx::ui::makeFileChooser (tr ("Save a copy for LYNX SHARE {0}", { release }), start, juce::String ("*") + ProjectFile::extension);
+        safe->fileChooser = lynx::ui::makeFileChooser (tr ("Save a copy for Taktloom {0}", { release }), start, juce::String ("*") + ProjectFile::extension);
         lynx::ui::launchChooser (safe->fileChooser, juce::FileBrowserComponent::saveMode | juce::FileBrowserComponent::warnAboutOverwriting,
                                   [json, release] (const juce::FileChooser& chooser) {
                                       auto file = chooser.getResult();
@@ -11069,7 +11098,7 @@ void MainComponent::saveCopyForOlder()
                                                                                                      : file.getFullPathName());
                                           return;
                                       }
-                                      ui::savedFile (tr ("Saved a copy for LYNX SHARE {0}", { release }), file); // (round 190qx)
+                                      ui::savedFile (tr ("Saved a copy for Taktloom {0}", { release }), file); // (round 190qx)
                                   });
     }), true);
 }
@@ -11370,14 +11399,14 @@ void MainComponent::openLynxProject (const juce::File& file, bool withoutPlugins
     playlist.showSongAfterOpen();
     applyProjectWindowLayout (layout); // round 190mr (DF-141)
 
-    // pain point 37 (round 177d): a project from a newer LYNX SHARE opens, but saving it here would drop what that
+    // pain point 37 (round 177d): a project from a newer Taktloom opens, but saving it here would drop what that
     // version added, so say so once (FL warns about a project from a more recent version too)
     if (safety::savedByNewerVersion (savedBy.toStdString(), JUCE_APPLICATION_VERSION_STRING))
     {
         platform::testModeLog ("project saved by newer version " + savedBy);
         if (! platform::testMode())
             juce::AlertWindow::showMessageBoxAsync (juce::MessageBoxIconType::InfoIcon, tr ("Saved by a newer version"),
-                                                    tr ("This project was saved by LYNX SHARE {0}, and this is {1}. What the newer version added may be "
+                                                    tr ("This project was saved by Taktloom {0}, and this is {1}. What the newer version added may be "
                                                         "lost if you save it here: use File › Save as... to keep the original.",
                                                         { savedBy, JUCE_APPLICATION_VERSION_STRING }));
     }
@@ -11448,7 +11477,7 @@ void MainComponent::openSettings (int page)
     showSettings (engine, (SettingsPage) juce::jlimit (0, (int) SettingsPage::link, page), settingsHooks()); // (Theme was clamped to MIDI)
 }
 
-// (round 190on: also the command palette's, which switches the LYNX extras as the Settings page does)
+// (round 190on: also the command palette's, which switches the Taktloom extras as the Settings page does)
 SettingsHooks MainComponent::settingsHooks()
 {
     const juce::Component::SafePointer<MainComponent> safe (this);
@@ -11775,7 +11804,7 @@ void MainComponent::showMissingFiles (bool afterOpening)
                     auto it = std::find_if (info.plugins.begin(), info.plugins.end(), [&] (const MissingPlugin& p) { return p.name == name; });
                     if (it == info.plugins.end())
                         it = info.plugins.insert (info.plugins.end(),
-                                                  MissingPlugin { name, {}, TR_NOOP ("LYNX SHARE substitute: {0} (the original plugin is used again once it is installed). FL Studio plays a missing plugin's slot unprocessed: a substitute slot's menu › Bypass all LYNX SHARE substitutes of this project does the same"),
+                                                  MissingPlugin { name, {}, TR_NOOP ("Taktloom substitute: {0} (the original plugin is used again once it is installed). FL Studio plays a missing plugin's slot unprocessed: a substitute slot's menu › Bypass all Taktloom substitutes of this project does the same"),
                                                                   effectInfo (fx.kind).name });
                     const auto user = song.mixer[t].name.empty() ? (t == 0 ? std::string ("Master") : "Insert " + std::to_string (t)) : song.mixer[t].name;
                     if (std::find (it->usedBy.begin(), it->usedBy.end(), user) == it->usedBy.end())
@@ -12202,7 +12231,7 @@ void MainComponent::exportMidiFile()
 {
     // FL's File › Export › "MIDI file...": the arrangement's notes (or the current pattern's) as a Standard MIDI File
     const auto folder = currentFile.existsAsFile() ? currentFile.getParentDirectory() : juce::File::getSpecialLocation (juce::File::userMusicDirectory);
-    const auto name = projectName.isNotEmpty() ? projectName : juce::String ("LYNX SHARE");
+    const auto name = projectName.isNotEmpty() ? projectName : juce::String ("Taktloom");
     fileChooser = lynx::ui::makeFileChooser (tr ("Export MIDI file"), folder.getChildFile (name + ".mid"), "*.mid");
     juce::Component::SafePointer<MainComponent> safe (this);
     lynx::ui::launchChooser (fileChooser, juce::FileBrowserComponent::saveMode | juce::FileBrowserComponent::warnAboutOverwriting,
@@ -12387,7 +12416,7 @@ void MainComponent::chooseSaveFile (std::function<void()> afterSaved)
                                   }
                                   // FL warns the same way: the backup folder is cleaned up as new backups arrive
                                   auto* w = new juce::AlertWindow (tr ("Save in the backup folder?"),
-                                                                   tr ("This folder keeps LYNX SHARE's automatic backups and old ones are deleted as new "
+                                                                   tr ("This folder keeps Taktloom's automatic backups and old ones are deleted as new "
                                                                        "ones arrive, so a project saved here can be lost. If you opened a backup, save it "
                                                                        "somewhere else."),
                                                                    juce::MessageBoxIconType::WarningIcon);
@@ -12557,7 +12586,7 @@ void MainComponent::saveFromWindow (const SaveProjectRequest& request, std::func
     }
     // FL warns the same way: the backup folder is cleaned up as new backups arrive
     auto* w = new juce::AlertWindow (tr ("Save in the backup folder?"),
-                                     tr ("This folder keeps LYNX SHARE's automatic backups and old ones are deleted as new "
+                                     tr ("This folder keeps Taktloom's automatic backups and old ones are deleted as new "
                                          "ones arrive, so a project saved here can be lost. If you opened a backup, save it "
                                          "somewhere else."),
                                      juce::MessageBoxIconType::WarningIcon);
@@ -12590,6 +12619,8 @@ void MainComponent::placePaletteButton (juce::Rectangle<int>& row, bool atRight)
 
 void MainComponent::placeHintBar (juce::Rectangle<int> row)
 {
+    if (brand::isTaktloom && row.getWidth() < 96)
+        row = {};
     // the read-out takes the right part of the hint row once something was tweaked (2/5 of it, 170..280 px), and
     // only when the hint keeps at least 220 px
     const auto readoutWidth = juce::jlimit (170, 280, row.getWidth() * 2 / 5);
@@ -12604,7 +12635,7 @@ void MainComponent::placeHintBar (juce::Rectangle<int> row)
         tweakReadout.setVisible (false);
         tweakReadout.setBounds ({});
     }
-    hintBar.setVisible (true);
+    hintBar.setVisible (! row.isEmpty());
     hintBar.setBounds (row);
 }
 
@@ -12778,7 +12809,7 @@ void MainComponent::addLiveEditItems (juce::PopupMenu& menu)
 juce::StringArray MainComponent::getMenuBarNames()
 {
     // FL's menu bar order (REA round 139): FILE EDIT ADD PATTERNS VIEW OPTIONS TOOLS HELP
-    // issue #232 stage 2 (round 190nz, LYNX extra): WINDOW before HELP while other LYNX SHARE windows are open
+    // issue #232 stage 2 (round 190nz, LYNX extra): WINDOW before HELP while other Taktloom windows are open
     // round 190pb (WG-11): the ADD title has its own key ("Add" is also every Add button): German takes Live's term for
     // this menu, "Erzeugen", so the German toolbar keeps every panel at 1920 px; the other languages keep their "Add"
     const auto add = trc ("@menu bar: Add");
@@ -12787,11 +12818,11 @@ juce::StringArray MainComponent::getMenuBarNames()
     return { tr ("File"), tr ("Edit"), add, tr ("Patterns"), tr ("View"), tr ("Options"), tr ("Tools"), tr ("Help") };
 }
 
-// The open LYNX SHARE windows (this one ticked): a click brings that window to the front (ui/LynxWindows.h)
+// The open Taktloom windows (this one ticked): a click brings that window to the front (ui/LynxWindows.h)
 juce::PopupMenu MainComponent::windowMenu()
 {
     juce::PopupMenu menu;
-    menu.addSectionHeader (tr ("LYNX SHARE windows"));
+    menu.addSectionHeader (tr ("Taktloom windows"));
     const auto untitled = tr ("Untitled");
     const auto playing = [] (const juce::String& type, const juce::String& name) {
         return name.isEmpty() && type.isEmpty() ? juce::String() : "   (" + tr ("plays through {0}", { name.isNotEmpty() ? name : type }) + ")";
@@ -13155,7 +13186,7 @@ juce::PopupMenu MainComponent::buildBarMenu (int barIndex, const juce::String&)
             // FL's "Project bones..." (FileExportProjectBonesAction; REA round 168e)
             exports.addItem (tr ("Project bones..."), [this] { exportProjectBones (engine, currentFile.getParentDirectory(), projectName); });
             exports.addItem (tr ("Project data files..."), [this] { exportDataFiles(); });
-            // issue #280 (round 190qr): the LYNX extras' switches
+            // issue #280 (round 190qr): the Taktloom extras' switches
             exports.addSeparator();
             exports.addItem (tr ("Play a sound when an export finishes") + " (LYNX)", true, exportdone::sound(),
                              [] { workflowextras::setExtra ("export.doneSound", ! exportdone::sound()); });
@@ -13276,7 +13307,19 @@ juce::PopupMenu MainComponent::buildBarMenu (int barIndex, const juce::String&)
             rare.addSubMenu (tr ("Detached panels (own window)"), detach);
         }
         menu.addSeparator();
-        menu.addItem (tr ("Reset layout"), [this] { resetLayoutForStyle(); });
+        if (brand::isTaktloom && layoutStyle == layoutstyle::Style::pattern)
+        {
+            juce::PopupMenu arrange;
+            const auto split = workspace.usesSplitPatternWorkspace();
+            arrange.addItem (tr ("Floating panels"), true, ! split, [this] { resetLayoutForStyle(); });
+            arrange.addItem (tr ("Split workspace"), workspace.getWidth() >= 650 && workspace.getHeight() >= 370, split, [this] {
+                workspace.resetLayout (true);
+                refreshPanelButtons();
+            });
+            menu.addSubMenu (tr ("Arrange windows"), arrange);
+        }
+        else
+            menu.addItem (tr ("Reset layout"), [this] { resetLayoutForStyle(); });
         rare.addItem (tr ("Save layout as..."), [this] { saveLayoutAs(); });
         rare.addSubMenu (tr ("Load layout"), layoutsMenu());
         addLayoutStyleItems (menu);
@@ -13348,7 +13391,7 @@ juce::PopupMenu MainComponent::buildBarMenu (int barIndex, const juce::String&)
         menu.addItem (tr ("General settings...") + shortcutText ("view.settings"), [this] { openSettings ((int) SettingsPage::general); });
         menu.addItem (tr ("Theme (colors, background)..."), [this] { openSettings ((int) SettingsPage::theme); });
         menu.addItem (tr ("File settings (search folders)..."), [this] { openSettings ((int) SettingsPage::files); });
-        menu.addItem (tr ("LYNX extras..."), [this] { openSettings ((int) SettingsPage::extras); }); // round 190am
+        menu.addItem (tr ("Taktloom extras..."), [this] { openSettings ((int) SettingsPage::extras); }); // round 190am
         menu.addItem (tr ("Project settings (tempo, time signature)..."), [this] { openSettings ((int) SettingsPage::project); });
         menu.addItem (tr ("Project info...") + shortcutText ("view.projectInfo"), [this] { openSettings ((int) SettingsPage::info); });
         {
@@ -13505,7 +13548,7 @@ juce::PopupMenu MainComponent::buildBarMenu (int barIndex, const juce::String&)
                 showImportReport();
         });
         menu.addItem (tr ("Built-in plugins (online list)..."), [] {
-            juce::URL ("https://github.com/Ka1-S/LYNX-SHARE/blob/main/docs/PLUGINS.md").launchInDefaultBrowser();
+            juce::URL ("https://github.com/nofears00/Taktloom/blob/main/docs/PLUGINS.md").launchInDefaultBrowser();
         });
         menu.addItem (tr ("Test audio output..."), [this] { showAudioCheck (engine); }); // (round 190gh, B23)
         menu.addItem (tr ("Report a problem..."), [this] { crashreporter::showManualReport (&engine.getDeviceManager()); });
@@ -13518,8 +13561,8 @@ juce::PopupMenu MainComponent::buildBarMenu (int barIndex, const juce::String&)
                           [] { updater::goBack(); });
         }
         // round 190fq (LYNX's own): an optional way to donate, next to About in every layout; it never unlocks anything
-        menu.addItem (tr ("Support LYNX SHARE..."), [] { support::showSupportWindow(); });
-        menu.addItem (tr ("About LYNX SHARE"), [this] { showAboutWindow(); });
+        menu.addItem (tr ("Support upstream development..."), [] { support::showSupportWindow(); });
+        menu.addItem (brand::isTaktloom ? tr ("About Taktloom") : tr ("About Taktloom"), [this] { showAboutWindow(); });
     }
 
     return menu;
@@ -13529,7 +13572,7 @@ void MainComponent::showAboutWindow()
 {
     auto* window = makeAboutWindow().release();
     window->enterModalState (true, juce::ModalCallbackFunction::create ([] (int result) {
-                                 if (result == 2) // "Support LYNX SHARE"
+                                 if (result == 2) // "Support upstream development"
                                      support::showSupportWindow();
                              }),
                              true);
@@ -13597,7 +13640,7 @@ void MainComponent::applyMacMenu (bool install)
     chordOfShortcutText.clear(); // (the key map may have changed)
     if (appleMenuItems.getNumItems() == 0)
     {
-        appleMenuItems.addItem (tr ("About LYNX SHARE"), [this] { showAboutWindow(); });
+        appleMenuItems.addItem (brand::isTaktloom ? tr ("About Taktloom") : tr ("About Taktloom"), [this] { showAboutWindow(); });
         appleMenuItems.addSeparator();
         // macOS's place and key for an app's settings (⌘,)
         juce::PopupMenu::Item settings (tr ("Settings..."));
@@ -13679,20 +13722,24 @@ std::unique_ptr<juce::AlertWindow> MainComponent::makeAboutWindow()
             addAndMakeVisible (versionLine);
             versionLine.setBounds (0, 0, width, versionHeight);
             add (about,
-                 tr ("Lightweight C++/JUCE DAW: FL Studio-style patterns and Ableton Live-style clips.\n"
-                     "Independent implementation: no Image-Line or Ableton code was copied.")
+                 (brand::isTaktloom ? tr ("Taktloom is a pattern-first digital audio workstation based on LYNX SHARE, licensed under GNU AGPL-3.0.")
+                                   : tr ("Lightweight C++/JUCE DAW: FL Studio-style patterns and Ableton Live-style clips.\n"
+                                         "Independent implementation: no Image-Line or Ableton code was copied."))
                      // round 190mw (owner rule: the app lists every project format it opens and exports)
                      + "\n" + tr ("Opens .flp, .als, .flm, .dawproject, .band and .blx projects, tracker modules and MIDI, and DirectWave, SoundFont, .gig and unprotected Kontakt instruments; exports .flp, .als, .flm, .dawproject and MIDI.")
                      // (round 190ud, issue #375: the sample formats, M4A / AAC included)
                      + "\n" + tr ("Samples: WAV, AIFF, FLAC, OGG, MP3, WavPack, Kontakt .ncw and M4A / AAC (on Linux with ffmpeg)."),
                  theme::font (theme::type::body), theme::colour::textPrimary);
             add (credits,
-                 tr ("Logo by {0}", { "w3teal" }) // the community member who made it
+                 (brand::isTaktloom ? tr ("Original LYNX SHARE by Ka1-S and contributors.")
+                                   : tr ("Logo by {0}", { "w3teal" }))
                      // round 190gl: Ableton Link's credit (GPL-2.0-or-later; THIRD_PARTY.md lists every component)
                      + "\n" + tr ("Ableton Link by Ableton AG (GPL 2.0 or later). Every open-source component and its licence: THIRD_PARTY.md"),
                  theme::font (theme::type::small), quiet);
-            // round 190fq: one short line under the logo, and a button to the Support window (Help › Support LYNX SHARE...)
-            add (support, tr ("LYNX SHARE is free and open source. Donations are optional and help it keep going."), theme::font (theme::type::body), quiet);
+            // round 190fq: one short line under the logo, and a button to the Support window (Help › Support upstream development...)
+            add (support, brand::isTaktloom ? tr ("The Support upstream development button links to the upstream project.")
+                                           : tr ("Taktloom is free and open source. Donations are optional and help it keep going."),
+                 theme::font (theme::type::body), quiet);
             setSize (width, versionHeight + 14 + logoSize + 14 + height (about) + 10 + height (credits) + 14 + height (support));
         }
         // (each paragraph in lines of balanced length: no lone word on a line of its own)
@@ -13739,7 +13786,7 @@ std::unique_ptr<juce::AlertWindow> MainComponent::makeAboutWindow()
     };
     struct About final : ui::dialog::Dialog
     {
-        About() : ui::dialog::Dialog ("LYNX SHARE", width + 2 * ui::dialog::padding)
+        About() : ui::dialog::Dialog (brand::name, width + 2 * ui::dialog::padding)
         {
             setComponentID ("about.window");
             addContent (body);
@@ -13748,7 +13795,7 @@ std::unique_ptr<juce::AlertWindow> MainComponent::makeAboutWindow()
         Body body;
     };
     auto window = std::make_unique<About>();
-    window->addDialogButton (tr ("Support LYNX SHARE"), 2).setComponentID ("about.support");
+    window->addDialogButton (tr ("Support upstream development"), 2).setComponentID ("about.support");
     window->addDialogButton (tr ("OK"), 1, true);
     return std::unique_ptr<juce::AlertWindow> (window.release());
 }
@@ -13771,7 +13818,7 @@ void MainComponent::showLanguageChoice (const juce::String& id)
     const juce::LocalisedStrings strings (table, false);
     auto say = [&] (const char* text) { return table.isEmpty() ? juce::String::fromUTF8 (text) : strings.translate (juce::String::fromUTF8 (text)); };
 
-    auto* window = new juce::AlertWindow (say (TR_NOOP ("Language")), say (TR_NOOP ("The new language is applied when LYNX SHARE restarts.")),
+    auto* window = new juce::AlertWindow (say (TR_NOOP ("Language")), say (TR_NOOP ("The new language is applied when Taktloom restarts.")),
                                           juce::MessageBoxIconType::InfoIcon);
     window->addButton (say (TR_NOOP ("Restart now")), 1, juce::KeyPress (juce::KeyPress::returnKey));
     window->addButton (say (TR_NOOP ("Later")), 0, juce::KeyPress (juce::KeyPress::escapeKey));
@@ -14021,7 +14068,7 @@ void MainComponent::showHelp()
                                   safe->closeHelp();
                                   safe->showShortcutManager();
                               }).release());
-    options.dialogTitle = tr ("LYNX SHARE shortcuts");
+    options.dialogTitle = tr ("Taktloom shortcuts");
     options.dialogBackgroundColour = theme::colour::bg2;
     options.useNativeTitleBar = true;
     options.resizable = true;
@@ -14121,7 +14168,7 @@ void MainComponent::showImportReport()
     if (const auto& matched = engine.getMatchedPlugins(); ! matched.isEmpty())
         text << tr ("Plugins found on this PC:") << "\n  " << matched.joinIntoString ("\n  ") << "\n\n";
     if (! missing.isEmpty())
-        text << tr ("Plugins not installed on this PC (or in a folder LYNX SHARE doesn't scan; Options > Setup wizard):") << "\n  "
+        text << tr ("Plugins not installed on this PC (or in a folder Taktloom doesn't scan; Options > Setup wizard):") << "\n  "
              << missing.joinIntoString ("\n  ") << "\n\n";
     if (const auto& lost = engine.getPluginsWithoutState(); ! lost.isEmpty())
         text << tr ("Plugins found but playing their default settings (the project saved them for the other format, VST2/VST3):") << "\n  "

@@ -2474,7 +2474,7 @@ private:
             fineAnalysis = ! fineAnalysis;
             reanalyse();
         });
-        // round 190li (LYNX extras): the natural engine (a new slot has it; older projects keep the engine they were made
+        // round 190li (Taktloom extras): the natural engine (a new slot has it; older projects keep the engine they were made
         // with until it is ticked), and Melodyne-style pitch modulation (vibrato) / pitch drift amounts for the selected
         // notes (all when none is selected), which the natural engine renders
         {

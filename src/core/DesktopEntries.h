@@ -4,7 +4,7 @@
 //
 // An AppImage manager (Gear Lever, AppImageLauncher, appimaged) integrates an AppImage by writing its own entry to
 // ~/.local/share/applications, pointing at the AppImage (which it may move and rename first). LYNX's own switch "Show
-// LYNX SHARE in the applications menu" writes com.lynx_share.LYNX.desktop for the same file. With both, the menu lists
+// Taktloom in the applications menu" writes com.lynx_share.LYNX.desktop for the same file. With both, the menu lists
 // LYNX twice. This tells whether an entry's text starts `appImage`, so LYNX can leave the menu to the manager.
 //
 // No JUCE (unit-tested in tests/Issues274_190qrTests.inc).

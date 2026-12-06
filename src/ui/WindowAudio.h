@@ -12,7 +12,7 @@ class AudioEngine;
 }
 
 // Issue #232, stage 2 (round 190nz, docs/design/PROJECT_TABS.md; a LYNX extra): an audio driver that only one program
-// may use at a time (ASIO, an exclusive-mode device) plays in one LYNX SHARE window. The other window says so in a bar
+// may use at a time (ASIO, an exclusive-mode device) plays in one Taktloom window. The other window says so in a bar
 // under its toolbar, with "Make this window the one that plays": the window that has the device stops, lets it go and
 // shows the same bar; this one opens it. The device saved in Settings › Audio stays the one both windows want (the
 // window without it never saves its stand-in device over it). Messages go through ui/LynxWindows.h.

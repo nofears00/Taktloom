@@ -1,4 +1,4 @@
-    // Round 190tf (rollup 0.1.33, MASTER-0.1.33 §4): File › "Save a copy for an older LYNX..." › LYNX SHARE 0.1.32
+    // Round 190tf (rollup 0.1.33, MASTER-0.1.33 §4): File › "Save a copy for an older LYNX..." › Taktloom 0.1.32
     // (engine/ProjectDowngrade.cpp, toRelease0132). A project with every 0.1.33 file addition (rollup033/MERGES.md's running
     // list): a pinned track (190so), a pattern clip with "Show ghost notes" off and an effect slot with its own name, notes of
     // no length on a Sampler, a generator and a Layer (190tc), a DirectWave release-sample zone (190sx's record 0x4C59), a
@@ -200,7 +200,7 @@
             return "ERROR the 0.1.33 project does not write every addition (held " + heldOf (parsed) + ", clip fields " + juce::String (clipFields (parsed)) + ")";
 
         // the copy for 0.1.32
-        const char* const lines[] = { "These channels play LYNX SHARE's own data set", "Pinned Playlist tracks scroll with the other tracks",
+        const char* const lines[] = { "These channels play Taktloom's own data set", "Pinned Playlist tracks scroll with the other tracks",
                                       "\"Show ghost notes\" is on again for every Playlist track", "Effect slots show their plugin's name",
                                       "{0} FL step note(s) on Sampler and audio clip channels end after one step",
                                       "DirectWave zones imported as release samples or key switches play as plain zones",

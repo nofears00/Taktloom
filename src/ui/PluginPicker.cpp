@@ -167,7 +167,7 @@ public:
         if (onBuiltIn) // FL's VFX note effects, built in (round 164b)
             for (const auto kind : vfx::allKinds)
             {
-                entries.push_back ({ builtInPrefix + std::to_string ((int) kind), vfx::flName (kind), "LYNX SHARE", "Built-in", "Note effect", true });
+                entries.push_back ({ builtInPrefix + std::to_string ((int) kind), vfx::flName (kind), "Taktloom", "Built-in", "Note effect", true });
                 members.push_back ({ entries.back() });
             }
         // the Category column's text, once (round 190qi: it was worked out from the name on every paint of every row)

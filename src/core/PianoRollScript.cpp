@@ -205,7 +205,7 @@ class Pattern:
             index += 1
         return index
     def loadScoreFromFile(self, *args):
-        raise RuntimeError('loadScoreFromFile is not available in LYNX SHARE (scripts cannot read files)')
+        raise RuntimeError('loadScoreFromFile is not available in Taktloom (scripts cannot read files)')
 
 class TUtils:
     def ShowMessage(self, msg):

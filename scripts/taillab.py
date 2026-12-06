@@ -7,7 +7,7 @@ measures what a tail *is* — decay per octave band, early decay, echo-density b
 stereo correlation over time, time variance (modulation) — and scores two renders on those, blind to phase and to
 the modulators' phase. Both scores are always reported side by side; the tail score never replaces the old one.
 
-Black box only: the inputs are WAV renders (tools/fxrender for LYNX, recorded host renders for references).
+Black box only: the inputs are WAV renders (tools/fxrender for Taktloom, recorded host renders for references).
 
   taillab.py pair <ref.wav> <lynx.wav> [--stim <stimulus.wav>] [--kind verb|delay|mod] [--dry <gL>,<gR>,<latency>]
         one pair: the measurements, the sub-scores and the tail score of that file (JSON)
@@ -19,7 +19,7 @@ Black box only: the inputs are WAV renders (tools/fxrender for LYNX, recorded ho
   taillab.py probes <out-dir> [rate]                        writes the lab's stimuli (impulses at three levels each
                                                             followed by a noise burst, pilot tones, pink noise)
   taillab.py engine <fxrender> <effect> <probe-dir> <out-dir> [fxrender options...]
-        renders the probes through one LYNX effect and prints its decay / density / stereo / modulation table
+        renders the probes through one Taktloom effect and prints its decay / density / stereo / modulation table
   taillab.py selftest                                       unit tests of the metric code (synthetic signals)
 
 Impulse stimulus layout (tp172b/c/d `impulse.wav` and `probes`): one sample impulse, silence, then a noise burst.
@@ -52,7 +52,7 @@ linearly to 0 at the distance `FULL[part]`; a half is 10 minus the quadratic mea
       motion (kind mod only) modulation spectrum 0.25-16 Hz of the band transfer and of the L/R level difference
 Every distance of the diffuse-tail parts first loses its dead zone (DZ): the amount two phase-realisations of one
 reverb differ by on that estimator, so that a dense reverb scores >= 9.5 against its own second render (measured:
-LYNX against itself at another modulator phase 9.6 ... 10; sparse cloud modes, whose response is a handful of
+Taktloom against itself at another modulator phase 9.6 ... 10; sparse cloud modes, whose response is a handful of
 echoes rather than a diffuse field, repeat only to 7.7 ... 9.1 - on the reference as well).
 """
 import json
@@ -332,7 +332,7 @@ def _pairs(a, b):
 
 
 def impulse_score(A, B):
-    """Sub-scores and their mean for LYNX's impulse stats B against the reference's A."""
+    """Sub-scores and their mean for Taktloom's impulse stats B against the reference's A."""
     if A.get('silent') or B.get('silent'):
         return {'score': 0.0 if B.get('silent') and not A.get('silent') else None, 'parts': {}}
     d = {}
@@ -751,7 +751,7 @@ def make_probes(outdir, sr=48000):
 
 
 def engine_table(fxr, effect, probedir, outdir, opts):
-    """Renders the probes through one LYNX effect (tools/fxrender) and returns its lab measurements."""
+    """Renders the probes through one Taktloom effect (tools/fxrender) and returns its lab measurements."""
     import subprocess
     os.makedirs(outdir, exist_ok=True)
     names = ['imp06', 'imp20', 'imp40', 'pilot1000', 'pilot5000', 'pink']

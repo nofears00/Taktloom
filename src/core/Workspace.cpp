@@ -47,7 +47,7 @@ std::optional<Panel> panelFromId (const std::string& id)
     return std::nullopt;
 }
 
-Layout Layout::makeDefault (int width, int height)
+Layout Layout::makeDefault (int width, int height, bool splitPatternWorkspace)
 {
     Layout l;
     l.width = std::max (1, width);
@@ -90,6 +90,23 @@ Layout Layout::makeDefault (int width, int height)
     const auto tiledRoll = mixerTop - gap / 2 - rollTop;
     const auto rollHeight = tiledRoll >= pianoRollMinHeight ? tiledRoll : std::max (minHeight, h * 58 / 100);
     l[Panel::pianoRoll] = state ({ browserWidth + 2 * gap, rollTop, w - browserWidth - 4 * gap, rollHeight }, false);
+
+    if (splitPatternWorkspace && w >= 650 && h >= 370)
+    {
+        constexpr int inset = 8;
+        const auto sidebar = std::clamp (w * 16 / 100, minWidth, 238);
+        const auto left = sidebar + inset;
+        const auto editorWidth = w - left - inset;
+        const auto rackHeight = std::clamp (h * 34 / 100, 170, 300);
+        const auto rackTop = h - rackHeight - inset;
+        const auto detailHeight = std::clamp (h * 49 / 100, 210, h - 2 * inset);
+        const auto detailTop = h - detailHeight - inset;
+        l[Panel::browser].bounds = { 0, 0, sidebar, h };
+        l[Panel::playlist].bounds = { left, inset, editorWidth, rackTop - 2 * inset };
+        l[Panel::channelRack].bounds = { left, rackTop, editorWidth, rackHeight };
+        l[Panel::pianoRoll].bounds = { left, detailTop, editorWidth, detailHeight };
+        l[Panel::mixer].bounds = { left, detailTop, editorWidth, detailHeight };
+    }
 
     for (auto& p : l.panels)
         p.bounds = clampInto (p.bounds, w, h);
@@ -186,9 +203,9 @@ void Layout::dockBrowser (Dock side)
     followFreeArea (before);
 }
 
-void Layout::relayoutDefault (int newWidth, int newHeight)
+void Layout::relayoutDefault (int newWidth, int newHeight, bool splitPatternWorkspace)
 {
-    const auto fresh = makeDefault (newWidth, newHeight);
+    const auto fresh = makeDefault (newWidth, newHeight, splitPatternWorkspace);
 
     for (int i = 0; i < panelCount; ++i)
         panels[(std::size_t) i].bounds = fresh.panels[(std::size_t) i].bounds;

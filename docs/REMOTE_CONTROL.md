@@ -1,11 +1,11 @@
-# LYNX Remote Control, version 1
+# Taktloom Remote Control, version 1
 
-LYNX Remote Control is a local API for editors, controllers and producer agents.
+Taktloom Remote Control is a local API for editors, controllers and producer agents.
 It is independent of any particular client. It uses authenticated IPv4 loopback
 TCP and newline-delimited UTF-8 JSON. It does not expose scripting or a network
 listener on other interfaces.
 
-Enable **Settings › General › Let other apps on this PC control LYNX (Remote API)**. It is off by default, and the
+Enable **Settings › General › Let other apps on this PC control Taktloom (Remote API)**. It is off by default, and the
 application displays its active status. Disabling it stops the listener and
 removes its discovery record. Automated launches can explicitly set
 `LYNX_CONTROL_ENABLED=1`; setting a discovery path alone does not enable access.
@@ -301,6 +301,8 @@ Clients must establish ownership of the intended top step before issuing them.
 Device-state refusal checks apply only to these API history calls. Local
 undo/redo and History-window jumps retain normal native behavior after device
 changes, including while Remote Control is off.
+
+For AI clients, the [local MCP server](MCP.md) uses this same API and starts with read-only tools.
 
 ## Independent example client
 

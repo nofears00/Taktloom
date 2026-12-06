@@ -1,7 +1,7 @@
     // Round 190tk (QUEUE 0.1.33 item 92): FL's automation timing for imported FL projects (docs/analise/REA_rodada190tk.md).
     // (1) The rack against FL 2026's own /R renders of round 190tk's probes (LYNX Test Param, a VST3 that outputs its
     // parameter as DC): the samples where the value changed and the value held (the clip one FL tick on). (2) The PPQ an
-    // .flp import keeps, through the LYNX project file and back; a LYNX project without the key keeps LYNX's timing.
+    // .flp import keeps, through the Taktloom project file and back; a LYNX project without the key keeps LYNX's timing.
     // No window, no message loop. Included in the app class of Main.cpp; --round190tktest <report> and --selftest
     // "round190tk".
     juce::String round190tkCheck (juce::String& log)
@@ -117,7 +117,7 @@
             check ("a LYNX project keeps LYNX's timing", ! ch.empty() && ch.front() == 128 && ch.size() > 1 && ch[1] == 256, list (ch, 4));
         }
 
-        // (2) the PPQ through an .flp import and the LYNX project file
+        // (2) the PPQ through an .flp import and the Taktloom project file
         {
             flpexport::Options o;
             o.ppq = 960;
@@ -130,7 +130,7 @@
             juce::String error;
             const auto json = ProjectFile::toJson (imported);
             const auto back = ProjectFile::fromJson (json, error);
-            check ("the LYNX project file keeps it", back.has_value() && back->flAutomationPpq == 960 && json.contains ("\"flAutomationPpq\""), error);
+            check ("the Taktloom project file keeps it", back.has_value() && back->flAutomationPpq == 960 && json.contains ("\"flAutomationPpq\""), error);
             const auto own = ProjectFile::toJson (Song::makeDefault());
             const auto ownBack = ProjectFile::fromJson (own, error);
             check ("a LYNX project writes no key and loads LYNX's timing", ! own.contains ("flAutomationPpq") && ownBack.has_value()

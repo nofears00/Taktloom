@@ -6,7 +6,7 @@
 // selected, a drag of one channel's volume or pan knob changes that channel only, plain or with Shift, Ctrl (fine), Alt
 // (a click resets) or Ctrl+Shift, and a click on its mute switch mutes that channel only. FL's way to mute several is the
 // channel menu's "Mute selected" / "Unmute selected"; its Mixer moves the faders of selected strips together (manual).
-// FL has no gesture for it, so these are two LYNX extras (Settings › LYNX extras, core/LynxExtras.h):
+// FL has no gesture for it, so these are two Taktloom extras (Settings › Taktloom extras, core/LynxExtras.h):
 //  - "rack.shiftDragSelection", on by default: Shift+drag on a selected channel's volume or pan knob moves every selected
 //    channel's, each by the same amount (FL's Shift does nothing on these knobs: the drag is the same as without it);
 //  - "rack.selectionControls", off by default (it changes what FL's plain drag and click do): the plain drag, the reset

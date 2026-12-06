@@ -8,7 +8,7 @@
 
 #include "core/AutoLook.h"
 
-// Issue #239 (round 190od, LYNX extra): Settings › LYNX extras › "Automatic colors and icons": the user's rules
+// Issue #239 (round 190od, LYNX extra): Settings › Taktloom extras › "Automatic colors and icons": the user's rules
 // (core/AutoLook.h) — the switch, one row per rule (how the name is compared, the text, the colour, the icon, what it
 // colours, move up / down, remove), Add rule and Apply to this project. Every change is saved at once (autolookui::save).
 namespace lynx

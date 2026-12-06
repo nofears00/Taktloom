@@ -787,9 +787,9 @@ std::string githubTitle (std::string_view kind, const std::string& lastStep)
 std::string githubKindOption (std::string_view kind)
 {
     if (kind == "crash" || kind == "unclean")
-        return "LYNX SHARE closed (crash)";
+        return "Taktloom closed (crash)";
     if (kind == "hang")
-        return "LYNX SHARE froze (not responding)";
+        return "Taktloom froze (not responding)";
     return "Other";
 }
 

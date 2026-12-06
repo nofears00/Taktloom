@@ -265,7 +265,7 @@ struct Graph::Node
     vfx::Processor* vfx = nullptr;                    // a VFX node's processor (owned by its instrument)
     std::vector<MidiTarget> midiOutTargets;           // a plugin node: what its MIDI output pin reaches
     std::vector<std::vector<MidiTarget>> vfxTargets;  // [voice output] what it reaches
-    std::vector<std::vector<int>> vfxHostPorts;       // [voice output] the "To LYNX SHARE" MIDI ports it is cabled to
+    std::vector<std::vector<int>> vfxHostPorts;       // [voice output] the "To Taktloom" MIDI ports it is cabled to
 
     struct Head
     {
@@ -516,7 +516,7 @@ Graph::Graph (const PatcherDoc& doc, double sampleRate, const Factories& factori
     }
     highestAux = std::max (highestAux, (int) doc.outputTracks.size());
 
-    // MIDI (round 162): what each "From LYNX SHARE" pin reaches, through MIDI Out nodes (they set the MIDI channel); VFX
+    // MIDI (round 162): what each "From Taktloom" pin reaches, through MIDI Out nodes (they set the MIDI channel); VFX
     // nodes (round 164b) take the voices into their processors and send theirs on from their voice outputs
     zoneStates.resize (doc.zones.size());
     for (std::size_t z = 0; z < doc.zones.size(); ++z)
@@ -1242,7 +1242,7 @@ void Graph::controlChange (int cc, float value) noexcept
     forNoteTargets ([&] (Instrument& i) { i.controlChange (cc, value); });
 }
 
-// Issue #271 (round 190qo): a slide note's velocity / pan / Mod X / Y on the channel's own notes ("From LYNX SHARE" pin 0
+// Issue #271 (round 190qo): a slide note's velocity / pan / Mod X / Y on the channel's own notes ("From Taktloom" pin 0
 // Notes), passed to what those notes reach — FL's Patcher hands its notes' properties on (FL 2026 /R render of its Patcher
 // render test, a 3x Osc inside: the slide fades as 3x Osc's own channel does)
 void Graph::voiceProperty (int key, int prop, float value) noexcept
@@ -1651,7 +1651,7 @@ void Graph::routeVfxOutput (int node, const vfx::Event& e) noexcept
     const auto& targets = nodes[(std::size_t) node]->vfxTargets;
     if (e.output < 0 || e.output >= (int) targets.size())
         return;
-    // cabled to "To LYNX SHARE" MIDI ports (round 165c): the rack plays it on those ports at the next chunk
+    // cabled to "To Taktloom" MIDI ports (round 165c): the rack plays it on those ports at the next chunk
     if (e.type != vfx::Event::Type::program)
         for (const auto port : nodes[(std::size_t) node]->vfxHostPorts[(std::size_t) e.output])
             if (hostEventCount < hostEventCapacity)
@@ -1878,7 +1878,7 @@ void Graph::renderNodes (const float* inL, const float* inR, const float* scL, c
     if (sleepOk)
         allNodesAsleep = std::all_of (nodes.begin(), nodes.end(), [] (const auto& x) { return x->asleep || x->vfx != nullptr; });
 
-    // "To LYNX SHARE": the main output and the extra ones
+    // "To Taktloom": the main output and the extra ones
     gather (outputs[0], inBufL, inBufR);
     std::copy (inBufL, inBufL + n, outL);
     std::copy (inBufR, inBufR + n, outR);

@@ -48,7 +48,7 @@ CORE="$CORE src/core/GoalKnobs.cpp src/core/ChainPresets.cpp src/core/SoundLibra
 CORE="$CORE src/core/ControllerProfile.cpp src/core/ControllerSession.cpp"
 # start-up sound (procedural)
 CORE="$CORE src/core/StartupSound.cpp"
-# speech synthesizer: .speech files, LYNX voice (round 168b)
+# speech synthesizer: .speech files, Taktloom voice (round 168b)
 CORE="$CORE src/core/Speech.cpp src/core/SpeechRules.cpp"
 # FL's 3x Osc engine (REA round 47)
 CORE="$CORE src/core/ThreeOsc.cpp"
@@ -56,19 +56,19 @@ CORE="$CORE src/core/ThreeOsc.cpp"
 CORE="$CORE src/core/GmsMobile.cpp"
 # Pocket SuperSaw: FL Studio Mobile's SuperSaw (round 190by)
 CORE="$CORE src/core/PocketSuperSaw.cpp"
-# Tetra: LYNX's own FM synth and the import of Live's Operator onto it (round 190hs)
+# Tetra: Taktloom's own FM synth and the import of Live's Operator onto it (round 190hs)
 CORE="$CORE src/core/FmSynth.cpp src/core/AlsDevicesFm.cpp"
-# LYNX Model: LYNX's own physical-modelling instrument, mallets on a modal core (round 190ni)
+# Taktloom Model: Taktloom's own physical-modelling instrument, mallets on a modal core (round 190ni)
 CORE="$CORE src/core/physmod/ModalBank.cpp src/core/physmod/LynxModel.cpp src/core/LynxModelBank.cpp"
 # Track clips: "Clips own their notes" on FL's instrument tracks (round 190ne)
 CORE="$CORE src/core/TrackClips.cpp"
 # The tracker editor's model and the module import (round 190nw)
 CORE="$CORE src/core/TrackerGrid.cpp src/core/ModuleImport.cpp"
-# Copy and paste between LYNX SHARE windows: what a pasted clip brings along (round 190nz, #232 stage 2)
+# Copy and paste between Taktloom windows: what a pasted clip brings along (round 190nz, #232 stage 2)
 CORE="$CORE src/core/CrossPaste.cpp"
 # Track versions and the import of tracks from another project (round 190pe, research190oe P20 / P11)
 CORE="$CORE src/core/TrackVersions.cpp src/core/TrackImport.cpp"
-# Helix: LYNX's own wavetable synth and the import of Live's Wavetable onto it (round 190ja)
+# Helix: Taktloom's own wavetable synth and the import of Live's Wavetable onto it (round 190ja)
 CORE="$CORE src/core/WavetableSynth.cpp src/core/WavetableTables.cpp src/core/WavetableUser.cpp src/core/AlsDevicesWt.cpp"
 # Braid (Live's Meld) and the spectral effects' import, round 190ko
 CORE="$CORE src/core/Braid.cpp src/core/BraidParams.cpp src/core/AlsDevicesLot6.cpp"
@@ -90,7 +90,7 @@ CORE="$CORE src/core/SessionIds.cpp src/core/SessionParts.cpp src/core/StandIns.
 CORE="$CORE src/core/LiveSession.cpp src/core/LiveCrypto.cpp"
 # Online Sessions P5-A1: remote plugins (round 190ai)
 CORE="$CORE src/core/RemotePlugins.cpp"
-# LYNX substitutes for missing third-party plugins (round 98)
+# Taktloom substitutes for missing third-party plugins (round 98)
 CORE="$CORE src/core/PluginSubstitutes.cpp"
 # settings pages, plugin manager and shortcut manager logic (round 82)
 CORE="$CORE src/core/Preferences.cpp src/core/MidiSync.cpp"
@@ -98,7 +98,7 @@ CORE="$CORE src/core/Preferences.cpp src/core/MidiSync.cpp"
 CORE="$CORE src/core/ThemePalette.cpp"
 # layouts of the native plugin editors (round 93)
 CORE="$CORE src/core/PluginLayout.cpp src/core/StateParams.cpp"
-# the drum / physical-model generators' controls and LYNX bank states (round 168p)
+# the drum / physical-model generators' controls and Taktloom bank states (round 168p)
 CORE="$CORE src/core/DrumControls.cpp src/core/BankStates.cpp src/core/DrumBanks.cpp src/core/LynxDrums.cpp"
 # spectral waveforms (band analysis, multi-resolution peak cache)
 CORE="$CORE src/core/WaveAnalysis.cpp src/core/Spectrogram.cpp"
@@ -111,7 +111,7 @@ CORE="$CORE src/core/HardcoreFx.cpp"
 # FL's DirectWave (REA round 72)
 CORE="$CORE src/core/DirectWave.cpp"
 CORE="$CORE src/core/DirectWaveState.cpp"
-# LYNX Soundfont: SF2 / SF3 player (round 158; TinySoundFont + stb_vorbis in third_party)
+# Taktloom Soundfont: SF2 / SF3 player (round 158; TinySoundFont + stb_vorbis in third_party)
 CORE="$CORE src/core/SoundFont.cpp src/core/SoundFontLoad.cpp src/core/SoundFontIndex.cpp"
 # other samplers' instruments as DirectWave channels: .dwp / .dwb, .gig, NCW, Kontakt detection (round 190ii, issue #149)
 CORE="$CORE src/core/SamplerImport.cpp src/core/GigFile.cpp src/core/Ncw.cpp src/core/KontaktFile.cpp src/core/SoundFontProgram.cpp"
@@ -119,11 +119,11 @@ CORE="$CORE src/core/SamplerImport.cpp src/core/GigFile.cpp src/core/Ncw.cpp src
 CORE="$CORE src/core/OggVorbis.cpp"
 # export options, MP3 encoding, plugin performance monitor, clip properties / arrangements (round 84)
 CORE="$CORE src/core/ExportOptions.cpp src/core/Mp3Encoder.cpp src/core/Mp3Decoder.cpp src/core/PluginMonitor.cpp src/core/PlaylistOps.cpp src/core/QuickRender.cpp src/core/ProjectContents.cpp src/core/TempoDetect.cpp src/core/AutoWarp.cpp src/core/ScoreLog.cpp src/core/ChannelLoops.cpp src/core/PatternBlocks.cpp src/core/ChannelBurn.cpp src/core/AutoSampler.cpp"
-# LYNX's Facet EQ and Apex Limiter (round 99)
+# Taktloom's Facet EQ and Apex Limiter (round 99)
 CORE="$CORE src/core/FacetEq.cpp src/core/ApexLimiter.cpp src/core/Mastering.cpp src/core/MasterLooks.cpp"
-# LYNX's dynamics suite and FabFilter state translation (round 108)
+# Taktloom's dynamics suite and FabFilter state translation (round 108)
 CORE="$CORE src/core/DynamicsSuite.cpp src/core/FabFilterStates.cpp"
-# LYNX's voice tools: Quell Denoiser, Gemini Doubler (round 119)
+# Taktloom's voice tools: Quell Denoiser, Gemini Doubler (round 119)
 CORE="$CORE src/core/VoiceTools.cpp"
 # MIDI CC automation of hosted plugins, Formula Controller (round 133, issue #3)
 CORE="$CORE src/core/MidiControls.cpp src/core/MidiOut.cpp src/core/FormulaController.cpp"
@@ -173,7 +173,7 @@ for f in third_party/lame/src/*.c; do
     [[ -f "$obj" && "$obj" -nt "$f" ]] || $CC -c -O2 -w -DHAVE_CONFIG_H -Ithird_party/lame/include -Ithird_party/lame/src "$f" -o "$obj"
 done
 WAVPACK="$WAVPACK $(ls build-local/lame/*.o | tr '\n' ' ')"
-# pocketpy (C11, MIT; third_party/pocketpy, LYNX's changes marked "LYNX"): sandboxed (no os / files), interruptible
+# pocketpy (C11, MIT; third_party/pocketpy, Taktloom's changes marked "Taktloom"): sandboxed (no os / files), interruptible
 mkdir -p build-local/pocketpy
 obj=build-local/pocketpy/pocketpy.o
 [[ -f "$obj" && "$obj" -nt third_party/pocketpy/pocketpy.c && "$obj" -nt third_party/pocketpy/pocketpy.h ]] || $CC -c -O2 -w -std=c11 -DPK_ENABLE_OS=0 -DPK_ENABLE_WATCHDOG=1 -Ithird_party/pocketpy third_party/pocketpy/pocketpy.c -o "$obj"
@@ -322,18 +322,18 @@ $CXX $FLAGS $CORE $WAVPACK tests/RemotePatternEditsTests.cpp -o build-local/lynx
 $CXX $FLAGS src/flp/Flp.cpp tools/flpdump.cpp -o build-local/flpdump 2> >(grep -v 'glibc version' >&2)
 
 $CXX $FLAGS $CORE $WAVPACK tools/renderwav.cpp -o build-local/renderwav 2> >(grep -v 'glibc version' >&2)
-# a Live set, one WAV per MIDI track (round 190hs: the LYNX side of the Operator / Tetra quality gate)
+# a Live set, one WAV per MIDI track (round 190hs: the Taktloom side of the Operator / Tetra quality gate)
 $CXX $FLAGS $CORE $WAVPACK tools/alsrender.cpp -o build-local/alsrender 2> >(grep -v 'glibc version' >&2)
-# LYNX Model's renderer / cost per voice (round 190ni: the timbre score's and the calibration's renders)
+# Taktloom Model's renderer / cost per voice (round 190ni: the timbre score's and the calibration's renders)
 $CXX $FLAGS $CORE $WAVPACK tools/physmodrender.cpp -o build-local/physmodrender 2> >(grep -v 'glibc version' >&2)
 # a tracker module rendered by libxmp-lite's own player (round 190nw): the module import's reference renders
 $CXX $FLAGS -DLIBXMP_STATIC -Ithird_party/libxmp-lite/include/libxmp-lite tools/modrender.cpp $(ls build-local/libxmp/*.o | tr '\n' ' ') -lm -o build-local/modrender 2> >(grep -v 'glibc version' >&2)
 $CXX $FLAGS src/core/OggVorbis.cpp $(ls build-local/vorbis/*.o | tr '\n' ' ') tools/oggdecode.cpp -o build-local/oggdecode 2> >(grep -v 'glibc version' >&2)
 $CXX $FLAGS $CORE $WAVPACK tools/comparewav.cpp -o build-local/comparewav 2> >(grep -v 'glibc version' >&2)
-# LYNX effects offline, the LYNX side of the third-party parity harness (round tp172b)
+# Taktloom effects offline, the Taktloom side of the third-party parity harness (round tp172b)
 $CXX $FLAGS $CORE $WAVPACK tools/fxrender.cpp -o build-local/fxrender 2> >(grep -v 'glibc version' >&2)
 $CXX $FLAGS $CORE $WAVPACK tools/vocodexrender.cpp -o build-local/vocodexrender 2> >(grep -v 'glibc version' >&2)
-# Newtone offline (round 190li): the LYNX side of the vocal lab (tools/vocallab)
+# Newtone offline (round 190li): the Taktloom side of the vocal lab (tools/vocallab)
 $CXX $FLAGS $CORE $WAVPACK tools/newtonelab.cpp -o build-local/newtonelab 2> >(grep -v 'glibc version' >&2)
 # (rollup 0.1.30 step 6: Harmor's resynthesis (natives190kj) reads samples through the core: the whole core, as the other renderers)
 $CXX $FLAGS $CORE $WAVPACK tools/harmorrender.cpp -o build-local/harmorrender 2> >(grep -v 'glibc version' >&2)

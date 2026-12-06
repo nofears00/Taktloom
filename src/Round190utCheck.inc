@@ -5,7 +5,7 @@
     //    has one mute: the header's M is lit by either, sets both, and the Mixer's switch carries the track along
     //    (autolink::followMutes), so they agree; without the switch FL's two mutes stay apart;
     //  - #390: a knob or mute switch of a channel of a multi-selection changes that channel only, with every modifier
-    //    (c04-c10): two LYNX extras (core/RackGroup.h): Shift+drag (on), the plain gestures (off);
+    //    (c04-c10): two Taktloom extras (core/RackGroup.h): Shift+drag (on), the plain gestures (off);
     //  - item 132: the Playlist's Ctrl+click selects a clip alone, Ctrl+Shift+click toggles, Ctrl+drag from a clip draws a
     //    box, a Shift box adds or takes out as its first clip was (e01-e11, f01); Shift on empty space paints with the Draw
     //    tool (f02) and slices along a slanted line with the Slice tool (g14), whose Shift+click cuts nothing (g02, g10).
@@ -60,7 +60,7 @@
             for (const auto& i : extras::items)
                 if (i.id == id)
                     item = &i;
-            check (juce::String ("Settings › LYNX extras lists ") + id + " under Channel Rack", item != nullptr && item->section == "Channel Rack");
+            check (juce::String ("Settings › Taktloom extras lists ") + id + " under Channel Rack", item != nullptr && item->section == "Channel Rack");
             check (juce::String (id) + ": its key map action exists (Manage shortcuts)", keys::findAction (id) != nullptr);
         }
         check ("Shift+drag is on by default (FL's Shift does nothing on these knobs), off in FL-exact",

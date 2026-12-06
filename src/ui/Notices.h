@@ -1,7 +1,7 @@
 #pragma once
 
 // Round 190qx (the owner's "make the options easy"): LYNX's notices — one consistent, non-blocking way to say that something
-// happened ("Saved a copy for LYNX SHARE 0.1.31", "Couldn't open Serum: it isn't installed or hasn't been scanned"). A
+// happened ("Saved a copy for Taktloom 0.1.31", "Couldn't open Serum: it isn't installed or hasn't been scanned"). A
 // notice is a small card at the main window's lower right (never over the middle of the work, never modal, nothing to
 // click away) and the same words in the hint bar; it goes by itself after a few seconds (a problem stays longer, the mouse
 // over it keeps it), can carry one button (Show in folder, Plugin manager...), and × closes it at once. At most three show,
@@ -36,7 +36,7 @@ void removeNoticeHost (juce::Component* window);
 // The usual notices, worded once (OPTIONS.md, Notices)
 // A plugin window can't open: the plugin isn't installed here or wasn't scanned (button: Plugin manager...)
 void pluginNotLoaded (const juce::String& pluginName);
-// A file was written ("Saved a copy for LYNX SHARE 0.1.31", the file; button: Show in folder)
+// A file was written ("Saved a copy for Taktloom 0.1.31", the file; button: Show in folder)
 void savedFile (const juce::String& what, const juce::File& file);
 // The main window opens its Plugin manager with this (set by it)
 inline std::function<void()> openPluginManager;

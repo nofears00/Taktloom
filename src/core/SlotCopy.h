@@ -13,7 +13,7 @@
 // What travels is FL's preset: the plugin's state (a hosted VST's chunk too: Supermassive's Feedback 64.8 % came along)
 // and the slot's name; the slot's mix knob and its on/off LED start at their defaults (100 %, on) as for any new plugin.
 //
-// LYNX extra "mixer.slotDragCopy" (on by default, Settings › LYNX extras): dragging a slot's name out of the Effects panel
+// LYNX extra "mixer.slotDragCopy" (on by default, Settings › Taktloom extras): dragging a slot's name out of the Effects panel
 // onto a strip copies it with the slot's exact state (its mix, its LED and the rest as well). FL does nothing there.
 //
 // Pure functions over the Song (no JUCE): tests/SlotCopy190uaTests.inc. The live state of a hosted plugin is read by the

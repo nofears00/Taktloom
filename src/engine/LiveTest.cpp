@@ -1096,7 +1096,7 @@ int run (const juce::StringArray& args)
         }
     }
 
-    // the host's LYNX SHARE "crashes" and restarts: it resumes from its journal, the guests come back by themselves
+    // the host's Taktloom "crashes" and restarts: it resumes from its journal, the guests come back by themselves
     {
         pumpUntil ([] { return false; }, 2600); // (the journal is written at most every 2 s)
         const auto journal = dir.getChildFile ("host journal.json");
@@ -1169,7 +1169,7 @@ int run (const juce::StringArray& args)
         host.live->onMediaLimit = nullptr;
     }
 
-    // Ana's LYNX SHARE "crashes" with an edit the host has not confirmed, and restarts: she goes back in from her
+    // Ana's Taktloom "crashes" with an edit the host has not confirmed, and restarts: she goes back in from her
     // journal as herself (same tag, permissions, no question to the host), nothing lost
     {
         host.live->setPermissions (anaTag, [] { live::Permissions p; p.settings = true; return p; }(), false);
@@ -1207,7 +1207,7 @@ int run (const juce::StringArray& args)
         const bool back = resumed && pumpUntil ([&] { return converged ({ &ana, &rui }) && anaOnline() && patternIndex (host.engine->getSong(), "Ana unconfirmed") >= 0; }, 40000);
         check (back && ana.live->myTag() == anaTag && ana.live->getStats().rejoined == 1 && host.engine->getSong().session.participants.size() == peopleBefore
                    && host.live->getPeople().size() == 3 && ana.live->myPermissions().settings && patternIndex (ana.engine->getSong(), "Ana before her restart") >= 0,
-               "Ana's LYNX SHARE restarted: back as herself (tag " + juce::String ((int) ana.live->myTag()) + ", " + juce::String ((int) host.live->getPeople().size())
+               "Ana's Taktloom restarted: back as herself (tag " + juce::String ((int) ana.live->myTag()) + ", " + juce::String ((int) host.live->getPeople().size())
                    + " people, her permission kept) in " + juce::String ((int) (juce::Time::getMillisecondCounterHiRes() - t)) + " ms; her unconfirmed pattern reached everyone ("
                    + ana.live->getStatus() + ")");
         explain ({ &ana, &rui });
@@ -1225,11 +1225,11 @@ int run (const juce::StringArray& args)
                "after her restart: her tempo change (101 BPM) and new sample reached everyone, the host's new sample reached her");
         explain ({ &ana, &rui });
         host.live->setPermissions (anaTag, {}, false);
-        // her LYNX SHARE closes by itself (the window is closed): the journal stays, and the host keeps her place
+        // her Taktloom closes by itself (the window is closed): the journal stays, and the host keeps her place
         ana.live.reset();
         const auto closed = LiveSessionManager::readGuestJournal (journal);
         pumpUntil ([&] { return ! anaOnline(); }, 10000);
-        check (closed.has_value() && ! anaOnline() && host.live->getPeople().size() == 3, "Ana closed LYNX SHARE: her journal stays and the host keeps her place (offline)");
+        check (closed.has_value() && ! anaOnline() && host.live->getPeople().size() == 3, "Ana closed Taktloom: her journal stays and the host keeps her place (offline)");
         ana.engine = std::make_unique<AudioEngine> (false);
         ana.live = std::make_unique<LiveSessionManager> (*ana.engine);
         ana.live->onHint = [raw = &ana] (const juce::String& h) { raw->hints.add (h); };
@@ -1237,7 +1237,7 @@ int run (const juce::StringArray& args)
         check (again && ana.live->myTag() == anaTag, "she opens it again and goes back in a second time (" + ana.live->getStatus() + ")");
     }
 
-    // Rui's LYNX SHARE restarts and he chooses not to go back: the host is told, his place is free again
+    // Rui's Taktloom restarts and he chooses not to go back: the host is told, his place is free again
     {
         pumpUntil ([] { return false; }, 2600);
         const auto journal = dir.getChildFile ("Rui guest journal.json");
@@ -1445,7 +1445,7 @@ int runPeer (const juce::StringArray& args)
         // the guest "crashes": its place stays; meanwhile the host edits on
         {
             const bool good = pumpUntil ([&] { return live.getPeople().size() == 2 && ! live.getPeople().back().online; }, 120000); // (the wait first, then the text: the order of arguments is the compiler's)
-            check (good, "the guest's LYNX SHARE went away: its place is kept (offline) after " + ms());
+            check (good, "the guest's Taktloom went away: its place is kept (offline) after " + ms());
         }
         engine.editSong ([] (Song& s) { s.bpm = 123.0; s.patterns.emplace_back().name = "Host while the guest restarts"; });
         // it comes back as itself

@@ -159,7 +159,7 @@ std::pair<int, int> signatureAt (const Song& song, std::int64_t tick);
 //   !goto <n>  (or !jump <n>)        playback jumps to bar n, or to the marker named n when no bar number
 //   !metronome [on|off]  (or !40364) switches the metronome at that point
 // One command per marker, the first word after '!' (case does not matter). Song mode only, as FL's actions; the export
-// ignores them (the export plays straight through, as it does FL's). Settings › LYNX extras switches each on or off.
+// ignores them (the export plays straight through, as it does FL's). Settings › Taktloom extras switches each on or off.
 bool& commandMarkersOn() noexcept; // the extra "markers.commands" (on by default)
 bool& rangeMarkersOn() noexcept;   // the extra "markers.range" (=START / =END; on by default)
 // the command a marker's name holds (none: no '!' first, an unknown word, a bar or marker that is not there, the extra off)

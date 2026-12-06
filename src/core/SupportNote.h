@@ -1,7 +1,7 @@
 #pragma once
 
 // The start-up support note (round 190fq, LYNX's own; FL has nothing like it): after the 10th start, once, a small
-// card in the main window's bottom-right corner says LYNX SHARE is free and open source and that it can be supported
+// card in the main window's bottom-right corner says Taktloom is free and open source and that it can be supported
 // on Ko-fi (core/Links.h). "Not now" shows it again 30 starts later; "Don't show again" (and Settings › General ›
 // "Show the support note" off) never. Runs that are not a person's start (LYNX_TEST_MODE, CI, the command-line test
 // and snapshot modes) neither count nor show it. Donating never unlocks anything.

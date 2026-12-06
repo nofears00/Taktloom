@@ -18,7 +18,7 @@
 
 namespace lynx::pinned
 {
-// Settings › LYNX extras "Pinned tracks" (ui-options.txt pinnedTracks): on = the menu item shows and pinned tracks stay
+// Settings › Taktloom extras "Pinned tracks" (ui-options.txt pinnedTracks): on = the menu item shows and pinned tracks stay
 // at the top; off = the menu item is gone and every track scrolls as in FL (the pins stay in the project). On by default:
 // nothing changes until a track is pinned, no FL gesture changes, no file changes unless the user pins.
 inline bool enabled = true;

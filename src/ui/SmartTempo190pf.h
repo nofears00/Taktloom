@@ -1,6 +1,6 @@
 #pragma once
 
-// Round 190pf (research190oe P12): Smart Tempo's preview (core/SmartTempo.h). The audio clip menu's LYNX extras › "Make the
+// Round 190pf (research190oe P12): Smart Tempo's preview (core/SmartTempo.h). The audio clip menu's Taktloom extras › "Make the
 // project tempo follow this clip..." opens it: the clip's bars as found (a column per bar, its tempo; the line is the
 // tempo after smoothing), the first downbeat's beat, the pulse taken as found / half / double, a Smooth amount and how
 // far the bar lines then end from the downbeats. "Follow" writes the tempo markers and unwarps the clip (one undo step).

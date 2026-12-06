@@ -1,5 +1,5 @@
 #pragma once
-// Issue #320 (round 190sr): the LYNX extra "mixer.altClickDeletes" (Settings › LYNX extras, ui-options.txt
+// Issue #320 (round 190sr): the LYNX extra "mixer.altClickDeletes" (Settings › Taktloom extras, ui-options.txt
 // "slotAltClickDeletes", off by default): Alt+click on a filled insert slot (the Mixer's slot list, a linked Playlist
 // track's effects list) deletes its effect, with FL's "The selected plugin is about to be deleted." confirmation
 // (unless "Remember my choice" was ticked). FL Studio 2026 opens the plugin on an Alt+click as on a click (checked

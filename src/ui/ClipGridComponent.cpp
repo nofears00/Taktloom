@@ -2581,7 +2581,7 @@ public:
             first.uid = 0;
             first.start = 0;
             PlaylistComponent::setCopiedClips ({ first }, carriedOf (block.clips.front().content)); // (round 190ne: a track clip travels along)
-            PlaylistComponent::publishCopiedClips (engine); // (issue #232: its first clip to another LYNX SHARE window)
+            PlaylistComponent::publishCopiedClips (engine); // (issue #232: its first clip to another Taktloom window)
             copiedBlock = std::move (block);
             copiedSlot.reset();
             copiedSlotStamp = PlaylistComponent::copiedStamp();
@@ -2599,7 +2599,7 @@ public:
         clip.uid = 0;
         clip.start = 0;
         PlaylistComponent::setCopiedClips ({ clip }, carriedOf (*content)); // (round 190ne: a track clip travels along)
-        PlaylistComponent::publishCopiedClips (engine); // (issue #232: and to another LYNX SHARE window)
+        PlaylistComponent::publishCopiedClips (engine); // (issue #232: and to another Taktloom window)
         copiedSlot = std::move (content);
         copiedSlotStamp = PlaylistComponent::copiedStamp();
         if (cutToo)
@@ -2618,14 +2618,14 @@ public:
     {
         if ((copiedSlot || copiedBlock) && copiedSlotStamp == PlaylistComponent::copiedStamp())
             return true;
-        if (windowclip::hasIncoming (crossclipboard::Kind::clips)) // (issue #232: copied in another LYNX SHARE window)
+        if (windowclip::hasIncoming (crossclipboard::Kind::clips)) // (issue #232: copied in another Taktloom window)
             return true;
         const auto& clips = PlaylistComponent::copiedClips();
         return std::any_of (clips.begin(), clips.end(), [] (const Clip& c) { return c.kind == ClipKind::pattern || c.kind == ClipKind::audio; });
     }
     void pasteSlot (int track, int scene)
     {
-        // issue #232 (round 190nz): a clip copied in another LYNX SHARE window: its first pattern or audio clip, with what
+        // issue #232 (round 190nz): a clip copied in another Taktloom window: its first pattern or audio clip, with what
         // it plays (core/CrossPaste.h)
         if (auto incoming = windowclip::incoming (crossclipboard::Kind::clips))
         {
@@ -3212,7 +3212,7 @@ public:
                 repaint();
             });
         }
-        // round 190op (P4, LYNX extras; owner decision O-3): Deactivate Track unloads the track's devices (the Track
+        // round 190op (P4, Taktloom extras; owner decision O-3): Deactivate Track unloads the track's devices (the Track
         // Activator stays Live's mute); Hide takes the column out of view (Show hidden tracks, Playlist menu)
         menu.addSeparator();
         {

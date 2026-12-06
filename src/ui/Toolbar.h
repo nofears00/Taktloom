@@ -650,7 +650,7 @@ public:
         std::function<void()> openPalette;                    // Pinned actions › Add...
         std::function<void (int)> renamePin;                  // asks the pin's name
         std::function<void()> headerChanged;                  // trackheader::current() changed (the Playlist, the settings)
-        std::function<bool (const char*)> extraOn;            // the LYNX extras the pages switch (their own settings)
+        std::function<bool (const char*)> extraOn;            // the Taktloom extras the pages switch (their own settings)
         std::function<void (const char*, bool)> setExtra;
         MenuEditorPage::Host menus;                           // round 190tr (#300): Customize › Menus
     };

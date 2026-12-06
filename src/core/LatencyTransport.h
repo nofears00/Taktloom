@@ -17,7 +17,7 @@
 //
 // An FL project played with the extra on can sound different from FL's own render (a synced effect after a latent one
 // moves by that latency), so it is off in the Pattern (FL) layout and on in the Clip-launch and Simple layouts, each
-// with its own switch in Settings › LYNX extras ("plugins.latencyTransport", "plugins.latencyTransportOther";
+// with its own switch in Settings › Taktloom extras ("plugins.latencyTransport", "plugins.latencyTransportOther";
 // ui/WorkflowExtras.cpp keeps them in ui-options.txt). Not saved in projects. Read on the audio thread. No JUCE.
 
 #include <atomic>

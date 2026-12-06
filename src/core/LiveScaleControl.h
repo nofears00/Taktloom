@@ -12,7 +12,7 @@
 
 namespace lynx::livescale
 {
-inline bool shown = true; // (round 190qk: on by default) ui-options.txt liveScaleControl (Settings › LYNX extras, the Key menu)
+inline bool shown = true; // (round 190qk: on by default) ui-options.txt liveScaleControl (Settings › Taktloom extras, the Key menu)
 
 inline constexpr int toggleWidth = 18, gap = 2;
 inline constexpr int rootShare = 52, modeShare = 70; // (the choosers split the rest as Live's 44 : 66, rounded up)

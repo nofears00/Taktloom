@@ -291,7 +291,7 @@ struct PluginRef
     // (wrapper flags2 bit 0x800, off for a new plugin): kept from and written back to FL projects (round 181c/187a);
     // what it changes in LYNX comes with the Typing keyboard priority button (issue #96 slice 2)
     bool allowHostKeys = false;
-    // FL's plugin-window "Typing keyboard priority" button turned off: LYNX takes the keys it uses (typing piano,
+    // FL's plugin-window "Typing keyboard priority" button turned off: Taktloom takes the keys it uses (typing piano,
     // shortcuts) before this plugin, which gets the rest (FL manual, Wrapper > Typing keyboard priority; issue #96).
     // .flp: wrapper flags bit 0x01000000 set [DATA round 187a: one project saved with the button on and off]
     bool hostKeysFirst = pluginkeys::newPluginsHostFirst().load (std::memory_order_relaxed);
@@ -1024,7 +1024,7 @@ struct StandIn
 // same sound. `stems`: pattern 0 = the whole song (what Song mode plays), and one loop pass per pattern the channel
 // plays in (what Pattern mode plays). `source` = what they were rendered from (sessionpack::freezeSource): another
 // value now = the notes, tempo or arrangement changed since, the audio is out of date. Saved only while frozen; a
-// LYNX SHARE that does not know the field plays the instrument live.
+// Taktloom that does not know the field plays the instrument live.
 //
 // Track freeze (round 190ff, the Clip-launch workflow's "Freeze Track", as Live's): `insert` > 0 = the stems also hold
 // the channel's volume, pan and the effects of that insert (the track's devices; the insert's EQ, fader, pan and sends

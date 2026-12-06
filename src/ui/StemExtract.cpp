@@ -71,7 +71,7 @@ struct Runtime : onnx::Runtime
 {
     bool load (juce::String& error)
     {
-        return onnx::Runtime::load (error, tr ("Stem extraction needs ONNX Runtime ({0}), which comes with LYNX SHARE's installer and zip, but it is missing next to the program. Install LYNX SHARE with the installer, or unpack the whole zip."),
+        return onnx::Runtime::load (error, tr ("Stem extraction needs ONNX Runtime ({0}), which comes with Taktloom's installer and zip, but it is missing next to the program. Install Taktloom with the installer, or unpack the whole zip."),
                                     runtimeLoadError());
     }
 };
@@ -465,7 +465,7 @@ private:
     {
         if (offline::enabled()) // (the dialog says so before any job starts: this is the last line)
         {
-            error = tr ("LYNX SHARE is in offline mode (LYNX_OFFLINE or --offline), so the stem model is not downloaded.");
+            error = tr ("Taktloom is in offline mode (LYNX_OFFLINE or --offline), so the stem model is not downloaded.");
             return false;
         }
         const auto modelBytes = model.bytes;
@@ -790,12 +790,12 @@ void extractStemsFromClip (AudioEngine& engine, int clipIndex, std::function<voi
         if (offline::enabled()) // LYNX_OFFLINE=1 / --offline: a model that is not installed is not downloaded
         {
             juce::AlertWindow::showMessageBoxAsync (juce::MessageBoxIconType::InfoIcon, tr ("Extract stems from sample"),
-                                                    tr ("LYNX SHARE is in offline mode (LYNX_OFFLINE or --offline), so the stem model is not downloaded. Extracting stems needs it once: start LYNX SHARE without offline mode, or copy the model file into {0}.", { modelFolder().getFullPathName() }));
+                                                    tr ("Taktloom is in offline mode (LYNX_OFFLINE or --offline), so the stem model is not downloaded. Extracting stems needs it once: start Taktloom without offline mode, or copy the model file into {0}.", { modelFolder().getFullPathName() }));
             return;
         }
         // a model not downloaded yet: the source and the licence, before anything is downloaded
         const auto page = o.model == stemsplit::Model::sixStems ? modelPage6 : o.model == stemsplit::Model::fineTuned ? modelPageFine : modelPage;
-        const auto text = tr ("Extracting stems needs the HT-Demucs model. It isn't part of LYNX SHARE: it is downloaded once ({0} MB) and kept in {1}.", { juce::String ((int) (missing / 1000000)), modelFolder().getFullPathName() })
+        const auto text = tr ("Extracting stems needs the HT-Demucs model. It isn't part of Taktloom: it is downloaded once ({0} MB) and kept in {1}.", { juce::String ((int) (missing / 1000000)), modelFolder().getFullPathName() })
                         + "\n\n" + tr ("Source: {0} (ONNX export of Demucs v4 by Meta AI Research)", { juce::String (page) })
                         + "\n\n" + tr ("Licence: the Demucs code is MIT. The licence of the trained weights is not clear, as the authors say: the training data includes MUSDB18-HQ, parts of which were for research use only. Decide for yourself whether that fits your use, commercial use above all.");
         juce::AlertWindow::showOkCancelBox (juce::MessageBoxIconType::QuestionIcon, tr ("Extract stems from sample"), text, tr ("Download"), tr ("Cancel"), nullptr,

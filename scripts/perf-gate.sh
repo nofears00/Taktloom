@@ -24,7 +24,7 @@
 # env:
 #   PROFILE=local         baseline name (local = this machine; ci-ubuntu = GitHub's ubuntu-24.04 runners)
 #   PERFBENCH=path        tools/perfbench build (default: build-linux/perfbench, then build/perfbench)
-#   LYNX_APP=path         the app (default: build-linux/LYNX_artefacts/Release/LYNX, then build/...); APP=0: skip it
+#   LYNX_APP=path         the app (default: build-linux/Taktloom_artefacts/Release/Taktloom, then build/...); APP=0: skip it
 #   OPENTIME=1            also --opentime (opens a window: needs DISPLAY, xvfb-run, or XVFB=<Xvfb binary>)
 #   FL=1                  also FL's Thief / Exoplanet and Live's Patience (FL_ROOT, LIVE_DEMO)
 #   BLOCKS="64 128 256"   SCENARIOS="synth100 inserts50 stream big200 automation"   SECONDS_AUDIO=4   REPS=3
@@ -49,7 +49,7 @@ LIVE_DEMO=${LIVE_DEMO:-"/mnt/c/ProgramData/Ableton/Live 12 Trial/Resources/Core 
 first () { for f in "$@"; do [ -x "$f" ] && { echo "$f"; return; }; done; }
 PERFBENCH=${PERFBENCH:-$(first build-linux/perfbench build/perfbench)}
 [ -n "$PERFBENCH" ] && [ -x "$PERFBENCH" ] || { echo "perf-gate: no perfbench (build the 'perfbench' target, or set PERFBENCH)" >&2; exit 2; }
-if [ "${APP:-1}" != 0 ]; then LYNX_APP=${LYNX_APP:-$(first build-linux/LYNX_artefacts/Release/LYNX build/LYNX_artefacts/Release/LYNX)}; else LYNX_APP=; fi
+if [ "${APP:-1}" != 0 ]; then LYNX_APP=${LYNX_APP:-$(first build-linux/Taktloom_artefacts/Release/Taktloom build/Taktloom_artefacts/Release/Taktloom)}; else LYNX_APP=; fi
 mkdir -p "$OUT"
 PIN=(); [ -n "${CORES:-}" ] && PIN=(taskset -c "$CORES")
 

@@ -1,4 +1,5 @@
 #include "platform/FileTypes.h"
+#include "platform/AppBrand.h"
 #include "engine/SafeWrite.h"
 #include "core/DesktopEntries.h"
 #include "platform/Package.h"
@@ -17,7 +18,7 @@ namespace lynx
 namespace
 {
 #if JUCE_LINUX || JUCE_BSD
-constexpr const char* entryName = "com.lynx_share.LYNX.desktop"; // = the AppStream id inside the AppImage
+constexpr const char* entryName = "com.nofears00.taktloom.desktop"; // = the AppStream id inside the AppImage
 constexpr const char* marker = "X-LYNX-AppImage=true";
 
 juce::File dataHome()
@@ -90,7 +91,7 @@ bool writeEntry (const juce::File& appImage)
 {
     auto text = appDir().getChildFile (entryName).loadFileAsString();
     if (text.isEmpty())
-        text = "[Desktop Entry]\nType=Application\nName=LYNX SHARE\nIcon=lynx\nTerminal=false\nCategories=AudioVideo;Audio;Midi;Music;Sequencer;\n"
+        text = "[Desktop Entry]\nType=Application\nName=Taktloom\nIcon=lynx\nTerminal=false\nCategories=AudioVideo;Audio;Midi;Music;Sequencer;\n"
                "MimeType=application/x-lynx-project;\n";
     juce::StringArray lines;
     lines.addLines (text);
@@ -162,9 +163,11 @@ bool setAppImageMenuEntry (bool on)
 
 void registerFileTypes()
 {
+    if (brand::isTaktloom)
+        return; // keep the existing LYNX file associations
    #if JUCE_LINUX || JUCE_BSD
     // issue #278 (round 190qr): an AppImage manager (Gear Lever, AppImageLauncher...) put this AppImage in the menu with
-    // an entry of its own: LYNX's entry goes, or the menu lists LYNX SHARE twice (the type file and the icon stay: the
+    // an entry of its own: LYNX's entry goes, or the menu lists Taktloom twice (the type file and the icon stay: the
     // manager's entry is a copy of LYNX's own, MimeType included). Else, the AppImage moved or was replaced
     // (AppImageUpdate keeps the old file name only with -O): follow it.
     if (const auto appImage = appImageFile(); appImage != juce::File() && appImageMenuEntryInstalled())
@@ -203,7 +206,7 @@ void registerFileTypes()
     // Online Sessions' packages (round 168a): a project a friend sent, or a part sent back
     WindowsRegistry::setValue (classes + ".lynxpack\\", progId);
     WindowsRegistry::setValue (classes + ".lynxpack\\Content Type", juce::String ("application/x-lynx-package"));
-    WindowsRegistry::setValue (classes + progId + "\\", juce::String ("LYNX SHARE Project"));
+    WindowsRegistry::setValue (classes + progId + "\\", juce::String ("Taktloom Project"));
     WindowsRegistry::setValue (classes + progId + "\\DefaultIcon\\", icon);
     WindowsRegistry::setValue (classes + progId + "\\shell\\open\\command\\", command);
     // Explorer caches icons per type: tell it the association changed

@@ -575,7 +575,7 @@
         }
 
 
-        // ---- 8. Settings › LYNX extras with the new switches
+        // ---- 8. Settings › Taktloom extras with the new switches
         {
             auto page = makeSettingsPanel (engine, SettingsPage::extras);
             page->setSize (juce::jmax (page->getWidth(), 760), 1600);

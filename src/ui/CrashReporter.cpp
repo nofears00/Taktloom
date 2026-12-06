@@ -311,7 +311,7 @@ juce::String githubUrl (const cr::ReportInput& in)
     f.title = cr::githubTitle (in.kind, last);
     if (! in.steps.empty())
     {
-        std::string steps = "LYNX SHARE's last steps before it closed:\n";
+        std::string steps = "Taktloom's last steps before it closed:\n";
         for (auto i = in.steps.size() > 15 ? in.steps.size() - 15 : 0; i < in.steps.size(); ++i)
             steps += a (in.steps[i]) + "\n";
         f.steps = steps;
@@ -322,7 +322,7 @@ juce::String githubUrl (const cr::ReportInput& in)
     for (const auto& [file, text] : { std::pair (in.crashFile, in.crashText), std::pair (in.hangFile, in.hangText) })
         if (! text.empty())
         {
-            logs += "Please attach " + a (file) + " (LYNX SHARE: \"Open the folder with the report\"). Its first lines:\n```\n";
+            logs += "Please attach " + a (file) + " (Taktloom: \"Open the folder with the report\"). Its first lines:\n```\n";
             std::string head;
             int lines = 0;
             for (std::size_t at = 0; at < text.size() && lines < 40; ++lines)
@@ -344,8 +344,7 @@ juce::String githubUrl (const cr::ReportInput& in)
 // ================================================================================================================
 juce::String endpoint()
 {
-    const auto custom = juce::SystemStats::getEnvironmentVariable ("LYNX_CRASH_ENDPOINT", {});
-    return custom.isNotEmpty() ? custom : juce::String ("https://lynx-share.com/api/crash.php");
+    return juce::SystemStats::getEnvironmentVariable ("LYNX_CRASH_ENDPOINT", {});
 }
 
 namespace
@@ -370,6 +369,11 @@ enum class Outcome
 
 Outcome post (const juce::MemoryBlock& body, juce::String& message)
 {
+    if (endpoint().isEmpty())
+    {
+        message = "no crash report endpoint configured";
+        return Outcome::retry;
+    }
     if (offline::enabled()) // (the uploader never gets here in offline mode: the last line)
     {
         message = "offline mode";
@@ -532,6 +536,8 @@ void send (const juce::String& json, const juce::String& id, std::function<void 
 
 void retryPending()
 {
+    if (endpoint().isEmpty())
+        return;
     if (pendingFolder().findChildFiles (juce::File::findFiles, false, "*.json.gz").isEmpty())
         return;
     if (consent() == cr::Consent::never)
@@ -586,14 +592,17 @@ public:
     {
         input = makeInput (session, manual ? juce::String ("manual") : session.kind(), devices);
         // round 190oo (WG-6): the one dialog title row, centred, 44 px (the window's own title)
-        titleLabel.setText (manual ? tr ("Report a problem") : tr ("LYNX SHARE closed unexpectedly"), juce::dontSendNotification);
+        titleLabel.setText (manual ? tr ("Report a problem") : tr ("Taktloom closed unexpectedly"), juce::dontSendNotification);
         ui::dialog::styleTitle (titleLabel);
         addAndMakeVisible (titleLabel);
 
-        settingsui::styleLabel (message, manual ? tr ("Describe what happened. LYNX SHARE adds its version, your system (operating system, CPU, graphics "
+        const auto canUpload = endpoint().isNotEmpty();
+        settingsui::styleLabel (message, ! canUpload ? (manual ? tr ("Review the report and open GitHub to file an issue.")
+                                                               : tr ("Taktloom closed unexpectedly last time.") + "\n\n" + notice)
+                                               : manual ? tr ("Describe what happened. Taktloom adds its version, your system (operating system, CPU, graphics "
                                                      "card, audio device) and, if you want, the newest crash / freeze files and this session's last "
                                                      "steps. Nothing is sent before you click Send.")
-                                                : tr ("LYNX SHARE closed unexpectedly last time. Send the report to help fix it?") + "\n\n" + notice,
+                                                : tr ("Taktloom closed unexpectedly last time. Send the report to help fix it?") + "\n\n" + notice,
                                 false);
         message.setJustificationType (juce::Justification::topLeft);
         message.setMinimumHorizontalScale (1.0f);
@@ -634,18 +643,25 @@ public:
 
         sendButton.setButtonText (tr ("Send"));
         ui::dialog::styleButton (sendButton, true);
-        showButton.setButtonText (tr ("Show what will be sent"));
+        showButton.setButtonText (tr ("Show report preview"));
         cancelButton.setButtonText (manual ? tr ("Cancel") : tr ("Don't send"));
         githubButton.setButtonText (tr ("Report on GitHub instead"));
         folderButton.setButtonText (tr ("Open the folder with the report"));
         for (auto* b : { &sendButton, &showButton, &cancelButton, &githubButton, &folderButton })
             addAndMakeVisible (*b);
 
+        if (! canUpload)
+        {
+            sendButton.setVisible (false);
+            always.setEnabled (false);
+            githubButton.setButtonText (tr ("Report on GitHub"));
+            cancelButton.setButtonText (tr ("Close"));
+        }
         sendButton.onClick = [this] { finish (true); };
         cancelButton.onClick = [this] { finish (false); };
         showButton.onClick = [this] {
             previewShown = ! previewShown;
-            showButton.setButtonText (previewShown ? tr ("Hide the report") : tr ("Show what will be sent"));
+            showButton.setButtonText (previewShown ? tr ("Hide the report") : tr ("Show report preview"));
             refreshPreview();
             resizeToFit();
         };
@@ -797,7 +813,7 @@ private:
             const auto id = fromUtf8 (input.id);
             send (json, id, [] (bool ok, const juce::String& what) {
                 ui::postHint ({ ok ? tr ("Crash report sent, thank you (id {0})", { what })
-                                   : tr ("The report could not be sent ({0}); LYNX SHARE tries again at the next start", { what }),
+                                   : tr ("The report could not be sent ({0}); Taktloom tries again at the next start", { what }),
                                 {}, false, false },
                               8000);
             });
@@ -841,7 +857,7 @@ void launch (std::unique_ptr<ReportPanel> panel, const juce::String& title)
 void showStartupDialog (const Session& session, const juce::String& notice, const juce::String& separatePlugin, std::function<void()> onSeparate,
                         juce::AudioDeviceManager* devices)
 {
-    launch (std::make_unique<ReportPanel> (session, notice, separatePlugin, std::move (onSeparate), devices, false), tr ("LYNX SHARE closed unexpectedly"));
+    launch (std::make_unique<ReportPanel> (session, notice, separatePlugin, std::move (onSeparate), devices, false), tr ("Taktloom closed unexpectedly"));
 }
 
 void showManualReport (juce::AudioDeviceManager* devices)
@@ -857,7 +873,7 @@ std::unique_ptr<juce::Component> makeDialogForSnapshot (bool manual)
     if (manual)
         return std::make_unique<ReportPanel> (s, juce::String(), juce::String(), nullptr, nullptr, true);
     return std::make_unique<ReportPanel> (s, tr ("The last session ended without closing normally. Last step: {0}. Backup copies of your project are in "
-                                                 "LYNX SHARE's autosave folder; details in crash-history.log.",
+                                                 "Taktloom's autosave folder; details in crash-history.log.",
                                                  { "opening the editor of Example" }),
                                           "Example", nullptr, nullptr, false);
 }

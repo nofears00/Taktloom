@@ -34,7 +34,7 @@ std::uint64_t get64 (const std::uint8_t* p)
 
 void randomBytes (std::uint8_t* out, std::size_t size)
 {
-    // (std::random_device is the OS generator on every platform LYNX SHARE builds for: rand_s / getrandom)
+    // (std::random_device is the OS generator on every platform Taktloom builds for: rand_s / getrandom)
     std::random_device device;
     for (std::size_t i = 0; i < size; i += 4)
     {

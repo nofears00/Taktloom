@@ -17,7 +17,7 @@ constexpr int currentVersion = 1;
 
 // `stampVersion` writes "savedBy"; false when the text is hashed (a new version must not change what a hash says).
 juce::String toJson (const Song& song, bool stampVersion = true);
-// `savedBy` (optional) receives the version of LYNX SHARE that wrote the project ("" for projects from before round
+// `savedBy` (optional) receives the version of Taktloom that wrote the project ("" for projects from before round
 // 177d, which did not write it): a newer one may hold things this build drops (safety::savedByNewerVersion).
 std::optional<Song> fromJson (const juce::String& json, juce::String& error, juce::String* savedBy = nullptr);
 // Same native JSON fields, retaining live model float precision for remote snapshots/transactions.

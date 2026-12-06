@@ -278,7 +278,7 @@ public:
         entries.reserve (items.size());
         for (const auto& i : items)
             entries.push_back (i.entry);
-        field.setTextToShowWhenEmpty (tr ("Search commands, menus, LYNX extras, settings and recent projects"), theme::colour::textDisabled);
+        field.setTextToShowWhenEmpty (tr ("Search commands, menus, Taktloom extras, settings and recent projects"), theme::colour::textDisabled);
         field.setFont (theme::font (theme::type::body));
         field.onTextChange = [this] { refilter(); };
         field.onReturnKey = [this] { owner.runSelected(); };
@@ -388,7 +388,7 @@ private:
         {
             case actionsearch::Kind::action: return juce::String::fromUTF8 (e.where.c_str());
             case actionsearch::Kind::menu: return juce::String::fromUTF8 (e.where.c_str());
-            case actionsearch::Kind::extra: return tr ("LYNX extras") + " > " + juce::String::fromUTF8 (e.where.c_str());
+            case actionsearch::Kind::extra: return tr ("Taktloom extras") + " > " + juce::String::fromUTF8 (e.where.c_str());
             case actionsearch::Kind::setting: // (round 190qx: an option shows its page and section)
                 return e.where.empty() ? tr ("Settings") : juce::String::fromUTF8 (e.where.c_str());
             case actionsearch::Kind::recent: return tr ("Recent projects");

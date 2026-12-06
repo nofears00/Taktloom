@@ -5,7 +5,7 @@
 // tall row on FL also draws the icon big in the middle of the header, a watermark in the header's own colour, darker:
 //   row 56 / 68 / 80 px: no big icon;   row 92 / 104 / 116 px: a centred icon 41 / 48 / 55 px wide (half the row: a
 //   square box of h / 2), colour = the plate's RGB x 0.85 (212,169,21 -> 180,144,18).
-// The threshold lies between 80 and 92 px (not decoded); LYNX takes 86 px at 100 % (logical pixels, so @150 the same).
+// The threshold lies between 80 and 92 px (not decoded); Taktloom takes 86 px at 100 % (logical pixels, so @150 the same).
 // No JUCE except the colour helper's type (header-only, tests/Issues190ngTests.inc).
 
 #include <algorithm>

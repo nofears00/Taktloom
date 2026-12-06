@@ -3,7 +3,7 @@
 // Round 190st (issues #339, #340): the Playlist's Slice tool (EditTool::knife). FL 2026 (live check 190st raw/g-s*)
 // draws a thin blue vertical line at the pointer while the tool is held (from the top of the press's track to the bottom
 // of the pointer's, a chevron at each end; slanted from the press point with Shift), none while it only hovers, and cuts
-// on release: Escape does nothing there. Two LYNX extras, each in Settings › LYNX extras (ui/WorkflowExtras.cpp keeps them in
+// on release: Escape does nothing there. Two Taktloom extras, each in Settings › Taktloom extras (ui/WorkflowExtras.cpp keeps them in
 // ui-options.txt), on by default (the owner's extras rule of 2026-11-23: no FL gesture does anything there today, and the
 // hover line only draws):
 //  - sliceextras::escapeCancels (#339): Escape while the Slice tool is held drops the cut; nothing changes.

@@ -2411,7 +2411,7 @@ public:
             g.setColour (theme::colour::textPrimary);
             g.setFont (theme::font (theme::type::small));
             g.drawFittedText (dataSource == natives::DataSource::ownForFl
-                                  ? tr ("FL Studio's data for this plugin is not on this computer: LYNX SHARE's own set plays instead, so it may sound different (the project is not changed).")
+                                  ? tr ("FL Studio's data for this plugin is not on this computer: Taktloom's own set plays instead, so it may sound different (the project is not changed).")
                                   : tr ("Needs FL Studio's files: the engine file was not found, so the channel stays silent (its settings are kept)."),
                               band.reduced (6.0f, 0.0f).toNearestInt(), juce::Justification::centredLeft, 1, 1.0f);
         }
@@ -2433,7 +2433,7 @@ public:
         if (dataSource == natives::DataSource::own || dataSource == natives::DataSource::ownForFl) // (round 190rh)
             if (const auto* def = ref.get (engine))
                 if (const auto* e = natives::instrumentEngine (def->instrument))
-                    return tr ("{0} — FL's engine on LYNX SHARE's own data set", { juce::String::fromUTF8 (e->name) });
+                    return tr ("{0} — FL's engine on Taktloom's own data set", { juce::String::fromUTF8 (e->name) });
         return drumsynth ? tr ("DrumSynth Live — FL's engine, patch on key {0}", { juce::String (editorKey) })
                                + (wavesFound ? tr (" (next hit; recorded waves from your FL installation)")
                                              : tr (" (next hit; recorded waves not found: silent)"))
@@ -3487,7 +3487,7 @@ private:
 };
 
 // The Sampler page (round 190dh: FL's Sampler page, form TPluginForm.SmpSheet, 561 x 399, and the FL 2026 shot
-// dock188a): File row, Content, Playback | Time stretching, Precomputed effects; the waveform; then "LYNX extras", the
+// dock188a): File row, Content, Playback | Time stretching, Precomputed effects; the waveform; then "Taktloom extras", the
 // sampler controls FL's page has no place for (Gain, the envelope, the filter, Cut itself, Porta, Modulation).
 class SettingsPanel final : public juce::Component,
                             public juce::DragAndDropTarget,
@@ -3678,7 +3678,7 @@ public:
         waveScroll.addListener (this);
         addAndMakeVisible (waveScroll);
 
-        // ---- LYNX extras ----
+        // ---- Taktloom extras ----
         knob (gain, gainLabel, TR_NOOP ("Gain"), nullptr, -24.0, 24.0, 0.1, 0.0);
         gain.textFromValueFunction = [] (double v) { return (v > 0.04 ? "+" : "") + juce::String (std::abs (v) < 0.05 ? 0.0 : v, 1) + " dB"; };
         gain.valueFromTextFunction = [] (const juce::String& t) { return t.retainCharacters ("+-0123456789.,").replaceCharacter (',', '.').getDoubleValue(); };
@@ -3710,7 +3710,7 @@ public:
         modulationButton.setButtonText (tr ("Modulation (envelopes and LFOs)..."));
         modulationButton.onClick = [this] { showModulationFor (*this, engine, ref.index); };
         addAndMakeVisible (modulationButton);
-        extrasLabel.setText (tr ("LYNX extras"), juce::dontSendNotification);
+        extrasLabel.setText (tr ("Taktloom extras"), juce::dontSendNotification);
 
         // the knobs an automation clip can drive (samplerparam, issue #12): right-click = FL's parameter menu; a move
         // is a tweak (Last tweaked, automation recording)
@@ -3941,7 +3941,7 @@ public:
         wave.setBounds (R (7, 255, 544, 112));
         waveScroll.setBounds (R (7, 368, 544, 14));
 
-        // LYNX extras (FL's page has no place for them)
+        // Taktloom extras (FL's page has no place for them)
         if (! clipChannel)
             groups.push_back ({ R (7, 390, 544, 128), extrasLabel.getText(), 0 });
         {
@@ -4484,7 +4484,7 @@ private:
         stereoDelay.setValue (p.stereoDelay, juce::dontSendNotification);
         pogo.setValue (p.pogo, juce::dontSendNotification);
         clip.setToggleState (p.clip, juce::dontSendNotification);
-        // LYNX extras
+        // Taktloom extras
         gain.setValue (s.gainDb, juce::dontSendNotification);
         attack.setValue (s.attack, juce::dontSendNotification);
         decay.setValue (s.decay, juce::dontSendNotification);
@@ -4724,7 +4724,7 @@ private:
     };
     std::vector<Group> groups;
     juce::Rectangle<int> loopGlyph;
-    bool clipChannel = false; // an audio clip's channel: FL's audio clip page (no Playback box, no LYNX extras)
+    bool clipChannel = false; // an audio clip's channel: FL's audio clip page (no Playback box, no Taktloom extras)
 
     // FL's TIME knob menu (r168s c_f20): (none), Autodetect, Project tempo, 1 beat, 2 beats, 1 bar, 2 bars, 3 bars, 4 bars
     struct StretchMenu final : juce::MouseListener
@@ -4816,7 +4816,7 @@ private:
     SampleDragOut waveDrag;
     juce::String wavePath;
     juce::ScrollBar waveScroll { false };
-    // LYNX extras
+    // Taktloom extras
     MenuSlider gain, attack, decay, sustain, release, cutoff, resonance;
     juce::Label gainLabel, attackLabel, decayLabel, sustainLabel, releaseLabel, cutoffLabel, resonanceLabel, extrasLabel;
     juce::ComboBox filterType;
@@ -5145,7 +5145,7 @@ private:
             ref.edit (engine, [s = *synth] (ChannelDef& channelDef) { channelDef.synth = s; });
         else
             juce::AlertWindow::showMessageBoxAsync (juce::MessageBoxIconType::WarningIcon, tr ("FL presets"),
-                                                    tr ("This preset is not for a synth LYNX SHARE converts, or it could not be read."));
+                                                    tr ("This preset is not for a synth Taktloom converts, or it could not be read."));
     }
     MenuSlider porta;
     juce::ComboBox filterTypeBox;
@@ -7473,7 +7473,7 @@ juce::PopupMenu ChannelFrame::buildWrapperMenu()
         spec.extra = [safe, own, path, kind, next = spec.extra] (juce::PopupMenu& m) {
             if (next)
                 next (m);
-            m.addItem (own ? tr ("Use FL Studio's data") : tr ("Use LYNX SHARE's own data"), ! path.empty(), false, [safe, path, kind] {
+            m.addItem (own ? tr ("Use FL Studio's data") : tr ("Use Taktloom's own data"), ! path.empty(), false, [safe, path, kind] {
                 if (safe != nullptr)
                     safe->engine.editSong ([ch = safe->channel, path, kind] (Song& s) {
                         if (ch >= 0 && ch < (int) s.channels.size() && s.channels[(std::size_t) ch].instrument == kind)

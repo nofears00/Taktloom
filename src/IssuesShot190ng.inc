@@ -74,7 +74,7 @@
             workflowextras::setExtra ("general.escCloses", true);
             check ("the switch is saved with the UI options", workflowextras::uiOptionsText().contains ("escClosesWindows=1"));
 
-            // Settings: LYNX extras and General list the switch
+            // Settings: Taktloom extras and General list the switch
             for (const auto general : { false, true })
             {
                 auto page = general ? makeGeneralPage (offline, {}, false) : makeExtrasPage (offline, {}, false);
@@ -87,7 +87,7 @@
                         walk (*child);
                 };
                 walk (*page);
-                check (juce::String (general ? "Settings › General" : "Settings › LYNX extras") + " has \"Esc closes the focused window\", ticked",
+                check (juce::String (general ? "Settings › General" : "Settings › Taktloom extras") + " has \"Esc closes the focused window\", ticked",
                        found != nullptr && dynamic_cast<juce::ToggleButton*> (found)->getToggleState());
                 if (found != nullptr)
                 {

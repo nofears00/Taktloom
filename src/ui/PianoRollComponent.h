@@ -168,7 +168,7 @@ public:
     static inline bool gridHighlights = true, showChordName = false;
     // Owner 2026-12-03: off by default, so Draw+Shift keeps FL's stretch/copy; View > "Shift selects with the Draw tool
     // too, and only adds (LYNX)" turns the box on (the Select tool always draws it). PR #384 (DERALKERAL); round 190up
-    // made it a LYNX extra (Settings › LYNX extras) that also carries the PR's "Shift+click only adds": FL 2026 toggles a
+    // made it a LYNX extra (Settings › Taktloom extras) that also carries the PR's "Shift+click only adds": FL 2026 toggles a
     // note with Shift (checked live, round 190up raw/f04-f07), so that is the default. Saved as prShiftSelectInDraw.
     static inline bool shiftSelectsInDraw = false;
     // View › Scale highlighting › "Black notes" / "Default" (FL 2026, round 190mq, issue #212): with no scale chosen, the

@@ -17,7 +17,7 @@
 
 namespace lynx::browserclick
 {
-inline bool& doubleClickAdds() noexcept // the switch (Settings › LYNX extras), off by default
+inline bool& doubleClickAdds() noexcept // the switch (Settings › Taktloom extras), off by default
 {
     static bool on = false;
     return on;

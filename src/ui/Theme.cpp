@@ -1,4 +1,5 @@
 #include "ui/Theme.h"
+#include "platform/AppBrand.h"
 #include "ui/KeyText.h" // round 190uv (issue #393)
 #if JUCE_LINUX || JUCE_BSD
 namespace juce { extern unsigned long lynxX11WindowBackground; } // (JUCE fix 58, issue #337)
@@ -553,12 +554,28 @@ void fillLaunchTriangle (juce::Graphics& g, juce::Rectangle<float> a, juce::Colo
 // rounded rectangle as one GPU primitive), so these drew five fills per keycap and a new path geometry per plate there
 // — the rack's whole frame on Thief 10 → 22 ms (--paintbench, Windows); as the knobs and triangles, they are Direct2D
 // bitmaps there now (Linux unchanged: both switches are the same there).
+static void drawTaktloomStep (juce::Graphics& g, juce::Rectangle<float> box, juce::Colour fill, bool lit)
+{
+    g.setColour (fill.darker (lit ? 0.30f : 0.52f));
+    g.fillRoundedRectangle (box, 3.0f);
+    const auto face = box.withTrimmedBottom (2.0f).reduced (0.5f);
+    g.setColour (fill);
+    g.fillRoundedRectangle (face, 2.5f);
+    g.setColour (fill.brighter (lit ? 0.32f : 0.21f));
+    g.fillRect (face.reduced (2.0f, 0.0f).withTrimmedTop (0.5f).withHeight (1.0f));
+}
+
 void drawKeycap (juce::Graphics& g, juce::Rectangle<int> r, juce::Colour fill, bool lit)
 {
     if (r.isEmpty() || ! g.clipRegionIntersects (r))
         return;
     const auto direct = [fill, lit] (juce::Graphics& k, juce::Rectangle<float> b) {
         using namespace colour;
+        if (brand::isTaktloom && softLook)
+        {
+            drawTaktloomStep (k, b, fill, lit);
+            return;
+        }
         if (softLook) // (round 190qw: the Soft look's flat step, as 0.1.29 drew it; lit: a hairline of the light edge)
         {
             k.setColour (fill);
@@ -598,6 +615,11 @@ void drawStepStrip (juce::Graphics& g, juce::Rectangle<int> firstCell, int pitch
         return;
     const auto w = (float) firstCell.getWidth();
     const auto cell = [ghost, w] (juce::Graphics& k, juce::Rectangle<float> c, juce::Colour fill) {
+        if (! ghost && brand::isTaktloom && softLook)
+        {
+            drawTaktloomStep (k, c, fill, false);
+            return;
+        }
         if (! ghost && softLook) // (round 190qw: the Soft look's flat step)
         {
             k.setColour (fill);
@@ -1459,7 +1481,7 @@ LookAndFeel::LookAndFeel()
     setDefaultSansSerifTypefaceName ("Segoe UI");
    #elif LYNX_BUNDLED_FONT
     // Linux: JUCE would take the first of Verdana, Bitstream Vera, Luxi, Liberation, DejaVu, 8-32 % wider than the font
-    // the layouts are made with. Open Sans comes with LYNX SHARE (resources/fonts, SIL OFL), so it looks the same everywhere.
+    // the layouts are made with. Open Sans comes with Taktloom (resources/fonts, SIL OFL), so it looks the same everywhere.
     useFontconfigFontFolders(); // (first: the memory faces below make JUCE read the font folders)
     if (const auto& faces = bundledFaces(); faces[0] != nullptr)
         setDefaultSansSerifTypefaceName (faces[0]->getName());

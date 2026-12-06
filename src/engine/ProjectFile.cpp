@@ -2399,11 +2399,11 @@ juce::var channelToVar (const ChannelDef& c)
         auto f = std::make_unique<juce::DynamicObject>();
         f->setProperty ("stems", standInsToVar (c.freeze.stems));
         f->setProperty ("source", str (c.freeze.source));
-        // a track freeze (round 190ff) goes under a key of its own: a LYNX SHARE from before it would play its stems
+        // a track freeze (round 190ff) goes under a key of its own: a Taktloom from before it would play its stems
         // through the insert's effects a second time; not knowing the key, it plays the channel live instead
         if (c.freeze.insert != 0)
             f->setProperty ("insert", c.freeze.insert);
-        // stems holding the channel's volume / pan (round 190rp): a key of their own too, so a LYNX SHARE from before
+        // stems holding the channel's volume / pan (round 190rp): a key of their own too, so a Taktloom from before
         // plays the channel live instead of applying the levels a second time
         const bool levels = c.freeze.insert == 0 && c.freeze.levels;
         o->setProperty (c.freeze.insert != 0 ? "trackFreeze" : levels ? "levelsFreeze" : "freeze", juce::var (f.release()));
@@ -4229,7 +4229,7 @@ std::optional<Song> fromJsonImpl (const juce::String& json, juce::String& error,
 
     if ((int) root["version"] > currentVersion)
     {
-        error = utf8 ("project saved by a newer version of LYNX SHARE");
+        error = utf8 ("project saved by a newer version of Taktloom");
         return std::nullopt;
     }
     if (savedBy != nullptr)
@@ -5510,7 +5510,7 @@ std::optional<MixerTrack> mixerTrackStateFromJson (const juce::String& json, juc
     const auto root = juce::JSON::parse (json);
     if (root["format"].toString() != "lynx-mixer-track" || ! root["track"].isObject())
     {
-        error = utf8 ("not a LYNX SHARE mixer track state");
+        error = utf8 ("not a Taktloom mixer track state");
         return std::nullopt;
     }
     return mixerTrackFromVar (root["track"]);

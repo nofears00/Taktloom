@@ -1,9 +1,9 @@
 #pragma once
 
-// Issue #280 (round 190qr): what LYNX does when an export (Export audio, stems, sections) has finished — two LYNX extras,
+// Issue #280 (round 190qr): what LYNX does when an export (Export audio, stems, sections) has finished — two Taktloom extras,
 // off by default. FL Studio 2026 closes its render window and says nothing (its only option is "Show file(s) when
 // complete"; FLEngine has no render sound or completion box, round 190qr strings check; LYNX puts the result in the
-// hint bar, round 170h). Settings › LYNX extras, ui-options.txt "exportDoneSound" / "exportDoneWindow".
+// hint bar, round 170h). Settings › Taktloom extras, ui-options.txt "exportDoneSound" / "exportDoneWindow".
 //
 // No JUCE.
 

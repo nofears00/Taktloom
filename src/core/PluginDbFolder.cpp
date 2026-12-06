@@ -415,7 +415,7 @@ void writeReadMe (const std::string& root)
     if (fs::exists (file, ec))
         return;
     writeFile (file,
-               "LYNX SHARE: Plugin database\r\n"
+               "Taktloom: Plugin database\r\n"
                "\r\n"
                "Effects and Generators hold one small file per plugin (.lynxplugin). The folders here are the folders\r\n"
                "of the Browser's Plugin database, the Plugin picker and the plugin menus of the Mixer, the Channel Rack\r\n"

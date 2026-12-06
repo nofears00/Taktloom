@@ -31,7 +31,7 @@ void rememberName (const juce::String& name)
 
 juce::String offlineText()
 {
-    return tr ("LYNX SHARE is in offline mode (LYNX_OFFLINE or --offline) and opens no network connection, so live sessions are off. "
+    return tr ("Taktloom is in offline mode (LYNX_OFFLINE or --offline) and opens no network connection, so live sessions are off. "
                "Send project... and Merge a part... still work: they use files you send yourself.");
 }
 
@@ -100,7 +100,7 @@ void start (Context c)
         return warn (tr ("Start live session"), offlineText());
     auto* w = new juce::AlertWindow (tr ("Start live session"),
                                      tr ("Up to {0} people join you and edit this project together over the internet, each on their own computer. "
-                                         "Everything is end-to-end encrypted with the invite code: the LYNX SHARE relay only passes it on.",
+                                         "Everything is end-to-end encrypted with the invite code: the Taktloom relay only passes it on.",
                                          { juce::String (3) }),
                                      juce::MessageBoxIconType::NoIcon);
     w->addTextEditor ("me", myName(), tr ("Your name"));
@@ -151,7 +151,7 @@ void join (Context c)
                             // (the code used to be checked only after "save changes?" had been answered)
                             if (! livecrypto::parseCode (code.toStdString()))
                             {
-                                warn (tr ("Join live session"), tr ("That is not a LYNX SHARE invite code."));
+                                warn (tr ("Join live session"), tr ("That is not a Taktloom invite code."));
                                 return;
                             }
                             c.confirmDiscard ([c, name, code] {
@@ -218,8 +218,8 @@ std::unique_ptr<juce::AlertWindow> makeRejoinDialog (const juce::String& hostNam
 {
     auto w = std::make_unique<ui::dialog::Alert> (
         tr ("Go back into the live session"),
-        (hostName.isNotEmpty() ? tr ("LYNX SHARE closed while you were in {0}'s live session ({1}).", { hostName, when })
-                               : tr ("LYNX SHARE closed while you were in a live session ({0}).", { when }))
+        (hostName.isNotEmpty() ? tr ("Taktloom closed while you were in {0}'s live session ({1}).", { hostName, when })
+                               : tr ("Taktloom closed while you were in a live session ({0}).", { when }))
             + " " + tr ("Go back in? You come back as yourself, with your part and everything you had changed."),
         juce::MessageBoxIconType::QuestionIcon);
     w->addButton (tr ("Go back in"), 1, juce::KeyPress (juce::KeyPress::returnKey));
@@ -250,7 +250,7 @@ void offerResume (Context c)
     if (! info)
     {
         journal.deleteFile(); // (too old for the relay, or damaged)
-        // round 190ah: or this computer was a guest in someone's session when LYNX SHARE closed
+        // round 190ah: or this computer was a guest in someone's session when Taktloom closed
         const auto guestJournal = LiveSessionManager::defaultGuestJournal();
         const auto guest = LiveSessionManager::readGuestJournal (guestJournal);
         if (! guest)
@@ -276,7 +276,7 @@ void offerResume (Context c)
     const auto when = info->saved.toString (true, true, false, true);
     juce::AlertWindow::showOkCancelBox (
         juce::MessageBoxIconType::QuestionIcon, tr ("Resume live session"),
-        tr ("LYNX SHARE closed during your live session ({0}, {1} people invited). Resume it? The people in it reconnect by themselves.",
+        tr ("Taktloom closed during your live session ({0}, {1} people invited). Resume it? The people in it reconnect by themselves.",
             { when, juce::String (info->guests) }),
         tr ("Resume"), tr ("End it"), nullptr, juce::ModalCallbackFunction::create ([c, journal] (int r) {
             auto o = optionsFor (c, myName());

@@ -202,7 +202,7 @@ inline std::vector<Marker> markersWithSections (const std::vector<Marker>& marke
 
 // --- the lane's visibility (owner decision O-1 of research190oe) ---------------------------------------------------------
 // Simple: the lane shows once the song has a section (the title bar's "Sections" button adds the first one and can hide
-// it again); Pattern: a LYNX extra, off by default (Playlist menu › View › "Sections lane", Settings › LYNX extras,
+// it again); Pattern: a LYNX extra, off by default (Playlist menu › View › "Sections lane", Settings › Taktloom extras,
 // ui-options.txt "sectionsLane"); Clip-launch: off.
 inline bool& patternLaneOn() noexcept
 {

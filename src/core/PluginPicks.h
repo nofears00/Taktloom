@@ -22,8 +22,8 @@ namespace lynx::pluginpicks
 {
 constexpr int maxRecent = 8;
 
-// Rollup 0.1.32 step 3 (the owner's choice): Recent and the one row per plugin are LYNX extras with switches on
-// Settings › LYNX extras (core/LynxExtras.h "plugins.recent", "plugins.oneRow"), on by default (message thread)
+// Rollup 0.1.32 step 3 (the owner's choice): Recent and the one row per plugin are Taktloom extras with switches on
+// Settings › Taktloom extras (core/LynxExtras.h "plugins.recent", "plugins.oneRow"), on by default (message thread)
 inline bool& recentShown() noexcept
 {
     static bool on = true;

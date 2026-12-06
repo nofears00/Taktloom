@@ -2,7 +2,7 @@
 
 // Round 190on (research190oe P10): stacked controller lanes under the Piano roll. FL Studio 2026 shows one event lane (its
 // "Control" chooser; users ask for more: complaint F13 of research190oe), so in the Pattern layout this is a LYNX extra, off
-// (Settings › LYNX extras); the Clip-launch layout has it on, as Live 12's clip editor shows several envelope lanes at once.
+// (Settings › Taktloom extras); the Clip-launch layout has it on, as Live 12's clip editor shows several envelope lanes at once.
 // A "+" beside the bottom lane's chooser adds a lane above it, each added lane has its own chooser (a note property or a
 // pattern event lane) and an "×"; the line between two lanes drags their heights. The set is kept in ui-options.txt.
 // No JUCE.

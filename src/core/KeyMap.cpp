@@ -140,6 +140,7 @@ std::vector<Action> makeActions()
         { "pattern.firstEmpty", TR_NOOP ("First empty pattern (and name it)"), Context::global, { chord (f4, shift) } },
         { "pattern.nextEmptyNoName", TR_NOOP ("Next empty pattern (no naming)"), Context::global, { chord (f4, ctrl) } },
         { "pattern.rename", TR_NOOP ("Rename and color the pattern"), Context::global, { chord (f2) } },
+        { "pattern.placeAtPlayhead", TR_NOOP ("Place the current pattern at the Playlist playhead"), Context::global, { chord (enter, shift | alt) } },
         { "pattern.insert", TR_NOOP ("Insert an empty pattern before the current one"), Context::global, { chord (insert, ctrl | shift) } },
         // (round 190ri: Alt+C was a second key; in FL it is the Playlist's Slice tool while the typing keyboard is on, findToolWithAlt)
         { "pattern.clone", TR_NOOP ("Clone the current pattern"), Context::global, { chord ('C', ctrl | shift) } },
@@ -193,7 +194,7 @@ std::vector<Action> makeActions()
         // issue #378 (round 190uk): FL's Alt+F4, "Close FL Studio" (FL manual, Window navigation: Alt/Opt+F4), as File › Exit:
         // the save question first. Also the system's Alt+F4 on Windows and Linux (core/OsKeys.h); a detached window's Alt+F4
         // closes that window only (the system's way)
-        { "file.exit", TR_NOOP ("Exit LYNX SHARE (asks to save the changes first)"), Context::global, { chord (f4, alt) } },
+        { "file.exit", TR_NOOP ("Exit Taktloom (asks to save the changes first)"), Context::global, { chord (f4, alt) } },
         // FL's Tools › Consolidate playlist selection (EERenderPLSelectionLengthAction Ctrl+Alt+C, EEPLRenderSongLengthAction
         // Ctrl+Shift+Alt+C; REA round 168e)
         { "tools.consolidateSelection", TR_NOOP ("Consolidate playlist selection (from selection start)"), Context::global, { chord ('C', ctrl | alt) } },
@@ -229,7 +230,7 @@ std::vector<Action> makeActions()
         { "rack.selectAll", TR_NOOP ("Select all channels"), Context::channelRack, { chord ('A', ctrl) } },
         { "rack.clone", TR_NOOP ("Clone the selected channels"), Context::channelRack, { chord ('C', alt) } },
         { "rack.deleteSelected", TR_NOOP ("Delete the selected channels"), Context::channelRack, { chord (del, alt) } },
-        // issue #390 (round 190ut): the LYNX extras of a multi-selection's knobs and mute switches (core/RackGroup.h); no key
+        // issue #390 (round 190ut): the Taktloom extras of a multi-selection's knobs and mute switches (core/RackGroup.h); no key
         { "rack.shiftDragSelection", TR_NOOP ("Channel rack: Shift+drag on a knob moves every selected channel's, on/off (LYNX)"), Context::channelRack, {} },
         { "rack.selectionControls", TR_NOOP ("Channel rack: knobs and mute switches act on every selected channel, on/off (LYNX)"), Context::channelRack, {} },
         // FL's Edit › Cut / Copy / Paste with the rack focused (REA round 170a §1): the selected channels' steps and notes
@@ -432,14 +433,14 @@ std::vector<Action> makeActions()
         { "playlist.automationLanes", TR_NOOP ("Automation lanes on/off"), Context::playlist, {} },
         // LYNX extra (round 190iu, issue #186): the wheel scrolls over the track headers and zooms over the arrangement
         { "playlist.wheelZones", TR_NOOP ("Wheel: scroll over the track headers, zoom over the arrangement on/off"), Context::playlist, {} },
-        // LYNX extras (round 190st, issues #314 / #291): unbound, FL's keys stay FL's
+        // Taktloom extras (round 190st, issues #314 / #291): unbound, FL's keys stay FL's
         { "playlist.addStretchMarker", TR_NOOP ("Add a stretch marker at the mouse"), Context::playlist, {} },
         { "playlist.stretchLonger", TR_NOOP ("Stretch the selected audio clips one grid step longer"), Context::playlist, {} },
         { "playlist.stretchShorter", TR_NOOP ("Stretch the selected audio clips one grid step shorter"), Context::playlist, {} },
         { "playlist.stretchLongerFine", TR_NOOP ("Stretch the selected audio clips a tenth of a grid step longer"), Context::playlist, {} },
         { "playlist.stretchShorterFine", TR_NOOP ("Stretch the selected audio clips a tenth of a grid step shorter"), Context::playlist, {} },
         { "editing.tempTools", TR_NOOP ("Hold a tool key for a temporary tool on/off"), Context::playlist, {} },
-        // LYNX extras (round 190jq: issues #191, #191.3, #164)
+        // Taktloom extras (round 190jq: issues #191, #191.3, #164)
         { "playlist.pointerClick", TR_NOOP ("Pointer click (a click on an empty spot selects and moves the song position) on/off"), Context::playlist, {} },
         { "playlist.clipLanes", TR_NOOP ("Automation clips as lanes under their tracks on/off"), Context::playlist, {} },
         { "playlist.headerWidth", TR_NOOP ("Drag the track header column's right edge to widen it on/off"), Context::playlist, {} },
@@ -655,7 +656,7 @@ std::vector<Action> makeActions()
         // an effect, except with the slot's menu open (issue #11, handled by that menu). The effect action stays, unbound.
         { "mixer.deleteTracks", TR_NOOP ("Delete the selected mixer tracks"), Context::mixer, { chord (del) } },
         { "mixer.deleteEffect", TR_NOOP ("Delete the selected effect slot's plugin"), Context::mixer, {} },
-        // round 190qh (D2-MX1, D2-MX8; LYNX extras, no key by default): Studio One's clear-and-restore of every solo / mute
+        // round 190qh (D2-MX1, D2-MX8; Taktloom extras, no key by default): Studio One's clear-and-restore of every solo / mute
         // (also a click on the lit S / M chip in the Mixer's title bar), and the selected insert's input monitoring
         { "mixer.unsoloAll", TR_NOOP ("Un-solo all / restore (mixer)"), Context::global, {} },
         { "mixer.unmuteAll", TR_NOOP ("Un-mute all / restore (mixer)"), Context::global, {} },

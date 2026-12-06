@@ -11,7 +11,7 @@
 // volume fader longer and nothing else.
 //
 // A per-user preference (ui-options.txt "trackHeader"), never the project's. The default is the header as it was, so
-// nothing changes until the user touches it, but for a header made wider by hand (Settings › LYNX extras › "Drag the track
+// nothing changes until the user touches it, but for a header made wider by hand (Settings › Taktloom extras › "Drag the track
 // header column's right edge"): its fader stops at `faderMax` and an I/O column takes the room. The insert effects column
 // keeps its own switch (PlaylistComponent::showTrackInserts) and the level meters theirs (widemeter::on): the Customize
 // dialog's checklist switches those same settings. No JUCE: tests/Custom190ssTests.inc.

@@ -1,4 +1,4 @@
-# LYNX's own effects and instruments as CLAP / VST3 (and on Linux LV2) plugins for other hosts: the optional download of a release
+# Taktloom's own effects and instruments as CLAP / VST3 (and on Linux LV2) plugins for other hosts: the optional download of a release
 # (rounds 180b and 188b, docs/PLUGIN_EXPORT.md). Every entry of src/plugin/plugins.def with built = 1 or 2 is in the one
 # CLAP; built = 2 also gets a VST3 of its own. Never inside the app's installer.
 #
@@ -6,15 +6,15 @@
 # release. Nothing here publishes anything.
 #
 #   version         the package label (input, or CMakeLists.txt's version + the commit)
-#   windows-build   (ubuntu)   Zig cross build with LYNX_BUILD_PLUGINS=1, LYNX-Plugins-<label>-win-x64.zip
+#   windows-build   (ubuntu)   Zig cross build with LYNX_BUILD_PLUGINS=1, Taktloom-Plugins-<label>-win-x64.zip
 #   windows-check   (windows)  from that zip: plugexporttest on every plugin, pluginval (strictness 10) on each .vst3,
 #                              clap-validator on the .clap
 #   linux           (ubuntu 22.04 container, glibc 2.35)  CMake + GCC 13, glibc check, the same three checks under Xvfb
 #                              with editor pictures, plugexporttest and lv2lint on each LV2 bundle (round 190pk),
-#                              LYNX-Plugins-<label>-linux-x86_64.tar.xz
+#                              Taktloom-Plugins-<label>-linux-x86_64.tar.xz
 #   macos           (macos-15)  CMake universal (arm64 + x86_64), ad hoc signature, the same three checks,
-#                              LYNX-Plugins-<label>-macos-universal.tar.xz
-#   sums            LYNX-Plugins-<label>-SHA256SUMS.txt over the three archives (artifact LYNX-Plugins-<label>-all)
+#                              Taktloom-Plugins-<label>-macos-universal.tar.xz
+#   sums            Taktloom-Plugins-<label>-SHA256SUMS.txt over the three archives (artifact Taktloom-Plugins-<label>-all)
 name: Plugins
 
 on:
@@ -52,11 +52,11 @@ jobs:
         env:
           INPUT_LABEL: ${{ inputs.label }}
         run: |
-          version="$(sed -n 's/^project(LYNX VERSION \([0-9]*\.[0-9]*\.[0-9]*\(\.[0-9]*\)\{0,1\}\).*/\1/p' CMakeLists.txt)"
+          version="$(sed -n 's/^project(Taktloom VERSION \([0-9]*\.[0-9]*\.[0-9]*\(\.[0-9]*\)\{0,1\}\).*/\1/p' CMakeLists.txt)"
           [[ -n "$version" ]] || { echo "::error::no version in CMakeLists.txt"; exit 1; }
           label="${INPUT_LABEL:-$version-${GITHUB_SHA::7}}"
           echo "label=$label" >> "$GITHUB_OUTPUT"
-          echo "LYNX plugins $label"
+          echo "Taktloom plugins $label"
 
   windows-build:
     name: Windows x64 (build)
@@ -93,7 +93,7 @@ jobs:
           # (round 190ov: memory and disk every 30 s in the log, to tell why a runner dies mid-build)
           ( while true; do echo "[runner] $(date +%T) mem used $(free -m | awk '/Mem/{print $3"/"$2}') MB, swap $(free -m | awk '/Swap/{print $3"/"$2}') MB, / free $(df -h / | awk 'NR==2{print $4}')"; sleep 30; done ) &
           # JOBS=2 (round 190ov, as round-build.yml since round 190of): with one compile per core the hosted runner ran out of
-          # memory and died ("lost communication" / "shutdown signal") once the pack grew by 7 effects and LYNX Model
+          # memory and died ("lost communication" / "shutdown signal") once the pack grew by 7 effects and Taktloom Model
           LYNX_BUILD_PLUGINS=1 ZIG="$HOME/opt/zig-x86_64-linux-$ZIG_VERSION/zig" JUCE_DIR="$HOME/opt/juce-$JUCE_VERSION" OUT=build-win JOBS=2 \
             ./scripts/build-windows-zig.sh 2>&1 | grep -v '^1 warning generated\.$'
 
@@ -104,13 +104,13 @@ jobs:
           ./scripts/package-plugins.sh windows build-win/plugins "$LABEL" dist
           mkdir -p tool && cp build-win/plugexporttest.exe tool/
           # (round 190pu: the .7z next to the zip must unpack to exactly the zip's files)
-          mkdir z s && unzip -q "dist/LYNX-Plugins-$LABEL-win-x64.zip" -d z && "$(command -v 7zz || command -v 7z)" x -bso0 -bsp0 "dist/LYNX-Plugins-$LABEL-win-x64.7z" -os
+          mkdir z s && unzip -q "dist/Taktloom-Plugins-$LABEL-win-x64.zip" -d z && "$(command -v 7zz || command -v 7z)" x -bso0 -bsp0 "dist/Taktloom-Plugins-$LABEL-win-x64.7z" -os
           diff -r z s && echo ".7z and .zip hold the same files"
           ls -la dist
 
       - uses: actions/upload-artifact@v7
         with:
-          name: LYNX-Plugins-${{ env.LABEL }}-win-x64
+          name: Taktloom-Plugins-${{ env.LABEL }}-win-x64
           path: dist/*
           if-no-files-found: error
 
@@ -133,7 +133,7 @@ jobs:
 
       - uses: actions/download-artifact@v8
         with:
-          name: LYNX-Plugins-${{ env.LABEL }}-win-x64
+          name: Taktloom-Plugins-${{ env.LABEL }}-win-x64
           path: dist
 
       - uses: actions/download-artifact@v8
@@ -149,8 +149,8 @@ jobs:
           curl -fsSL --retry 5 --retry-delay 10 --retry-all-errors -o pv.zip "https://github.com/Tracktion/pluginval/releases/download/$PLUGINVAL_VERSION/pluginval_Windows.zip" && unzip -q pv.zip -d pv
           curl -fsSL --retry 5 --retry-delay 10 --retry-all-errors -o cv.zip "$CLAP_VALIDATOR-windows.zip" && unzip -q cv.zip -d cv
           for t in cv/*.tar.gz; do [ -e "$t" ] && tar xzf "$t" -C cv; done
-          unzip -q "dist/LYNX-Plugins-$LABEL-win-x64.zip" -d pkg
-          ./scripts/check-plugins.sh "pkg/LYNX-Plugins-$LABEL" tool/plugexporttest.exe pv/pluginval.exe "$(find cv -name 'clap-validator.exe' | head -1)" reports
+          unzip -q "dist/Taktloom-Plugins-$LABEL-win-x64.zip" -d pkg
+          ./scripts/check-plugins.sh "pkg/Taktloom-Plugins-$LABEL" tool/plugexporttest.exe pv/pluginval.exe "$(find cv -name 'clap-validator.exe' | head -1)" reports
 
       - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
@@ -202,7 +202,7 @@ jobs:
 
       - name: Runs on glibc ${{ env.MAX_GLIBC }} without the system's libstdc++
         run: |
-          mkdir pkg && tar xJf "dist/LYNX-Plugins-$LABEL-linux-x86_64.tar.xz" -C pkg
+          mkdir pkg && tar xJf "dist/Taktloom-Plugins-$LABEL-linux-x86_64.tar.xz" -C pkg
           find pkg -type f \( -name '*.so' -o -name '*.clap' \) -print0 | xargs -0 -n1 ./scripts/check-linux-compat.sh
 
       # round 190pk: lv2lint (not packaged for Ubuntu) from its author's repository at a fixed commit, for the LV2 bundles
@@ -227,13 +227,13 @@ jobs:
           curl -fsSL --retry 5 --retry-delay 10 --retry-all-errors -o cv.zip "$CLAP_VALIDATOR-ubuntu-22.04.zip" && unzip -q cv.zip -d cv
           for t in cv/*.tar.gz; do [ -e "$t" ] && tar xzf "$t" -C cv; done   # (the Linux zip holds a tarball)
           chmod +x pv/pluginval "$(find cv -name clap-validator -type f | head -1)"
-          ls pkg/LYNX-Plugins-"$LABEL"/LV2/*.lv2/manifest.ttl   # (the archive holds the LV2 bundles)
+          ls pkg/Taktloom-Plugins-"$LABEL"/LV2/*.lv2/manifest.ttl   # (the archive holds the LV2 bundles)
           export LV2LINT="$RUNNER_TEMP/lv2lint/bin/lv2lint" LV2_PATH=/usr/lib/lv2
-          xvfb-run -a ./scripts/check-plugins.sh "pkg/LYNX-Plugins-$LABEL" build/plugexporttest pv/pluginval "$(find cv -name clap-validator -type f | head -1)" reports pictures
+          xvfb-run -a ./scripts/check-plugins.sh "pkg/Taktloom-Plugins-$LABEL" build/plugexporttest pv/pluginval "$(find cv -name clap-validator -type f | head -1)" reports pictures
 
       - uses: actions/upload-artifact@v7
         with:
-          name: LYNX-Plugins-${{ env.LABEL }}-linux-x86_64
+          name: Taktloom-Plugins-${{ env.LABEL }}-linux-x86_64
           path: dist/*
           if-no-files-found: error
 
@@ -268,7 +268,7 @@ jobs:
           # -j 2 on macOS (rollup 0.1.32 step 12): the macos-15 runner has 3 cores and 7 GB; three UI objects at once (clang peaks
           # 1.1-1.9 GB each) made it swap: single files took 17-41 min (seconds on Linux). Runner RAM, as round 190ov's Windows JOBS=2.
           cmake --build build --target lynx_plugins -- -k 0 -j 2
-          lipo -info "build/plugins/LYNX Plugins.clap/Contents/MacOS/LYNX Plugins"
+          lipo -info "build/plugins/Taktloom Plugins.clap/Contents/MacOS/Taktloom Plugins"
 
       - name: Package
         run: ./scripts/package-plugins.sh macos build/plugins "$LABEL" dist
@@ -281,14 +281,14 @@ jobs:
           curl -fsSL --retry 5 --retry-delay 10 --retry-all-errors -o pv.zip "https://github.com/Tracktion/pluginval/releases/download/$PLUGINVAL_VERSION/pluginval_macOS.zip" && unzip -q pv.zip -d pv
           curl -fsSL --retry 5 --retry-delay 10 --retry-all-errors -o cv.zip "$CLAP_VALIDATOR-macos-universal.zip" && unzip -q cv.zip -d cv
           for t in cv/*.tar.gz; do [ -e "$t" ] && tar xzf "$t" -C cv; done   # (the zip may hold a tarball)
-          mkdir pkg && tar xJf "dist/LYNX-Plugins-$LABEL-macos-universal.tar.xz" -C pkg
-          codesign --verify --deep --strict "pkg/LYNX-Plugins-$LABEL/CLAP/LYNX Plugins.clap"
+          mkdir pkg && tar xJf "dist/Taktloom-Plugins-$LABEL-macos-universal.tar.xz" -C pkg
+          codesign --verify --deep --strict "pkg/Taktloom-Plugins-$LABEL/CLAP/Taktloom Plugins.clap"
           cv_bin="$(find cv -name clap-validator -type f | head -1)"; chmod +x "$cv_bin"
-          ./scripts/check-plugins.sh "pkg/LYNX-Plugins-$LABEL" build/plugexporttest "$(find pv -path '*Contents/MacOS/pluginval' -type f | head -1)" "$cv_bin" reports
+          ./scripts/check-plugins.sh "pkg/Taktloom-Plugins-$LABEL" build/plugexporttest "$(find pv -path '*Contents/MacOS/pluginval' -type f | head -1)" "$cv_bin" reports
 
       - uses: actions/upload-artifact@v7
         with:
-          name: LYNX-Plugins-${{ env.LABEL }}-macos-universal
+          name: Taktloom-Plugins-${{ env.LABEL }}-macos-universal
           path: dist/*
           if-no-files-found: error
 
@@ -311,7 +311,7 @@ jobs:
 
       - uses: actions/download-artifact@v8
         with:
-          pattern: LYNX-Plugins-${{ env.LABEL }}-*
+          pattern: Taktloom-Plugins-${{ env.LABEL }}-*
           path: dist
           merge-multiple: true
 
@@ -320,6 +320,6 @@ jobs:
 
       - uses: actions/upload-artifact@v7
         with:
-          name: LYNX-Plugins-${{ env.LABEL }}-all
+          name: Taktloom-Plugins-${{ env.LABEL }}-all
           path: dist/*
           if-no-files-found: error

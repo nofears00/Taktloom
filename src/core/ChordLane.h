@@ -428,7 +428,7 @@ inline Highlight highlightAt (const Song& song, std::int64_t tick) noexcept
 }
 
 // --- the lane's visibility (a LYNX extra in every layout, off by default: Playlist menu › View › "Chord lane", Settings ›
-// LYNX extras, ui-options.txt "chordLane"; the Simple layout's ruler menu has it too) ------------------------------------
+// Taktloom extras, ui-options.txt "chordLane"; the Simple layout's ruler menu has it too) ------------------------------------
 inline bool& laneOn() noexcept
 {
     static bool on = false;

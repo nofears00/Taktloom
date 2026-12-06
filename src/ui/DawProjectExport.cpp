@@ -83,7 +83,7 @@ bool writeWith (const Song& song, std::function<std::optional<ForeignPlugin> (co
     std::map<std::string, std::tuple<double, int, int>> seen;
 
     DawProjectExportOptions options;
-    options.application = "LYNX SHARE";
+    options.application = "Taktloom";
     options.version = JUCE_APPLICATION_VERSION_STRING;
     // (round 190rm) a sample other apps cannot read (FL's Ogg-in-WAV and WavPack samples, a raw Ogg named .wav...) goes in
     // as the 32-bit float WAV LYNX plays from it, under "<name>.wav": Bitwig, Studio One and Cubase read PCM / float WAV,
@@ -264,7 +264,7 @@ bool writeDawProjectOnWorkerForTests (AudioEngine& engine, const juce::File& tar
 
 void showDawProjectExport (AudioEngine& engine, juce::Component* parent, const juce::File& suggestedFolder, const juce::String& projectName)
 {
-    const auto stem = juce::File::createLegalFileName (projectName.isNotEmpty() ? projectName : juce::String ("LYNX SHARE"));
+    const auto stem = juce::File::createLegalFileName (projectName.isNotEmpty() ? projectName : juce::String ("Taktloom"));
     auto chooser = std::shared_ptr<juce::FileChooser> (
         ui::makeFileChooser (tr ("Export DAWproject"), suggestedFolder.getChildFile (stem + ".dawproject"), "*.dawproject").release());
     ui::launchChooser (chooser, juce::FileBrowserComponent::saveMode | juce::FileBrowserComponent::warnAboutOverwriting,

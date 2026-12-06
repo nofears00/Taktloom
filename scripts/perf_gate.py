@@ -15,9 +15,9 @@ scripts/perf-gate.sh runs the measurements into a results folder; this script re
 Files in the results folder (written by perf-gate.sh):
   calib-<n>.txt              perfbench calibrate (GATE scenario=calibrate calib_ms=...)
   bench-<cell>-<n>.txt       perfbench <scenario> --gate (one GATE line); <cell> = <scenario>@<block>
-  paint-<project>-<n>.txt    LYNX --paintbench report (open line, "<view>, whole frame: median X ms ...")
-  open-<project>-<n>.txt     LYNX --opentime report (key=value lines)
-  perfgen.txt                LYNX --perfgen report (save_ms / load_ms per project)
+  paint-<project>-<n>.txt    Taktloom --paintbench report (open line, "<view>, whole frame: median X ms ...")
+  open-<project>-<n>.txt     Taktloom --opentime report (key=value lines)
+  perfgen.txt                Taktloom --perfgen report (save_ms / load_ms per project)
 
 Metrics are "lower is better". With several runs of a cell the best (lowest) value counts: noise on a shared machine
 only ever adds time. Times are divided by the run's calibration (a fixed piece of work, perfbench calibrate), so a

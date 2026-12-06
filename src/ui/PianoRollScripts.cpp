@@ -111,7 +111,7 @@ void PianoRollComponent::addScriptItems (juce::PopupMenu& menu)
             dir.startAsProcess();
     });
     menu.addSeparator();
-    menu.addSectionHeader ("LYNX SHARE");
+    menu.addSectionHeader ("Taktloom");
     for (const auto& b : prscript::builtins())
     {
         ScriptRef r;

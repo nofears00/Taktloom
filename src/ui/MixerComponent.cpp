@@ -779,7 +779,7 @@ MixerStrips::Rows MixerStrips::rows() const noexcept
         r.armY = r.clockTop + iconPitch + (iconPitch - 13) / 2;
         bottom = r.clockTop - r.readoutHeight - 4;
     }
-    // round 190qh: the correlation bar and the peak value box (LYNX extras, off by default) under the dB read-out
+    // round 190qh: the correlation bar and the peak value box (Taktloom extras, off by default) under the dB read-out
     if (const auto extras = extrasHeight(); extras > 0)
     {
         bottom -= extras;
@@ -3779,7 +3779,7 @@ ui::Hint MixerStrips::hintAt (juce::Point<int> p)
     const auto name = juce::String::fromUTF8 (song.mixer[(std::size_t) t].name.c_str());
     const auto gesture = ui::valueGestures();
 
-    // round 190qh: the peak value box and the correlation bar (LYNX extras)
+    // round 190qh: the peak value box and the correlation bar (Taktloom extras)
     if (! active && peakValueArea (t).contains (p))
     {
         h.text = name + " - " + tr ("Highest peak since the last reset  [LMB] reset  [Alt]+[LMB] reset every meter");
@@ -4328,7 +4328,7 @@ int insertTrack (AudioEngine& engine, int at, const juce::File& file)
 } // namespace mixerpresets
 
 // issue #232 stage 2 (round 190nz): Copy / Paste mixer track state (the File submenu), within one window and between
-// LYNX SHARE windows (ui/WindowClipboard.h); this window's own copy until another window copies something newer
+// Taktloom windows (ui/WindowClipboard.h); this window's own copy until another window copies something newer
 static std::vector<MixerTrack>& copiedTrackStates()
 {
     static std::vector<MixerTrack> states;
@@ -4673,7 +4673,7 @@ juce::PopupMenu MixerStrips::buildMenu (int t)
             lynx::ui::launchChooser (chooser, juce::FileBrowserComponent::openMode | juce::FileBrowserComponent::canSelectFiles, [safe, targets] (const juce::FileChooser& fc) {
                 if (safe != nullptr && fc.getResult().existsAsFile() && ! mixerpresets::loadOnTracks (safe->engine, targets, fc.getResult()))
                     juce::AlertWindow::showMessageBoxAsync (juce::MessageBoxIconType::WarningIcon, tr ("Open mixer track state"),
-                                                            tr ("This file is not a mixer track state LYNX SHARE can read."));
+                                                            tr ("This file is not a mixer track state Taktloom can read."));
             });
         });
         // round 190ua (#370 follow-up, FL 2026 live 12-02): FL's item is also a drag source: dropped on another track (or the
@@ -4690,7 +4690,7 @@ juce::PopupMenu MixerStrips::buildMenu (int t)
                     saveMixerTrackState (safe->engine, t, fc.getResult().withFileExtension (ProjectFile::mixerTrackStateExtension));
             });
         }, slotdrag::trackPayloadFor (engine, t)));
-        // issue #232 stage 2 (round 190nz, LYNX extra): a state through the clipboard, also to another LYNX SHARE window
+        // issue #232 stage 2 (round 190nz, LYNX extra): a state through the clipboard, also to another Taktloom window
         // (the effects with their plugins' settings as they are now, level, pan, EQ, name and colour; routing stays)
         file.addSeparator();
         file.addItem (targets.size() > 1 ? tr ("Copy {0} mixer track states", { juce::String ((int) targets.size()) }) : tr ("Copy mixer track state"),
@@ -5144,7 +5144,7 @@ juce::PopupMenu MixerStrips::buildMenu (int t)
             if (mixeroptions::changed)
                 mixeroptions::changed();
         });
-        // round 190qh: LYNX extras (on by default since rollup 0.1.32), and every meter's clip light at once (also Alt+click
+        // round 190qh: Taktloom extras (on by default since rollup 0.1.32), and every meter's clip light at once (also Alt+click
         // on a meter)
         view.addSeparator();
         view.addItem (tr ("Peak values under meters (LYNX)"), true, showPeakValues, [this] {
@@ -6150,7 +6150,7 @@ juce::String addableEffectName (EffectKind kind)
     // LYNX's own pitch / frequency effects sit next to FL's look-alikes (Pitch Shifter, Frequency Shifter, Pitcher)
     // in the lists: tell them apart (round 162, issue #7 review)
     if (kind == EffectKind::pitchShift || kind == EffectKind::freqShift || kind == EffectKind::pitchCorrect)
-        return tr ("{0} (LYNX SHARE)", { name });
+        return tr ("{0} (Taktloom)", { name });
     if (const auto* e = natives::effectEngine (kind))
     {
         if (! natives::available (*e, flStudioAccess()))
@@ -6879,7 +6879,7 @@ void addItems (juce::PopupMenu& menu, AudioEngine& engine, bool newProjects)
         juce::PopupMenu chain;
         const std::pair<const char*, MasterChain> chains[] = { { TR_NOOP ("Empty (nothing on the Master)"), MasterChain::empty },
                                                                { TR_NOOP ("Soft clipper only"), MasterChain::clipper },
-                                                               { TR_NOOP ("LYNX SHARE default (limiter)"), MasterChain::lynxDefault } };
+                                                               { TR_NOOP ("Taktloom default (limiter)"), MasterChain::lynxDefault } };
         for (const auto& [label, c] : chains)
             chain.addItem (tr (label), true, d.master == c, [c = c] {
                 newProjectDefaults().master = c;
@@ -7742,7 +7742,7 @@ void EffectsPanel::paint (juce::Graphics& g)
         g.setColour (colour::info);
         g.setFont (font (type::caption));
         const auto original = juce::String::fromUTF8 (substituteOriginalName (slot).c_str());
-        textcache::drawText (g, engine.getSong().substitutesBypassed ? tr ("LYNX SHARE substitute for {0} (bypassed)", { original }) : tr ("LYNX SHARE substitute for {0}", { original }),
+        textcache::drawText (g, engine.getSong().substitutesBypassed ? tr ("Taktloom substitute for {0} (bypassed)", { original }) : tr ("Taktloom substitute for {0}", { original }),
                     10 + titleWidth + 10, titleY,
                     juce::jmax (0, titleRight - 20 - titleWidth), 20, juce::Justification::centredLeft, true);
     }
@@ -8883,7 +8883,7 @@ bool EffectsPanel::dropPreset (const juce::File& file, juce::Point<int> position
         if (auto live = importLiveDevicePreset (std::vector<std::uint8_t> (bytes, bytes + data.getSize()), {}, &error))
             return dropEffect (std::move (live->slot), position);
         juce::AlertWindow::showMessageBoxAsync (juce::MessageBoxIconType::InfoIcon, tr ("Preset"),
-                                                tr ("LYNX SHARE can't build an effect from this preset."));
+                                                tr ("Taktloom can't build an effect from this preset."));
         return false;
     }
     const auto fx = effectFromFlPreset (std::vector<std::uint8_t> (bytes, bytes + data.getSize()), engine.getSong().bpm, natives::flDataReader (flStudioAccess()));
@@ -8891,7 +8891,7 @@ bool EffectsPanel::dropPreset (const juce::File& file, juce::Point<int> position
     if (! fx)
     {
         juce::AlertWindow::showMessageBoxAsync (juce::MessageBoxIconType::InfoIcon, tr ("Preset"),
-                                                tr ("LYNX SHARE can't build an effect from this preset."));
+                                                tr ("Taktloom can't build an effect from this preset."));
         return false;
     }
 
@@ -9177,7 +9177,7 @@ void EffectsPanel::showAddMenu (int row)
     // round 190qi (LYNX-own, Studio One's "Recent"): the effects picked last, newest first, above FL's categories
     quickpick::addRecentItems (menu, engine, std::function<void (EffectSlot)> (addFx));
     // rounds 166f / 170b (Busy Works: "random order"): every effect under its category heading, A-Z, as FL's slot menu
-    // (LYNX SHARE first, then FL's Plugin database categories, the user's own folders among them)
+    // (Taktloom first, then FL's Plugin database categories, the user's own folders among them)
     quickpick::addFolderGroups (menu, engine, std::function<void (EffectSlot)> (addFx));
 
     // LYNX equivalents of well-known third-party effects, with the same default preset a substitute gets
@@ -9187,7 +9187,7 @@ void EffectsPanel::showAddMenu (int row)
             equivalents.addItem (juce::String::fromUTF8 (entry.product.c_str()) + juce::String::fromUTF8 (" \xe2\x86\x92 ") + juce::String::fromUTF8 (effectInfo (entry.effect).name),
                                  [place, entry] { place (makeSubstituteSlot (entry)); });
     if (equivalents.getNumItems() > 0)
-        menu.addSubMenu (tr ("LYNX SHARE equivalents"), equivalents);
+        menu.addSubMenu (tr ("Taktloom equivalents"), equivalents);
 
     juce::PopupMenu plugins;
     addPluginItems (plugins, engine, false, [this, place] (PluginRef ref) {
@@ -9560,7 +9560,7 @@ void EffectsPanel::showSlotMenu (int slot)
         menu.addSubMenu (hasSpare ? tr ("A/B compare (B stored)") : tr ("A/B compare"), ab);
     }
     if (fx.isSubstitute()) // A/B of every substitute of the project at once (round 113)
-        menu.addItem (tr ("Bypass all LYNX SHARE substitutes of this project"), true, engine.getSong().substitutesBypassed, [this] {
+        menu.addItem (tr ("Bypass all Taktloom substitutes of this project"), true, engine.getSong().substitutesBypassed, [this] {
             engine.editSong ([] (Song& song) { song.substitutesBypassed = ! song.substitutesBypassed; });
             repaint();
         });
@@ -9727,7 +9727,7 @@ juce::String issueText (const AudioEngine::RecordingNotice& notice)
         case I::silentTake:
             return tr ("The recording is silent: the audio input sent nothing but silence. Check that the insert's input is the "
                        "channel your microphone or instrument is plugged into (the input box above its effect slots), that the "
-                       "interface's input is not muted, and that LYNX SHARE may use the microphone (Windows: Settings > Privacy "
+                       "interface's input is not muted, and that Taktloom may use the microphone (Windows: Settings > Privacy "
                        "> Microphone; macOS: System Settings > Privacy & Security > Microphone).");
         case I::failed: return tr ("The audio input could not be used: {0}", { notice.detail });
         case I::lowDisk:

@@ -12,7 +12,7 @@
 //
 // LYNX keeps the key on the Marker (keyRoot, keyFlScale: an index into notetools::flReferenceScales(), or −1 Default = the
 // Piano roll's own scale from here, −2 Black notes = no scale from here). Before the first key marker the Piano roll's own
-// scale applies (the toolbar's, the project key). LYNX extras on top: a key region over a time selection (a key marker at
+// scale applies (the toolbar's, the project key). Taktloom extras on top: a key region over a time selection (a key marker at
 // its start and one at its end that brings back what was there), the regions in MIDI files (key signature meta events,
 // with a marker meta event "Key: <name>" that keeps the exact scale for LYNX), and the Chord stamp's "Scale degree chord"
 // that builds the clicked degree's chord in the region's key (diatonicChord below).

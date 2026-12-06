@@ -122,7 +122,7 @@ std::string keyText (const Result& r, bool shortForm);
 
 // The Simple layout's drops (BandLab fits its loops to the project's tempo and key): a loop whose file and name say
 // nothing of its tempo or key also takes what the analysis finds in its audio — a loop of whole beats is fitted to the
-// tempo, a key it finds makes it follow the project key. On by default (BandLab's behaviour); Settings › LYNX extras
+// tempo, a key it finds makes it follow the project key. On by default (BandLab's behaviour); Settings › Taktloom extras
 // and the Simple layout's Browser options have the switch (ui-options.txt "simpleLoopDetect").
 inline std::atomic<bool>& dropDetects() noexcept
 {

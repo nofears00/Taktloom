@@ -273,7 +273,7 @@
                     find (*child);
             };
             find (*page);
-            check ("Settings › LYNX extras lists it, off", found != nullptr && ! dynamic_cast<juce::ToggleButton*> (found)->getToggleState());
+            check ("Settings › Taktloom extras lists it, off", found != nullptr && ! dynamic_cast<juce::ToggleButton*> (found)->getToggleState());
             if (found != nullptr)
             {
                 const auto r = page->getLocalArea (found, found->getLocalBounds());

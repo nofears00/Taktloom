@@ -1640,7 +1640,7 @@ std::vector<FoundPreset> discoverPresets (const ClapModule& module)
         Crawl crawl;
         clap_preset_discovery_indexer_t indexer {};
         indexer.clap_version = CLAP_VERSION;
-        indexer.name = "LYNX SHARE";
+        indexer.name = "Taktloom";
         indexer.vendor = "LYNX";
         indexer.url = "";
         indexer.version = JUCE_APPLICATION_VERSION_STRING;

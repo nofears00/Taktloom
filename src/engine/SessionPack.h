@@ -3,8 +3,8 @@
 // Online Sessions, phase 1 (docs/design/ONLINE_SESSIONS.md §9 P1, round 168a): project packages without a network.
 //
 // File › Send project…: a .lynxpack (a zip) with the project, every sample and recording it uses, the stand-in renders
-// of its third-party plugin parts and a manifest (format, LYNX SHARE version, who it is from and for, what the friend
-// may keep, the media with their SHA-256, the plugins used). The friend opens it in his LYNX SHARE: it plays the same,
+// of its third-party plugin parts and a manifest (format, Taktloom version, who it is from and for, what the friend
+// may keep, the media with their SHA-256, the plugins used). The friend opens it in his Taktloom: it plays the same,
 // a part whose plugin he lacks plays its render with a badge. He records his part and uses File › Send my part back: a
 // .lynxpack of kind "part" with only his area (core/SessionParts.h) and his media / stand-ins. The host's
 // File › Merge a part… brings it into his project in one undo step.
@@ -34,7 +34,7 @@ struct MediaEntry
 struct Manifest
 {
     bool part = false;         // "part" (a guest's area sent back) or "project"
-    juce::String lynxVersion;  // the LYNX SHARE that made it
+    juce::String lynxVersion;  // the Taktloom that made it
     juce::String projectName, projectId, created;
     SessionParticipant from, to; // who made it / who it is for (project packages); to.keepFull = decision 1
     std::vector<MediaEntry> media;

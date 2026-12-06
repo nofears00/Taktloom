@@ -1,6 +1,6 @@
 #pragma once
 
-// Two LYNX extras for saving and exporting (round 190qo), off by default (FL asks where to export every time and saves
+// Two Taktloom extras for saving and exporting (round 190qo), off by default (FL asks where to export every time and saves
 // a project where it is):
 //  - Issue #251: "Always collect and save" — every save first copies the files the project uses from outside its folder
 //    into <project folder>/Samples/Imported and switches the project to the copies (File › Collect all and save, Live's

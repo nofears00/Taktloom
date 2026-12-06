@@ -775,7 +775,7 @@ private:
     bool valid (int k) const noexcept { return k >= 0 && k < (int) model.notes.size(); }
     bool bufferMode() const noexcept { return (bool) apply; }
 
-    // the editor's Options menu: the LYNX extra that prepares edited clips (also in Settings › LYNX extras)
+    // the editor's Options menu: the LYNX extra that prepares edited clips (also in Settings › Taktloom extras)
     void showOptions()
     {
         juce::PopupMenu menu;

@@ -71,11 +71,11 @@ jobs:
         '
     - name: Build
       run: "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DFETCHCONTENT_SOURCE_DIR_JUCE=\"$RUNNER_TEMP/juce\" \\\n  -DCMAKE_C_COMPILER=gcc-13\
-        \ -DCMAKE_CXX_COMPILER=g++-13\ncmake --build build --target LYNX -- -k 0\nsha256sum build/LYNX_artefacts/Release/LYNX\n"
+        \ -DCMAKE_CXX_COMPILER=g++-13\ncmake --build build --target Taktloom -- -k 0\nsha256sum build/Taktloom_artefacts/Release/Taktloom\n"
     - name: Runs on glibc ${{ env.MAX_GLIBC }} without the system's libstdc++
-      run: ./scripts/check-linux-compat.sh build/LYNX_artefacts/Release/LYNX "$MAX_GLIBC"
+      run: ./scripts/check-linux-compat.sh build/Taktloom_artefacts/Release/Taktloom "$MAX_GLIBC"
     - name: Self-test and demo project
-      run: 'bin=build/LYNX_artefacts/Release/LYNX
+      run: 'bin=build/Taktloom_artefacts/Release/Taktloom
 
         xvfb-run -a "$bin" --selftest "$PWD/selftest.txt" "$PWD/selftest-demo.lynx" || true
 
@@ -95,15 +95,15 @@ jobs:
 
         '
     - name: Package
-      run: ./scripts/package-linux.sh build/LYNX_artefacts/Release/LYNX "$LABEL" dist Demo.lynx
+      run: ./scripts/package-linux.sh build/Taktloom_artefacts/Release/Taktloom "$LABEL" dist Demo.lynx
     - name: AppImage starts offline and shows its window
-      run: REQUIRE_OFFLINE=1 ./scripts/check-appimage-start.sh "dist/LYNX-$LABEL-x86_64.AppImage"
+      run: REQUIRE_OFFLINE=1 ./scripts/check-appimage-start.sh "dist/Taktloom-$LABEL-x86_64.AppImage"
     - name: AppImage starts on a system without fonts
-      run: FONTS=none ./scripts/check-appimage-start.sh "dist/LYNX-$LABEL-x86_64.AppImage"
+      run: FONTS=none ./scripts/check-appimage-start.sh "dist/Taktloom-$LABEL-x86_64.AppImage"
     - name: Upload package
       uses: actions/upload-artifact@v7
       with:
-        name: LYNX-${{ env.LABEL }}-linux-x86_64
+        name: Taktloom-${{ env.LABEL }}-linux-x86_64
         path: dist/*
         if-no-files-found: error
   linux-arm64:
@@ -142,11 +142,11 @@ jobs:
         '
     - name: Build
       run: "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DFETCHCONTENT_SOURCE_DIR_JUCE=\"$RUNNER_TEMP/juce\" \\\n  -DCMAKE_C_COMPILER=gcc-13\
-        \ -DCMAKE_CXX_COMPILER=g++-13\ncmake --build build --target LYNX -- -k 0 -j3\nfile build/LYNX_artefacts/Release/LYNX\nsha256sum build/LYNX_artefacts/Release/LYNX\n"
+        \ -DCMAKE_CXX_COMPILER=g++-13\ncmake --build build --target Taktloom -- -k 0 -j3\nfile build/Taktloom_artefacts/Release/Taktloom\nsha256sum build/Taktloom_artefacts/Release/Taktloom\n"
     - name: Runs on glibc ${{ env.MAX_GLIBC }} without the system's libstdc++
-      run: ./scripts/check-linux-compat.sh build/LYNX_artefacts/Release/LYNX "$MAX_GLIBC"
+      run: ./scripts/check-linux-compat.sh build/Taktloom_artefacts/Release/Taktloom "$MAX_GLIBC"
     - name: Self-test and demo project
-      run: 'bin=build/LYNX_artefacts/Release/LYNX
+      run: 'bin=build/Taktloom_artefacts/Release/Taktloom
 
         xvfb-run -a "$bin" --selftest "$PWD/selftest.txt" "$PWD/selftest-demo.lynx" || true
 
@@ -166,15 +166,15 @@ jobs:
 
         '
     - name: Package
-      run: ./scripts/package-linux.sh build/LYNX_artefacts/Release/LYNX "$LABEL" dist Demo.lynx
+      run: ./scripts/package-linux.sh build/Taktloom_artefacts/Release/Taktloom "$LABEL" dist Demo.lynx
     - name: AppImage starts offline and shows its window
-      run: REQUIRE_OFFLINE=1 ./scripts/check-appimage-start.sh "dist/LYNX-$LABEL-aarch64.AppImage" 20
+      run: REQUIRE_OFFLINE=1 ./scripts/check-appimage-start.sh "dist/Taktloom-$LABEL-aarch64.AppImage" 20
     - name: AppImage starts on a system without fonts
-      run: FONTS=none ./scripts/check-appimage-start.sh "dist/LYNX-$LABEL-aarch64.AppImage" 20
+      run: FONTS=none ./scripts/check-appimage-start.sh "dist/Taktloom-$LABEL-aarch64.AppImage" 20
     - name: Upload package
       uses: actions/upload-artifact@v7
       with:
-        name: LYNX-${{ env.LABEL }}-linux-aarch64
+        name: Taktloom-${{ env.LABEL }}-linux-aarch64
         path: dist/*
         if-no-files-found: error
     - name: Upload the self-test reports
@@ -228,7 +228,7 @@ jobs:
     - name: Package
       run: ./scripts/package-plugins.sh linux build/plugins "$LABEL" dist
     - name: Runs on glibc ${{ env.MAX_GLIBC }} without the system's libstdc++
-      run: 'mkdir pkg && tar xJf "dist/LYNX-Plugins-$LABEL-linux-x86_64.tar.xz" -C pkg
+      run: 'mkdir pkg && tar xJf "dist/Taktloom-Plugins-$LABEL-linux-x86_64.tar.xz" -C pkg
 
         find pkg -type f \( -name ''*.so'' -o -name ''*.clap'' \) -print0 | xargs -0 -n1 ./scripts/check-linux-compat.sh
 
@@ -251,17 +251,17 @@ jobs:
 
         chmod +x pv/pluginval "$(find cv -name clap-validator -type f | head -1)"
 
-        ls pkg/LYNX-Plugins-"$LABEL"/LV2/*.lv2/manifest.ttl   # (the archive holds the LV2 bundles)
+        ls pkg/Taktloom-Plugins-"$LABEL"/LV2/*.lv2/manifest.ttl   # (the archive holds the LV2 bundles)
 
         export LV2LINT="$RUNNER_TEMP/lv2lint/bin/lv2lint" LV2_PATH=/usr/lib/lv2
 
-        xvfb-run -a ./scripts/check-plugins.sh "pkg/LYNX-Plugins-$LABEL" build/plugexporttest pv/pluginval "$(find cv -name clap-validator -type
+        xvfb-run -a ./scripts/check-plugins.sh "pkg/Taktloom-Plugins-$LABEL" build/plugexporttest pv/pluginval "$(find cv -name clap-validator -type
         f | head -1)" reports pictures
 
         '
     - uses: actions/upload-artifact@v7
       with:
-        name: LYNX-Plugins-${{ env.LABEL }}-linux-x86_64
+        name: Taktloom-Plugins-${{ env.LABEL }}-linux-x86_64
         path: dist/*
         if-no-files-found: error
     - uses: actions/upload-artifact@v7
@@ -287,27 +287,27 @@ jobs:
     steps:
     - uses: actions/download-artifact@v8
       with:
-        pattern: LYNX-${{ env.LABEL }}-linux-*
+        pattern: Taktloom-${{ env.LABEL }}-linux-*
         path: dist
         merge-multiple: true
     - uses: actions/download-artifact@v8
       with:
-        name: LYNX-Plugins-${{ env.LABEL }}-linux-x86_64
+        name: Taktloom-Plugins-${{ env.LABEL }}-linux-x86_64
         path: plugins
     - name: Upload the Linux files and update both SHA256SUMS files
       run: 'set -euo pipefail
 
         ls -la dist plugins
 
-        gh release download "$TAG" -p SHA256SUMS.txt -p "LYNX-Plugins-$LABEL-SHA256SUMS.txt" -D old
+        gh release download "$TAG" -p SHA256SUMS.txt -p "Taktloom-Plugins-$LABEL-SHA256SUMS.txt" -D old
 
         (cd dist && { grep -v -E -- "-(linux-x86_64\.tar\.gz|x86_64\.AppImage(\.zsync)?|linux-aarch64\.tar\.gz|aarch64\.AppImage(\.zsync)?)$"
         ../old/SHA256SUMS.txt || true; sha256sum -- *; } > ../SHA256SUMS.txt)
 
-        (cd plugins && { grep -v -- "-linux-x86_64\.tar\.xz$" "../old/LYNX-Plugins-$LABEL-SHA256SUMS.txt" || true; sha256sum -- *; } > "../LYNX-Plugins-$LABEL-SHA256SUMS.txt")
+        (cd plugins && { grep -v -- "-linux-x86_64\.tar\.xz$" "../old/Taktloom-Plugins-$LABEL-SHA256SUMS.txt" || true; sha256sum -- *; } > "../Taktloom-Plugins-$LABEL-SHA256SUMS.txt")
 
-        cat SHA256SUMS.txt "LYNX-Plugins-$LABEL-SHA256SUMS.txt"
+        cat SHA256SUMS.txt "Taktloom-Plugins-$LABEL-SHA256SUMS.txt"
 
-        gh release upload "$TAG" dist/* plugins/* SHA256SUMS.txt "LYNX-Plugins-$LABEL-SHA256SUMS.txt" --clobber
+        gh release upload "$TAG" dist/* plugins/* SHA256SUMS.txt "Taktloom-Plugins-$LABEL-SHA256SUMS.txt" --clobber
 
         '

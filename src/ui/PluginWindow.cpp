@@ -1218,7 +1218,7 @@ public:
         onPin = std::move (set);
         pin.setVisible (onPin != nullptr);
         pin.setEnabled (available);
-        pin.setTooltip (available ? tr ("Always on top: keep this window above LYNX SHARE's other windows") // (round 190qw, 190qx §2.1: the video
+        pin.setTooltip (available ? tr ("Always on top: keep this window above Taktloom's other windows") // (round 190qw, 190qx §2.1: the video
                                   : tr ("Always on top is not available for a plugin in a separate process")); // window's name too)
         resized();
     }
@@ -2997,7 +2997,7 @@ bool canAlwaysRunSeparately (const juce::String& plugin)
 
 juce::String alwaysSeparateHint()
 {
-    return tr ("In a separate process a crash of the plugin cannot take LYNX SHARE down. Its window then opens on its own "
+    return tr ("In a separate process a crash of the plugin cannot take Taktloom down. Its window then opens on its own "
                "(it cannot be docked).");
 }
 
@@ -3008,7 +3008,7 @@ CrashPrompt crashPrompt (const juce::String& plugin, bool onLoad)
     p.reload = ! onLoad;
     p.separate = canAlwaysRunSeparately (plugin);
     p.message = tr ("{0} crashed and was switched off.", { plugin }) + "\n\n"
-                + tr ("LYNX SHARE and your project kept running (an effect is bypassed, an instrument stays silent). Save your project.");
+                + tr ("Taktloom and your project kept running (an effect is bypassed, an instrument stays silent). Save your project.");
     if (p.reload)
     {
         p.message << " " << tr ("Reload starts it again with the settings from the last save or backup.");

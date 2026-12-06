@@ -291,12 +291,12 @@ std::optional<Manifest> manifestFromJson (const juce::String& json, juce::String
     juce::var root;
     if (juce::JSON::parse (json, root).failed() || root["format"].toString() != "lynxpack")
     {
-        error = "not a LYNX SHARE package";
+        error = "not a Taktloom package";
         return std::nullopt;
     }
     if ((int) root["version"] > formatVersion)
     {
-        error = "the package was made by a newer LYNX SHARE";
+        error = "the package was made by a newer Taktloom";
         return std::nullopt;
     }
     Manifest m;
@@ -1021,7 +1021,7 @@ std::optional<Manifest> readManifest (const juce::File& file, juce::String& erro
     const auto index = zip.getIndexOfFileName ("manifest.json");
     if (index < 0)
     {
-        error = "not a LYNX SHARE package (no manifest)";
+        error = "not a Taktloom package (no manifest)";
         return std::nullopt;
     }
     std::unique_ptr<juce::InputStream> in (zip.createStreamForEntry (index));

@@ -130,7 +130,7 @@ enum class Action
 
 // The action of a left press with `tool` on `target`. `playlist` selects the Playlist's extras
 // (slip, fades, inline automation, clip menu). Mirrors the editors' mouseDown.
-// Issue #273 (round 190sr): the LYNX extra "editing.selectToolResizes" (Settings › LYNX extras, ui-options.txt
+// Issue #273 (round 190sr): the LYNX extra "editing.selectToolResizes" (Settings › Taktloom extras, ui-options.txt
 // "selectToolResizes", off by default): the Select tool resizes a clip or a note from its edges, as the Pencil does (a
 // press anywhere else still selects). FL Studio 2026's Select tool only selects there (checked live in the Playlist and
 // the Piano roll: shots/273-fl2026-*.png of round 190sr), so FL-exact keeps it off.

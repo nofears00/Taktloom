@@ -351,7 +351,7 @@
             check ("1913_back_in_pattern_off", ! pl.projectionForSnapshot().any());
         }
 
-        // ================= Settings › LYNX extras =================
+        // ================= Settings › Taktloom extras =================
         {
             auto page = makeSettingsPanel (engine, SettingsPage::extras);
             page->setSize (juce::jmax (page->getWidth(), 760), 1900);

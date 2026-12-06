@@ -2431,7 +2431,7 @@ void ownDataSets (juce::var& root, Losses& lost)
     walk (root["channels"], 0);
     walk (root["mixer"], 0);
     if (! names.isEmpty())
-        lost.push_back ({ TR_NOOP ("These channels play LYNX SHARE's own data set; this release needs FL Studio's files for their engine and plays them silent: {0}"),
+        lost.push_back ({ TR_NOOP ("These channels play Taktloom's own data set; this release needs FL Studio's files for their engine and plays them silent: {0}"),
                           listOf (names), true });
 }
 

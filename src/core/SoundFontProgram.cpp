@@ -76,7 +76,7 @@ std::optional<Program> readPreset (const std::string& path, const Access& access
     const auto font = info.valid ? sf::parseFont (bytes, &why) : nullptr;
     if (font == nullptr || info.presets.empty())
     {
-        report.error = "This is not a SoundFont LYNX SHARE can read" + (why.empty() ? std::string (".") : " (" + why + ").");
+        report.error = "This is not a SoundFont Taktloom can read" + (why.empty() ? std::string (".") : " (" + why + ").");
         return std::nullopt;
     }
     report.instruments = (int) info.presets.size();

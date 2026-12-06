@@ -179,7 +179,7 @@ void removeDialogTextFocus();
 // The dialog's first editable, visible text field (top to bottom, then left to right), or nullptr.
 juce::TextEditor* firstTextField (juce::Component& dialog);
 
-// The LYNX SHARE logo by w3teal as the app icon (the mark on its dark tile; 512 px, with transparency), and the icon's
+// The Taktloom logo by w3teal as the app icon (the mark on its dark tile; 512 px, with transparency), and the icon's
 // small-size form (thicker lines, the mark larger in the tile: tools/make_logo.py) with the pepper stem for 21-32
 // physical pixels and without it for 20 px and less. All three are square with the tile filling them.
 juce::Image logoImage();

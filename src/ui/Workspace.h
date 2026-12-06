@@ -70,7 +70,8 @@ public:
     Panel getFocused() const noexcept { return layout.focused; }
 
     // Layouts
-    void resetLayout();
+    void resetLayout (bool splitPattern = false);
+    bool usesSplitPatternWorkspace() const noexcept;
     int bringBackOffscreen();
     juce::String getLayoutText() const;
     bool applyLayoutText (const juce::String& text); // false if unreadable
@@ -196,6 +197,7 @@ private:
     // when the window changes size it takes the default rects for the new size instead of scaling them,
     // so a window that opens small and is then maximised gets a sensible desktop.
     bool pristine = false;
+    bool splitPatternLayout = false;
     // The layout is still exactly the one restored from the settings (or loaded): when the window changes size it is
     // read again from that text for the new size instead of scaling the rects (the window is built at its design
     // size and then sized to the screen, and scaling twice let minimum sizes pile up, round 167v).

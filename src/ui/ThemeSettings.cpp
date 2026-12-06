@@ -8,6 +8,7 @@
 
 #include "core/NewClipColours.h"
 #include "platform/Paths.h"
+#include "platform/AppBrand.h"
 #include "ui/ColourPicker.h"
 #include "ui/FileChoosers.h"
 #include "ui/I18n.h"
@@ -19,9 +20,23 @@ namespace lynx::themeui
 {
 namespace
 {
+themes::Spec defaultTheme()
+{
+    themes::Spec spec;
+    if (brand::isTaktloom)
+    {
+        spec.name = brand::name;
+        spec.background = 0xff20262b;
+        spec.accent = 0xff64dbbb;
+        spec.workspace = 0xff171f25;
+        spec.soft = true;
+    }
+    return spec;
+}
+
 themes::Spec& state()
 {
-    static themes::Spec spec;
+    static themes::Spec spec = defaultTheme();
     return spec;
 }
 
@@ -145,7 +160,7 @@ void apply (const themes::Spec& spec, bool save)
     refreshOpenWindows (before, after);
     if (save)
     {
-        if (spec == themes::Spec {})
+        if (spec == defaultTheme())
             savedFile().deleteFile(); // the default look: nothing to keep
         else
             saveFile (spec, savedFile());
@@ -165,6 +180,8 @@ void loadSaved()
         if (auto* look = dynamic_cast<theme::LookAndFeel*> (&juce::LookAndFeel::getDefaultLookAndFeel()))
             look->refreshColours();
     }
+    else if (brand::isTaktloom)
+        apply (defaultTheme(), false);
 }
 
 juce::String toJson (const themes::Spec& spec)
@@ -728,7 +745,7 @@ public:
         };
         openBackgrounds.onClick = [] { backgroundsFolder().startAsProcess(); };
         openBackgrounds.setTooltip (tr ("Open the Backgrounds folder: images put there show in the list (refreshed when this page opens)"));
-        styleNote (imageNote, tr ("Images you choose are copied into the Backgrounds folder next to LYNX.exe, so a portable LYNX SHARE keeps them, "
+        styleNote (imageNote, tr ("Images you choose are copied into the Backgrounds folder next to LYNX.exe, so a portable Taktloom keeps them, "
                                   "and a saved theme preset keeps its image."));
 
         // Startup sound (issue #12): any audio file instead of LYNX's own sound
@@ -738,7 +755,7 @@ public:
                 previewStartupSound (juce::String::fromUTF8 (spec.startupSound.c_str()));
         };
         soundDefault.onClick = [this] { edit ([] (themes::Spec& s) { s.startupSound.clear(); }); };
-        styleNote (soundNote, tr ("Played when LYNX SHARE starts (if Settings › General › \"Play the startup sound\" is on). Default: LYNX SHARE's own sound."));
+        styleNote (soundNote, tr ("Played when Taktloom starts (if Settings › General › \"Play the startup sound\" is on). Default: Taktloom's own sound."));
 
         // round 190jp (design190ia FW-20): FL's preset thumbnails instead of a list
         presetGrid.onPick = [this] (int index) { choosePreset (index); };
@@ -746,7 +763,7 @@ public:
         importButton.onClick = [this] { importTheme(); };
         exportButton.onClick = [this] { exportTheme (false); };
         savePreset.onClick = [this] { exportTheme (true); };
-        resetButton.onClick = [this] { edit ([] (themes::Spec& s) { s = themes::Spec {}; }); };
+        resetButton.onClick = [this] { edit ([] (themes::Spec& s) { s = defaultTheme(); }); };
         styleNote (presetNote, tr ("Themes change the accent color, the background and the workspace behind the panels. Your own presets are "
                                    "saved as .lynxtheme files and can be shared."));
         importButton.setTooltip (tr ("Load a .lynxtheme file"));
@@ -872,7 +889,7 @@ public:
         {
             const auto words = [] (juce::Component& c, const char* text) { c.getProperties().set ("lynxSearchText", text); };
             words (presetNote, "theme preset skin colors colours dark light");
-            resetButton.setTooltip (tr ("Back to LYNX SHARE's default theme"));
+            resetButton.setTooltip (tr ("Restore the default theme"));
             const juce::String knobTips[] = { tr ("Turns every color of the theme around the color wheel (double-click: 0)"),
                                               tr ("Makes the theme's colors stronger or greyer (double-click: 0)"),
                                               tr ("Makes the whole theme lighter or darker (double-click: 0)"),
@@ -899,7 +916,7 @@ public:
             words (gridSlider, "grid lines contrast piano roll playlist");
             soundButton.setTooltip (tr ("Choose an audio file of 30 seconds or less to play at start-up"));
             soundPlay.setTooltip (tr ("Plays the startup sound now"));
-            soundDefault.setTooltip (tr ("Back to LYNX SHARE's own startup sound"));
+            soundDefault.setTooltip (tr ("Back to Taktloom's own startup sound"));
             words (soundButton, "startup sound jingle intro");
         }
 
@@ -1226,7 +1243,7 @@ private:
         }
         imageList.setTextWhenNothingSelected (backgroundFiles.isEmpty() ? tr ("(no images in the folder yet)") : tr ("Pick an image..."));
         imageList.setEnabled (! backgroundFiles.isEmpty());
-        soundName.setText (spec.startupSound.empty() ? tr ("LYNX SHARE's own sound") : juce::File (juce::String::fromUTF8 (spec.startupSound.c_str())).getFileName(),
+        soundName.setText (spec.startupSound.empty() ? tr ("Taktloom's own sound") : juce::File (juce::String::fromUTF8 (spec.startupSound.c_str())).getFileName(),
                            juce::dontSendNotification);
         soundDefault.setEnabled (! spec.startupSound.empty());
         removeImage.setEnabled (! spec.image.empty());
@@ -1287,7 +1304,7 @@ private:
                 safe->select (safe->selected);
             }
             else
-                juce::AlertWindow::showMessageBoxAsync (juce::MessageBoxIconType::WarningIcon, tr ("Import theme"), tr ("This file is not a LYNX SHARE theme."));
+                juce::AlertWindow::showMessageBoxAsync (juce::MessageBoxIconType::WarningIcon, tr ("Import theme"), tr ("This file is not a Taktloom theme."));
         });
     }
 
@@ -1368,13 +1385,13 @@ private:
             const std::unique_ptr<juce::AudioFormatReader> reader (formats.createReaderFor (fc.getResult()));
             if (reader == nullptr || reader->sampleRate <= 0.0)
             {
-                juce::AlertWindow::showMessageBoxAsync (juce::MessageBoxIconType::WarningIcon, tr ("Startup sound"), tr ("LYNX SHARE can't read this audio file."));
+                juce::AlertWindow::showMessageBoxAsync (juce::MessageBoxIconType::WarningIcon, tr ("Startup sound"), tr ("Taktloom can't read this audio file."));
                 return;
             }
             if ((double) reader->lengthInSamples / reader->sampleRate > 30.0)
             {
                 juce::AlertWindow::showMessageBoxAsync (juce::MessageBoxIconType::WarningIcon, tr ("Startup sound"),
-                                                        tr ("Choose a sound of 30 seconds or less: it plays in full every time LYNX SHARE starts."));
+                                                        tr ("Choose a sound of 30 seconds or less: it plays in full every time Taktloom starts."));
                 return;
             }
             safe->edit ([path = fc.getResult().getFullPathName().toStdString()] (themes::Spec& s) { s.startupSound = path; });
@@ -1440,7 +1457,7 @@ void chooseWorkspaceImage (std::function<void (const juce::File&)> done)
             return;
         if (! juce::ImageFileFormat::loadFrom (fc.getResult()).isValid())
         {
-            juce::AlertWindow::showMessageBoxAsync (juce::MessageBoxIconType::WarningIcon, tr ("Workspace image"), tr ("LYNX SHARE can't read this image (PNG, JPEG or GIF)."));
+            juce::AlertWindow::showMessageBoxAsync (juce::MessageBoxIconType::WarningIcon, tr ("Workspace image"), tr ("Taktloom can't read this image (PNG, JPEG or GIF)."));
             return;
         }
         // kept in the Backgrounds folder (issue #12): a copy, unless it is there already (the same file under that

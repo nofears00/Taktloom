@@ -1,6 +1,6 @@
 #pragma once
 
-// Round 190so: the Playlist's mixer rows and wide track meters (LYNX extras; FL 2026 has neither: its Playlist shows only
+// Round 190so: the Playlist's mixer rows and wide track meters (Taktloom extras; FL 2026 has neither: its Playlist shows only
 // clip tracks, and its track header levels are a 9 px stereo bar, round 190w).
 //
 //  - Mixer rows (issue #294, yannikthegenius: the Master as a row of the Playlist; kainproctor on Discord 11-25: "main sends
@@ -28,7 +28,7 @@
 
 namespace lynx::mixerrows
 {
-// Settings › LYNX extras "Master and return rows at the bottom of the Playlist" (ui-options.txt playlistMixerRows), off by
+// Settings › Taktloom extras "Master and return rows at the bottom of the Playlist" (ui-options.txt playlistMixerRows), off by
 // default: it takes room from the clip tracks (the owner's reply on #294). Also in the Playlist menu › View.
 inline bool shown = false;
 // which rows (the section's right-click menu): the returns, the Master
@@ -77,7 +77,7 @@ inline std::vector<int> rows (const Song& song, bool returns = returnsShown, boo
 
 namespace lynx::widemeter
 {
-// Settings › LYNX extras "Wide track meters with the dB scale" (ui-options.txt playlistWideMeters), off by default: the
+// Settings › Taktloom extras "Wide track meters with the dB scale" (ui-options.txt playlistWideMeters), off by default: the
 // header column gets wider (FL's is 9 px). Also in the Playlist menu › View › Track headers.
 inline bool on = false;
 

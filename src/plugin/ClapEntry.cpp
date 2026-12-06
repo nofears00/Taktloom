@@ -543,7 +543,7 @@ const clap_plugin_descriptor_t* descriptorOf (std::size_t index)
             d.manual_url = "";
             d.support_url = "";
             d.version = LYNX_EXPORT_VERSION;
-            d.description = "LYNX SHARE plugin";
+            d.description = "Taktloom plugin";
             d.features = featuresOf (e);
             list.push_back (d);
         }

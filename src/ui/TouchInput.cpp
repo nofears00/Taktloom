@@ -232,7 +232,7 @@ public:
         title.setFont (theme::font (theme::type::title, true));
         title.setColour (juce::Label::textColourId, theme::colour::textPrimary);
         body.setText (tr ("Touch mode makes the Simple layout's controls finger-sized: a long press opens the menu, two fingers scroll and "
-                          "a pinch zooms. Also in View and Settings › LYNX extras."),
+                          "a pinch zooms. Also in View and Settings › Taktloom extras."),
                       juce::dontSendNotification);
         body.setFont (theme::font (theme::type::body));
         body.setColour (juce::Label::textColourId, theme::colour::textSecondary);

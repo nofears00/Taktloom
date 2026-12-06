@@ -1,7 +1,7 @@
 #pragma once
 
 // Offline mode (round 190nx, issue #233 follow-up): `LYNX_OFFLINE=1` in the environment, or `--offline` on the command line,
-// guarantees that LYNX SHARE opens no network connection of its own: no update check or update download, no crash report
+// guarantees that Taktloom opens no network connection of its own: no update check or update download, no crash report
 // upload, no model download (the stem model), no Online Sessions (live session relay). The places that would connect ask
 // `lynx::offline::enabled()` first and say so instead (a message, never a silent failure). Files, Send project / Merge a
 // part (a .lynxpack file you send yourself), the Remote Control API (127.0.0.1) and the plugin sandbox are not network

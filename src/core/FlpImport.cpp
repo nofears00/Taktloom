@@ -1643,7 +1643,7 @@ Song importFlp (const flp::Project& input, const FlpImportOptions& options)
                 def.modelParams.clear();
                 def.samplePath = nativedata::ownPath (InstrumentKind::flkeys);
                 if (options.report != nullptr)
-                    ++options.report->notReproduced["FL Keys: FL's wavetable not found (FL Studio is not on this computer): LYNX SHARE's own set plays"];
+                    ++options.report->notReproduced["FL Keys: FL's wavetable not found (FL Studio is not on this computer): Taktloom's own set plays"];
             }
 
         // Wave Traveller: FL's engine (REA_rodada167f) on FL's state, with the sample its state names (FL loads that
@@ -1795,7 +1795,7 @@ Song importFlp (const flp::Project& input, const FlpImportOptions& options)
                 def.samplePath = nativedata::ownPath (kind);
                 adoptedFromPlugin = true;
                 if (options.report != nullptr)
-                    ++options.report->notReproduced[std::string (what) + " not found (FL Studio is not on this computer): LYNX SHARE's own set plays"];
+                    ++options.report->notReproduced[std::string (what) + " not found (FL Studio is not on this computer): Taktloom's own set plays"];
             };
 
             if (name == "3x osc" && ! options.threeOscAsSynth && threeOscStateUsable (c.pluginState))
@@ -2600,7 +2600,7 @@ Song importFlp (const flp::Project& input, const FlpImportOptions& options)
                     ++options.report->converted["FL Studio Mobile Rack"];
             }
             else if (options.report != nullptr)
-                ++options.report->unsupported[why + "; played with a LYNX SHARE synth preset"];
+                ++options.report->unsupported[why + "; played with a Taktloom synth preset"];
         }
 
         // report: what happened to this channel's generator/sample

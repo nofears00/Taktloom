@@ -1,5 +1,5 @@
 // Round 190gh (B8, community complaint #10: "FL crashes when a MIDI device is plugged or unplugged", "devices are only
-// seen after a restart"): MIDI devices plugged in and out while LYNX SHARE runs.
+// seen after a restart"): MIDI devices plugged in and out while Taktloom runs.
 //
 // AudioEngine::midiHotplugSelfTest() replaces the system's device lists with stand-in ones (midiDeviceListOverride)
 // and runs the engine's device check the way the system's notification and the 2-second check do, while another

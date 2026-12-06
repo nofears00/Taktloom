@@ -3,12 +3,12 @@
 # The production SignPath policy (release-signing) needs a manual approval in the SignPath web app. release.yml's own
 # `sign` job waits for it for up to 5 h 45 min inside the release run; this workflow does the same for a tag that is
 # already built, and can be run again whenever the approval comes late:
-#   1. prepare  downloads LYNX-<label>-windows-x64.zip of the tag's draft or published release and takes LYNX.exe and
+#   1. prepare  downloads Taktloom-<label>-windows-x64.zip of the tag's draft or published release and takes Taktloom.exe and
 #               LYNX-bridge32.exe out of it (the unsigned files)
 #   2. sign     submits them to SignPath (same project / policy / variables as release.yml), waits for the approval, or,
 #               with signing_request_id, skips the submission and picks up a request that was already completed
 #   3. publish  (Windows) checks the Authenticode signatures, rebuilds the portable zip and the installer with the signed
-#               files, self-tests them and ONLY THEN replaces the release's LYNX.exe, zip, setup and SHA256SUMS.txt
+#               files, self-tests them and ONLY THEN replaces the release's Taktloom.exe, zip, setup and SHA256SUMS.txt
 # dry_run: true runs step 1 only (no SignPath request, no change to the release).
 # Secrets / variables: the same as release.yml (SIGNPATH_API_TOKEN, SIGNPATH_ORGANIZATION_ID, SIGNPATH_PROJECT_SLUG,
 # SIGNPATH_POLICY_SLUG). SIGNPATH_ENABLED is not consulted: running this workflow is the explicit switch.
@@ -63,11 +63,11 @@ jobs:
           label="${TAG#v}"
           gh release view "$TAG" --json tagName,isDraft,isPrerelease,assets --jq '"release \(.tagName) draft=\(.isDraft) prerelease=\(.isPrerelease) assets=\(.assets|length)"'
           mkdir -p rel unsigned
-          gh release download "$TAG" --dir rel --pattern "LYNX-$label-windows-x64.zip"
-          unzip -q "rel/LYNX-$label-windows-x64.zip" -d rel/x
-          for f in LYNX.exe LYNX-bridge32.exe; do
-            [[ -f "rel/x/LYNX-$label-windows-x64/$f" ]] || { echo "::error::$f is not in the release zip"; exit 1; }
-            cp "rel/x/LYNX-$label-windows-x64/$f" unsigned/
+          gh release download "$TAG" --dir rel --pattern "Taktloom-$label-windows-x64.zip"
+          unzip -q "rel/Taktloom-$label-windows-x64.zip" -d rel/x
+          for f in Taktloom.exe LYNX-bridge32.exe; do
+            [[ -f "rel/x/Taktloom-$label-windows-x64/$f" ]] || { echo "::error::$f is not in the release zip"; exit 1; }
+            cp "rel/x/Taktloom-$label-windows-x64/$f" unsigned/
           done
           sha256sum unsigned/* | tee "$RUNNER_TEMP/unsigned.sha"
           echo "label=$label" >> "$GITHUB_OUTPUT"
@@ -82,9 +82,9 @@ jobs:
         id: up
         uses: actions/upload-artifact@v7
         with:
-          name: LYNX-unsigned-${{ steps.get.outputs.label }}
+          name: Taktloom-unsigned-${{ steps.get.outputs.label }}
           path: |
-            unsigned/LYNX.exe
+            unsigned/Taktloom.exe
             unsigned/LYNX-bridge32.exe
           if-no-files-found: error
 
@@ -93,7 +93,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: release-zip-${{ steps.get.outputs.label }}
-          path: rel/LYNX-${{ steps.get.outputs.label }}-windows-x64.zip
+          path: rel/Taktloom-${{ steps.get.outputs.label }}-windows-x64.zip
           if-no-files-found: error
 
   sign:
@@ -123,7 +123,7 @@ jobs:
         with:
           api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
           organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
-          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG || 'LYNX' }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG || 'Taktloom' }}
           signing-policy-slug: ${{ vars.SIGNPATH_POLICY_SLUG || 'release-signing' }}
           github-artifact-id: ${{ needs.prepare.outputs.artifact-id }}
           wait-for-completion: false    # waiting is done below, so the request id is known (and printed) before the wait
@@ -176,15 +176,15 @@ jobs:
           [[ "$link" == https://* ]] || { echo "::error::no signed artifact link"; exit 1; }
           curl -fsSL -H "Authorization: Bearer $SP_TOKEN" -o signed.zip "$link"
           mkdir signed && unzip -q signed.zip -d signed
-          for f in LYNX.exe LYNX-bridge32.exe; do [[ -s "signed/$f" ]] || { echo "::error::$f missing in the signed artifact"; exit 1; }; done
+          for f in Taktloom.exe LYNX-bridge32.exe; do [[ -s "signed/$f" ]] || { echo "::error::$f missing in the signed artifact"; exit 1; }; done
           sha256sum signed/*
 
       - name: Upload the signed files
         uses: actions/upload-artifact@v7
         with:
-          name: LYNX-signed-${{ needs.prepare.outputs.label }}
+          name: Taktloom-signed-${{ needs.prepare.outputs.label }}
           path: |
-            signed/LYNX.exe
+            signed/Taktloom.exe
             signed/LYNX-bridge32.exe
           if-no-files-found: error
 
@@ -207,7 +207,7 @@ jobs:
 
       - uses: actions/download-artifact@v8
         with:
-          name: LYNX-signed-${{ env.LABEL }}
+          name: Taktloom-signed-${{ env.LABEL }}
           path: signed
 
       - uses: actions/download-artifact@v8
@@ -218,7 +218,7 @@ jobs:
       - name: Verify the signatures
         shell: pwsh
         run: |
-          foreach ($f in 'LYNX.exe', 'LYNX-bridge32.exe') {
+          foreach ($f in 'Taktloom.exe', 'LYNX-bridge32.exe') {
             $exe = Get-Item "signed\$f"
             $sig = Get-AuthenticodeSignature $exe.FullName
             "${f}: $($sig.Status) $($sig.SignerCertificate.Subject)"
@@ -227,44 +227,44 @@ jobs:
               if ($sig.Status -eq 'NotSigned' -or $sig.SignerCertificate.Subject -notmatch 'Test certificate') { throw "$f carries no test signature" }
             } elseif ($sig.Status -ne 'Valid') { throw "$f is not validly signed ($($sig.Status))" }
           }
-          $v = (Get-Item signed\LYNX.exe).VersionInfo
-          if ($v.ProductName -ne 'LYNX SHARE') { throw "signed LYNX.exe lost its version resource" }
+          $v = (Get-Item signed\Taktloom.exe).VersionInfo
+          if ($v.ProductName -ne 'Taktloom') { throw "signed Taktloom.exe lost its version resource" }
 
       - name: Rebuild the zip and the installer with the signed files
         shell: pwsh
         run: |
-          $name = "LYNX-$env:LABEL-windows-x64"
+          $name = "Taktloom-$env:LABEL-windows-x64"
           $version = ($env:LABEL -split '-')[0]
           Expand-Archive "rel\$name.zip" -DestinationPath rel\x
-          Copy-Item signed\LYNX.exe, signed\LYNX-bridge32.exe "rel\x\$name\" -Force
+          Copy-Item signed\Taktloom.exe, signed\LYNX-bridge32.exe "rel\x\$name\" -Force
           New-Item -ItemType Directory -Force dist | Out-Null
           Compress-Archive -Path "rel\x\$name" -DestinationPath "dist\$name.zip" -Force
-          Copy-Item signed\LYNX.exe dist\LYNX.exe
+          Copy-Item signed\Taktloom.exe dist\Taktloom.exe
           # same installer build as release.yml (NSIS is preinstalled on GitHub's Windows images)
           $nsis = (Get-Command makensis -ErrorAction SilentlyContinue).Source
           if (-not $nsis) { $nsis = "${env:ProgramFiles(x86)}\NSIS\makensis.exe" }
           if (-not (Test-Path $nsis)) { choco install nsis -y --no-progress; $nsis = "${env:ProgramFiles(x86)}\NSIS\makensis.exe" }
-          & $nsis -V2 -INPUTCHARSET UTF8 "-DVERSION=$version" "-DSTAGE=$PWD\rel\x\$name" "-DOUTFILE=$PWD\dist\LYNX-$env:LABEL-setup-x64.exe" `
-            "-DICON=$PWD\resources\LYNX.ico" resources\installer\LYNX.nsi
+          & $nsis -V2 -INPUTCHARSET UTF8 "-DVERSION=$version" "-DSTAGE=$PWD\rel\x\$name" "-DOUTFILE=$PWD\dist\Taktloom-$env:LABEL-setup-x64.exe" `
+            "-DICON=$PWD\resources\Taktloom.ico" resources\installer\Taktloom.nsi
           if ($LASTEXITCODE -ne 0) { throw "makensis failed ($LASTEXITCODE)" }
 
       - name: Self-test the signed build and the installer
         shell: pwsh
         run: |
-          $p = Start-Process signed\LYNX.exe -ArgumentList '--selftest', "$PWD\selftest.txt", "$PWD\selftest-demo.lynx" -Wait -PassThru
+          $p = Start-Process signed\Taktloom.exe -ArgumentList '--selftest', "$PWD\selftest.txt", "$PWD\selftest-demo.lynx" -Wait -PassThru
           Get-Content selftest.txt
           if ($p.ExitCode -ne 0 -or -not (Select-String -Path selftest.txt -Pattern '^result=OK' -Quiet)) { throw "self-test failed (exit $($p.ExitCode))" }
           $inst = "$env:RUNNER_TEMP\lynx-inst"
-          Start-Process "dist\LYNX-$env:LABEL-setup-x64.exe" -ArgumentList '/S', "/D=$inst" -Wait
-          if (-not (Test-Path "$inst\LYNX.exe")) { throw "installer did not install LYNX.exe" }
+          Start-Process "dist\Taktloom-$env:LABEL-setup-x64.exe" -ArgumentList '/S', "/D=$inst" -Wait
+          if (-not (Test-Path "$inst\Taktloom.exe")) { throw "installer did not install Taktloom.exe" }
           Start-Process "$inst\Uninstall.exe" -ArgumentList '/S', "_?=$inst" -Wait
-          if (Test-Path "$inst\LYNX.exe") { throw "uninstaller left LYNX.exe" }
+          if (Test-Path "$inst\Taktloom.exe") { throw "uninstaller left Taktloom.exe" }
 
       # Only here, after every check above passed, does the release change.
       - name: Replace the release files and SHA256SUMS.txt
         shell: pwsh
         run: |
-          $names = @("LYNX-$env:LABEL-windows-x64.zip", "LYNX.exe", "LYNX-$env:LABEL-setup-x64.exe")
+          $names = @("Taktloom-$env:LABEL-windows-x64.zip", "Taktloom.exe", "Taktloom-$env:LABEL-setup-x64.exe")
           gh release download $env:TAG --dir old --pattern SHA256SUMS.txt
           if ($LASTEXITCODE -ne 0) { throw "release has no SHA256SUMS.txt" }
           $lines = Get-Content old\SHA256SUMS.txt | Where-Object { $_.Trim() -ne '' }

@@ -37,7 +37,7 @@ juce::String saveWildcard (juce::AudioPluginInstance& plugin);
 bool applyFromBrowser (AudioEngine& engine, const juce::File& file, juce::String& message);
 // Round 190fs: an FL preset (.fst) of a third-party plugin (FL's wrapper record). `load` reads it too (the plugin's
 // state carried over as from an .flp). From the Browser: into an open window of that plugin (or the selected channel's
-// plugin), else a new channel when the plugin is an instrument LYNX SHARE found; `message` says what to do otherwise.
+// plugin), else a new channel when the plugin is an instrument Taktloom found; `message` says what to do otherwise.
 bool isFlPresetOfPlugin (const juce::File& file);
 bool applyFlPresetFromBrowser (AudioEngine& engine, const juce::File& file, juce::String& message);
 

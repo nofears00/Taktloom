@@ -1384,7 +1384,7 @@ PlaylistComponent::PlaylistComponent (AudioEngine& e)
     stretchButton.setWantsKeyboardFocus (false);
     stretchButton.setMouseClickGrabsKeyboardFocus (false);
     addAndMakeVisible (stretchButton);
-    // round 190jq (issue #191, LYNX extra): the pointer-click switch, shown with Settings › LYNX extras › "Pointer click
+    // round 190jq (issue #191, LYNX extra): the pointer-click switch, shown with Settings › Taktloom extras › "Pointer click
     // switch in the Playlist toolbar" (core/PlaylistViewOptions.h); drawn as Follow and Stretch are
     pointerButton.setOnColour (theme::colour::bg6);
     pointerButton.setIconColourWhenOn (theme::colour::accent);
@@ -6885,7 +6885,7 @@ void PlaylistComponent::mouseDown (const juce::MouseEvent& e)
     // content, a right-click opens its menu; any other press clears it
     if (rangeMouseDown (e))
         return;
-    // issue #207 (round 190lw): the pen, a curve's rubber band and a selected points' move (LYNX extras)
+    // issue #207 (round 190lw): the pen, a curve's rubber band and a selected points' move (Taktloom extras)
     if (pointMouseDown (e, -1))
         return;
     // round 190jr: the Simple automation view (its header menu; the first point on a row makes its lane)
@@ -11900,7 +11900,7 @@ juce::PopupMenu PlaylistComponent::buildTrackMenu (int track)
             addDeactivateTrackItem (menu, track);
     }
     // round 190pe (P20, LYNX extra; Cubase's Track Versions, Pro Tools' playlists): the Clip-launch layout, the Pattern one
-    // with its Settings › LYNX extras switch (FL's menu stays FL's) or for a track that has versions already
+    // with its Settings › Taktloom extras switch (FL's menu stays FL's) or for a track that has versions already
     if (! simpleHeaders && (liveStyle || trackversions::patternMenus() || trackversions::count (song, track) > 0))
         menu.addSubMenu (tr ("Track versions"), buildTrackVersionMenu (track));
     menu.addSeparator();
@@ -12638,7 +12638,7 @@ juce::PopupMenu PlaylistComponent::markerMenu (int index, int x)
             });
             repaint();
         });
-    // LYNX extra (issue #304, round 190sv; Settings › LYNX extras): REAPER-style command markers and =START / =END. Each item
+    // LYNX extra (issue #304, round 190sv; Settings › Taktloom extras): REAPER-style command markers and =START / =END. Each item
     // names the marker so (its action goes back to None); the name is the command, as in REAPER
     if (markers::commandMarkersOn() || markers::rangeMarkersOn())
     {
@@ -14022,7 +14022,7 @@ juce::PopupMenu PlaylistComponent::buildAudioClipMenu (int index, int mouseX)
     // (round 190jv: a third column, so FL's two stay as FL draws them; JUCE breaks columns only where asked, and round
     // 190je's tall-menu split (JUCE fix 40, lynxTallMenuBreakHook) leaves a menu with breaks alone)
     menu.addColumnBreak();
-    menu.addSectionHeader (tr ("LYNX extras")); // (round 190gi: as the Clip View's menu, DetailView; FL's sections stay FL's)
+    menu.addSectionHeader (tr ("Taktloom extras")); // (round 190gi: as the Clip View's menu, DetailView; FL's sections stay FL's)
     // round 190ds (LYNX's own): the clip follows the project key, and its loop's key; round 190kx: in every layout (this
     // column is LYNX's own), with "Detect from the audio" in Loop key and a one-click fit to the project's tempo
     addKeyFollowItems (menu, index, targets);
@@ -16156,7 +16156,7 @@ void PlaylistComponent::copySelection()
 
     // round 190ne: the track clips travel with the clipboard (a cut deletes a track clip with its last clip)
     clipboardPatterns = trackclips::carry (engine.getSong(), clipboard);
-    publishCopiedClips (engine); // (issue #232: and to another LYNX SHARE window)
+    publishCopiedClips (engine); // (issue #232: and to another Taktloom window)
     osclip::noteOwnCopy();       // (issue #366, round 190tp: files copied in the file manager before this stay behind it)
 }
 
@@ -16181,7 +16181,7 @@ bool PlaylistComponent::canPasteClips()
 void PlaylistComponent::pasteClips (std::int64_t at)
 {
     const AudioEngine::NamedEdit named (engine, undonames::Action::clipPaste); // (round 190td: "playlist paste", capture F5)
-    // issue #232 (round 190nz): clips copied in another LYNX SHARE window come with what they play (core/CrossPaste.h)
+    // issue #232 (round 190nz): clips copied in another Taktloom window come with what they play (core/CrossPaste.h)
     const auto incoming = windowclip::incoming (crossclipboard::Kind::clips);
     const auto& source = incoming ? incoming->fragment.playlist.vec() : clipboard;
     if (source.empty())
@@ -16913,7 +16913,7 @@ ui::Hint PlaylistComponent::hintAt (juce::Point<int> p)
             hint.value = markerLabel (marker);
             if (const auto* action = markers::actionName (marker.isSignature() ? Marker::timeSignature : marker.action); *action != 0)
                 hint.value += " (" + tr (action) + ")";
-            // LYNX command markers (issue #304, round 190sv; Settings › LYNX extras): what the name does
+            // LYNX command markers (issue #304, round 190sv; Settings › Taktloom extras): what the name does
             std::string arg;
             if (const auto command = markers::commandText (song, marker.name, arg); ! command.empty())
                 hint.value += "  " + tr ("LYNX command marker: {0}", { tr (command.c_str(), { juce::String::fromUTF8 (arg.c_str()) }) });
@@ -17412,6 +17412,43 @@ void PlaylistComponent::addAudioClipAtPlayhead (const juce::File& file)
             break;
     }
     addAudioClip (engine, file, start, track, true);
+}
+
+bool PlaylistComponent::placeCurrentPatternAtPlayhead()
+{
+    const auto& song = engine.getSong();
+    const auto pattern = song.currentPattern;
+    if (pattern < 0 || pattern >= (int) song.patterns.size())
+        return false;
+    if (engine.getTransport().playing.load() || engine.isRecording())
+    {
+        ui::postHint ({ tr ("Stop playback or recording before placing a pattern at the playhead") });
+        return false;
+    }
+
+    const auto start = std::max<std::int64_t> (0, snapLine (engine.songPlayheadTicks()));
+    const auto end = makeSourceClip (ClipKind::pattern, pattern, 0, start).end();
+    const auto fits = [&] (int track) {
+        if (track < 0 || track >= pickerdrop::maxTracks || pickerdrop::modeOf (song, track) == PlaylistTrackMode::audio)
+            return false;
+        if (track < (int) song.playlistTracks.size() && song.playlistTracks[(std::size_t) track].lockedToContent)
+            return false;
+        return std::none_of (song.playlist.begin(), song.playlist.end(), [=] (const Clip& clip) {
+            return clip.track == track && clip.start < end && clip.end() > start;
+        });
+    };
+    auto track = currentTrack;
+    if (track < 0)
+        for (track = 0; track < pickerdrop::maxTracks && ! fits (track); ++track) {}
+    if (! fits (track))
+    {
+        ui::postHint ({ tr ("Select an unlocked Playlist track with room for this pattern") });
+        return false;
+    }
+
+    dropFromPickerAt (ClipKind::pattern, { pattern }, track, start, false);
+    centreOnPlayhead();
+    return true;
 }
 
 int PlaylistComponent::sampleDropTarget (juce::Point<int> p, const juce::File& file, bool& nothing) const
@@ -18628,7 +18665,11 @@ void PlaylistComponent::dropFromPicker (ClipKind kind, const std::vector<int>& e
     // LYNX has not, rounds down); over the track headers the view's left edge
     const auto tick = juce::jmax (0.0, xToTick (juce::jmax (p.x, gridArea().getX())));
     const auto start = juce::jmax<std::int64_t> (0, snapLine (tick));
+    dropFromPickerAt (kind, entries, track, start, shift);
+}
 
+void PlaylistComponent::dropFromPickerAt (ClipKind kind, const std::vector<int>& entries, int track, std::int64_t start, bool shift)
+{
     const auto& song = engine.getSong();
     std::vector<Clip> clips;
     for (const auto e : entries)

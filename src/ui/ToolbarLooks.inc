@@ -415,12 +415,13 @@ void MainComponent::applyFlTiles()
 {
     using BL = IconButton::Look;
     const auto fl = toolbarLook == Look::fl;
-    const auto box = fl ? flTileIconBox() : 0.0f;
+    const auto tiled = fl && ! brand::isTaktloom;
+    const auto box = tiled ? flTileIconBox() : 0.0f;
     for (auto* b : { &newButton, &openButton, &saveButton, &exportButton, &undoButton, &redoButton, &audioEditorButton, &recordMenuButton, &countInButton, &waitInputButton,
                      &loopRecordButton, &stepEditButton, &newPatternButton, &patternMenuButton, &pluginPickerButton, &snapToggleButton, &multilinkButton })
-        b->setLook (fl ? BL::flTile : BL::standard, box);
+        b->setLook (tiled ? BL::flTile : BL::standard, box);
     for (auto& b : panelButtons)
-        b.setLook (fl ? BL::flTile : BL::standard, box);
+        b.setLook (tiled ? BL::flTile : BL::standard, box);
     // FM-4 / FM-7: FL's larger menu-bar text and hint (the window starts in the Pattern look without a look change, so
     // this runs from applyIconSizing as well as from applyToolbarLook)
     if ((bool) menuBar.getProperties().getWithDefault ("lynxFlMenuBar", false) != fl)
@@ -432,9 +433,9 @@ void MainComponent::applyFlTiles()
     if (fl)
     {
         for (auto* b : { &playButton, &stopButton, &recordButton })
-            b->setLook (BL::flTile, 0.0f);
+            b->setLook (tiled ? BL::flTile : BL::standard, 0.0f);
         for (auto* b : { &metronomeButton, &tapTempoButton, &blendButton, &punchButton, &typingPianoButton })
-            b->setLook (BL::flTile, box);
+            b->setLook (tiled ? BL::flTile : BL::standard, box);
     }
     // round 190ki (perf; on by default on the software renderer since round 190mh, opt-in LYNX_TILE_MODE=2 on the native
     // ones): the tiles' bodies from an atlas of this component's toolbar band (toolbarBackdropStamp, and paint()'s clip)

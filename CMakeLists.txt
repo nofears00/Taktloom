@@ -3,7 +3,7 @@ cmake_minimum_required(VERSION 3.22)
 # macOS: Big Sur or newer (universal builds pass -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64"); set before project()
 set(CMAKE_OSX_DEPLOYMENT_TARGET "11.0" CACHE STRING "Minimum macOS version")
 
-project(LYNX VERSION 0.1.33 LANGUAGES C CXX)
+project(Taktloom VERSION 0.1.33 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -605,21 +605,21 @@ if(LYNX_BUILD_APP)
         lynx_patch_juce("${juce_SOURCE_DIR}")
     endif()
 
-    juce_add_gui_app(LYNX
-        PRODUCT_NAME "LYNX"
-        COMPANY_NAME "Ka1-S"
-        COMPANY_COPYRIGHT "Copyright (C) 2026 Ka1-S. Licensed under the GNU AGPL-3.0."
-        DESCRIPTION "LYNX SHARE digital audio workstation"
-        # macOS bundle (Info.plist, .icns made from the 1024 and 256 px icons on Apple's icon grid, written by
-        # tools/make_logo.py); ignored elsewhere
-        BUNDLE_ID "com.ka1-s.lynx"
-        ICON_BIG "${CMAKE_CURRENT_SOURCE_DIR}/resources/macos/lynx-icon-1024.png"
-        ICON_SMALL "${CMAKE_CURRENT_SOURCE_DIR}/resources/macos/lynx-icon-256.png"
+    set(taktloom_icon "${CMAKE_CURRENT_SOURCE_DIR}/resources/taktloom/icon")
+
+    juce_add_gui_app(Taktloom
+        PRODUCT_NAME "Taktloom"
+        COMPANY_NAME "Taktloom"
+        COMPANY_COPYRIGHT "Based on work Copyright (C) 2026 Ka1-S. Licensed under the GNU AGPL-3.0."
+        DESCRIPTION "Taktloom digital audio workstation"
+        BUNDLE_ID "com.nofears00.taktloom"
+        ICON_BIG "${taktloom_icon}-1024.png"
+        ICON_SMALL "${taktloom_icon}-256.png"
         MICROPHONE_PERMISSION_ENABLED TRUE
-        MICROPHONE_PERMISSION_TEXT "LYNX SHARE records audio from your microphone or audio interface when you arm a track and press Record."
+        MICROPHONE_PERMISSION_TEXT "Taktloom records audio from your microphone or audio interface when you arm a track and press Record."
         DOCUMENT_EXTENSIONS lynx flp mid
         HARDENED_RUNTIME_ENABLED FALSE
-        PLIST_TO_MERGE "<plist><dict><key>CFBundleName</key><string>LYNX SHARE</string><key>CFBundleDisplayName</key><string>LYNX SHARE</string><key>LSMinimumSystemVersion</key><string>11.0</string><key>NSHighResolutionCapable</key><true/></dict></plist>")
+        PLIST_TO_MERGE "<plist><dict><key>LSMinimumSystemVersion</key><string>11.0</string><key>NSHighResolutionCapable</key><true/></dict></plist>")
 
     # (a list: the plugin build, cmake/LynxPlugins.cmake, compiles the same sources without Main.cpp)
     set(LYNX_APP_SOURCES
@@ -887,28 +887,28 @@ if(LYNX_BUILD_APP)
         src/ui/StemExtract.cpp
         src/ui/AudioToMidi.cpp
         src/ui/PolyEditor.cpp)
-    target_sources(LYNX PRIVATE src/Main.cpp ${LYNX_APP_SOURCES})
+    target_sources(Taktloom PRIVATE src/Main.cpp ${LYNX_APP_SOURCES})
     # issue #359 (round 190th): LYNX's own waitpid, exported for the plugins it hosts (src/platform/ChildHygiene.h). In the
     # executable only, never in LYNX's plugin build (it must not reach another host's process)
-    target_sources(LYNX PRIVATE src/platform/ChildHygiene.cpp)
+    target_sources(Taktloom PRIVATE src/platform/ChildHygiene.cpp)
     if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
-        target_link_options(LYNX PRIVATE "LINKER:--export-dynamic-symbol=waitpid")
+        target_link_options(Taktloom PRIVATE "LINKER:--export-dynamic-symbol=waitpid")
     endif()
     # Ableton Link 4.1.1 (GPL-2.0-or-later, used under the GPLv3; third_party/link, round 190gl) with its bundled Asio
     # (Boost licence): header-only, used by src/engine/AbletonLink.cpp alone (it sets Link's and Asio's macros itself)
     set_source_files_properties(src/engine/AbletonLink.cpp PROPERTIES COMPILE_OPTIONS
         "$<IF:$<CXX_COMPILER_ID:MSVC>,/external:I${CMAKE_CURRENT_SOURCE_DIR}/third_party/link/include;/external:I${CMAKE_CURRENT_SOURCE_DIR}/third_party/link/asio/include;/external:W0,-isystem;${CMAKE_CURRENT_SOURCE_DIR}/third_party/link/include;-isystem;${CMAKE_CURRENT_SOURCE_DIR}/third_party/link/asio/include>")
-    target_include_directories(LYNX PRIVATE third_party/onnxruntime) # loaded at run time, never linked
+    target_include_directories(Taktloom PRIVATE third_party/onnxruntime) # loaded at run time, never linked
 
-    target_include_directories(LYNX PRIVATE third_party/clap/include)
-    target_include_directories(LYNX PRIVATE third_party/ara) # (ARA_API / ARA_Library, round 190kx)
+    target_include_directories(Taktloom PRIVATE third_party/clap/include)
+    target_include_directories(Taktloom PRIVATE third_party/ara) # (ARA_API / ARA_Library, round 190kx)
     # the commit the build comes from (crash reports name it, round 159)
     execute_process(COMMAND git rev-parse --short=10 HEAD WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
                     OUTPUT_VARIABLE LYNX_GIT_COMMIT OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET)
     file(WRITE ${CMAKE_CURRENT_BINARY_DIR}/lynx_build/lynx_build.h "#pragma once\n#define LYNX_GIT_COMMIT \"${LYNX_GIT_COMMIT}\"\n")
-    target_include_directories(LYNX PRIVATE ${CMAKE_CURRENT_BINARY_DIR}/lynx_build)
+    target_include_directories(Taktloom PRIVATE ${CMAKE_CURRENT_BINARY_DIR}/lynx_build)
 
-    target_compile_definitions(LYNX PRIVATE
+    target_compile_definitions(Taktloom PRIVATE
         JUCE_WEB_BROWSER=0
         JUCE_USE_CURL=0
         JUCE_PLUGINHOST_VST3=1
@@ -916,55 +916,55 @@ if(LYNX_BUILD_APP)
         JUCE_PLUGINHOST_ARA=1
         # MP3 is read by LYNX (src/engine/Mp3Format, minimp3; round 157b), not by JUCE's MP3AudioFormat
         JUCE_USE_MP3AUDIOFORMAT=0
-        JUCE_APPLICATION_NAME_STRING="$<TARGET_PROPERTY:LYNX,JUCE_PRODUCT_NAME>"
-        JUCE_APPLICATION_VERSION_STRING="$<TARGET_PROPERTY:LYNX,JUCE_VERSION>")
+        JUCE_APPLICATION_NAME_STRING="$<TARGET_PROPERTY:Taktloom,JUCE_PRODUCT_NAME>"
+        JUCE_APPLICATION_VERSION_STRING="$<TARGET_PROPERTY:Taktloom,JUCE_VERSION>")
 
     # per-platform audio drivers and plugin formats (docs/PLATFORMS.md)
     if(WIN32)
-        target_include_directories(LYNX PRIVATE third_party/asiosdk/common)
-        target_compile_definitions(LYNX PRIVATE JUCE_ASIO=1) # ASIO SDK headers in third_party/asiosdk (GPLv3 option)
-        target_link_libraries(LYNX PRIVATE winhttp bcrypt advapi32) # live sessions' WebSocket (engine/LiveLink.cpp)
-        target_link_libraries(LYNX PRIVATE ws2_32 iphlpapi) # Ableton Link's sockets and network interfaces (round 190gl)
+        target_include_directories(Taktloom PRIVATE third_party/asiosdk/common)
+        target_compile_definitions(Taktloom PRIVATE JUCE_ASIO=1) # ASIO SDK headers in third_party/asiosdk (GPLv3 option)
+        target_link_libraries(Taktloom PRIVATE winhttp bcrypt advapi32) # live sessions' WebSocket (engine/LiveLink.cpp)
+        target_link_libraries(Taktloom PRIVATE ws2_32 iphlpapi) # Ableton Link's sockets and network interfaces (round 190gl)
         # the system's video decoder (round 174d) and AAC encoder (M4A export, engine/AacEncoderWindows.cpp)
-        target_link_libraries(LYNX PRIVATE mfplat mfreadwrite mfuuid propsys)
+        target_link_libraries(Taktloom PRIVATE mfplat mfreadwrite mfuuid propsys)
     elseif(APPLE)
-        target_compile_definitions(LYNX PRIVATE JUCE_PLUGINHOST_AU=1)
+        target_compile_definitions(Taktloom PRIVATE JUCE_PLUGINHOST_AU=1)
         # the system's video decoder (round 174d, ui/VideoMediaMac.mm; manual retain / release)
-        target_sources(LYNX PRIVATE src/ui/VideoMediaMac.mm)
+        target_sources(Taktloom PRIVATE src/ui/VideoMediaMac.mm)
         set_source_files_properties(src/ui/VideoMediaMac.mm PROPERTIES COMPILE_OPTIONS "-fno-objc-arc")
         # the moving marks as Core Animation layers (round 190jx, ui/MotionOverlayMac.h; off by default: LYNX_OVERLAY_MAC=1)
         # Finder's copied files for Ctrl+V (issue #366, round 190tp, platform/OsClipboardFiles.h)
-        target_sources(LYNX PRIVATE src/platform/OsClipboardFilesMac.mm)
+        target_sources(Taktloom PRIVATE src/platform/OsClipboardFilesMac.mm)
         set_source_files_properties(src/platform/OsClipboardFilesMac.mm PROPERTIES COMPILE_OPTIONS "-fno-objc-arc")
         # the system's reserved keys reach it (issue #378, round 190uk, ui/OsKeysUi.h): the key monitor
-        target_sources(LYNX PRIVATE src/platform/OsKeysMac.mm)
+        target_sources(Taktloom PRIVATE src/platform/OsKeysMac.mm)
         set_source_files_properties(src/platform/OsKeysMac.mm PROPERTIES COMPILE_OPTIONS "-fno-objc-arc")
         # LYNX's helper processes (plugin sandbox, scan, indexer, thumbnails) stay out of the Dock and ⌘Tab (issue #385,
         # round 190ur, platform/HelperDock.h)
-        target_sources(LYNX PRIVATE src/platform/HelperDockMac.mm)
+        target_sources(Taktloom PRIVATE src/platform/HelperDockMac.mm)
         set_source_files_properties(src/platform/HelperDockMac.mm PROPERTIES COMPILE_OPTIONS "-fno-objc-arc")
-        target_sources(LYNX PRIVATE src/ui/MotionOverlayMac.mm)
+        target_sources(Taktloom PRIVATE src/ui/MotionOverlayMac.mm)
         set_source_files_properties(src/ui/MotionOverlayMac.mm PROPERTIES COMPILE_OPTIONS "-fno-objc-arc")
-        target_link_libraries(LYNX PRIVATE "-framework QuartzCore")
-        target_link_libraries(LYNX PRIVATE "-framework AVFoundation" "-framework CoreMedia" "-framework CoreVideo")
-        target_link_libraries(LYNX PRIVATE "-framework AudioToolbox" "-framework CoreFoundation") # M4A export (engine/AacEncoderMac.cpp)
-        target_link_libraries(LYNX PRIVATE ${CMAKE_DL_LIBS}) # (libcurl loaded at run time: engine/LiveLink.cpp)
+        target_link_libraries(Taktloom PRIVATE "-framework QuartzCore")
+        target_link_libraries(Taktloom PRIVATE "-framework AVFoundation" "-framework CoreMedia" "-framework CoreVideo")
+        target_link_libraries(Taktloom PRIVATE "-framework AudioToolbox" "-framework CoreFoundation") # M4A export (engine/AacEncoderMac.cpp)
+        target_link_libraries(Taktloom PRIVATE ${CMAKE_DL_LIBS}) # (libcurl loaded at run time: engine/LiveLink.cpp)
         # the main thread's stack: 32 MB instead of macOS's fixed 8 MB (rollup 0.1.31 step 6). --selftest keeps its items'
         # engines and songs on the main thread's stack (round 190mo: 7.4 MB; GCC's frame is 9.2 MB at step 6) and Linux
         # raises its limit at run time (platform::allowMainThreadStack); on macOS only the linker sets it, and CI's App
         # macOS self-test was killed at its first line. Reserved address space only
-        target_link_options(LYNX PRIVATE "LINKER:-stack_size,0x2000000")
+        target_link_options(Taktloom PRIVATE "LINKER:-stack_size,0x2000000")
     else()
         # ALSA (linked) + JACK (loaded at run time; PipeWire serves JACK clients through pipewire-jack)
-        target_compile_definitions(LYNX PRIVATE JUCE_ALSA=1 JUCE_JACK=1 JUCE_PLUGINHOST_LV2=1)
+        target_compile_definitions(Taktloom PRIVATE JUCE_ALSA=1 JUCE_JACK=1 JUCE_PLUGINHOST_LV2=1)
         # LYNX's own PipeWire driver (round 161): vendored MIT headers, libpipewire-0.3.so.0 loaded at run time
-        target_include_directories(LYNX SYSTEM PRIVATE third_party/pipewire/include/pipewire-0.3 third_party/pipewire/include/spa-0.2)
-        target_link_libraries(LYNX PRIVATE ${CMAKE_DL_LIBS})
+        target_include_directories(Taktloom SYSTEM PRIVATE third_party/pipewire/include/pipewire-0.3 third_party/pipewire/include/spa-0.2)
+        target_link_libraries(Taktloom PRIVATE ${CMAKE_DL_LIBS})
         # the X server draws the moving marks (round 190jx, ui/MotionOverlayX11.h; libX11 / libXrender loaded at run time
         # as JUCE loads them: only their headers are needed)
-        target_sources(LYNX PRIVATE src/ui/MotionOverlayX11.cpp)
+        target_sources(Taktloom PRIVATE src/ui/MotionOverlayX11.cpp)
         # round 190sk (issues #332 / #333): an XDND drag source on its own connection, for the self-test of file drops
-        target_sources(LYNX PRIVATE src/ui/XdndTestSourceX11.cpp)
+        target_sources(Taktloom PRIVATE src/ui/XdndTestSourceX11.cpp)
     endif()
 
     # the UI font on Linux and the BSDs (src/ui/Theme.cpp); Windows and macOS use their own and don't carry the files
@@ -973,11 +973,11 @@ if(LYNX_BUILD_APP)
             HEADER_NAME LynxFontData.h
             NAMESPACE lynxfontdata
             SOURCES resources/fonts/OpenSans-Regular.ttf resources/fonts/OpenSans-Bold.ttf)
-        target_link_libraries(LYNX PRIVATE LynxFontData)
-        target_compile_definitions(LYNX PRIVATE LYNX_BUNDLED_FONT=1)
+        target_link_libraries(Taktloom PRIVATE LynxFontData)
+        target_compile_definitions(Taktloom PRIVATE LYNX_BUNDLED_FONT=1)
     endif()
 
-    target_link_libraries(LYNX
+    target_link_libraries(Taktloom
         PRIVATE
             lynx_core
             juce::juce_audio_utils
@@ -990,7 +990,7 @@ if(LYNX_BUILD_APP)
     # minutes of a cached CI App build). -DLYNX_LTO=OFF
     option(LYNX_LTO "Link the app with link-time optimisation" ON)
     if(LYNX_LTO)
-        target_link_libraries(LYNX PUBLIC juce::juce_recommended_lto_flags)
+        target_link_libraries(Taktloom PUBLIC juce::juce_recommended_lto_flags)
     endif()
     if(LYNX_BUILD_TESTS)
         add_executable(lynx_remote_project_tests
@@ -1032,7 +1032,7 @@ endif()
 
 if(LYNX_BUILD_APP AND UNIX AND NOT APPLE)
     # one binary for many distributions: the C++ runtime goes inside (glibc and the desktop libraries stay shared)
-    target_link_options(LYNX PRIVATE -static-libstdc++ -static-libgcc)
+    target_link_options(Taktloom PRIVATE -static-libstdc++ -static-libgcc)
 endif()
 
 # LYNX ASIO: universal ASIO driver on WASAPI (REA round 97), an in-process COM DLL registered with regsvr32

@@ -62,7 +62,7 @@ public:
     void setParam (int index, int raw) noexcept;
     void load (const State& s) noexcept; // every control in order, like FL's state load
     // FL's "enabled" notification: filter states and delay lines cleared; FL draws the three LFO start phases at
-    // random (0…32766 of a 2^24 cycle), LYNX takes the given ones
+    // random (0…32766 of a 2^24 cycle), Taktloom takes the given ones
     void reset (std::uint32_t phase1 = 0, std::uint32_t phase2 = 0, std::uint32_t phase3 = 0) noexcept;
     int param (int index) const noexcept;
     void render (const float* in, float* out, int n) noexcept; // interleaved stereo; in may equal out

@@ -30,10 +30,10 @@ void start (Context context);
 void join (Context context);
 void showInvite (Context context);
 void leave (Context context);
-// At start-up (round 169j): the host's LYNX SHARE closed during a live session (a crash, the computer restarted):
+// At start-up (round 169j): the host's Taktloom closed during a live session (a crash, the computer restarted):
 // offer to resume it from its journal (the guests are waiting and reconnect by themselves).
 void offerResume (Context context);
-// Round 190ah: the question a guest gets at start-up when LYNX SHARE closed while it was in someone's session, and the
+// Round 190ah: the question a guest gets at start-up when Taktloom closed while it was in someone's session, and the
 // host's question when a guest reached the limit for audio files (also drawn by --snapshot).
 std::unique_ptr<juce::AlertWindow> makeRejoinDialog (const juce::String& hostName, const juce::String& when);
 std::unique_ptr<juce::AlertWindow> makeMediaLimitDialog (const juce::String& name, juce::int64 used, juce::int64 limit);

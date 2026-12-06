@@ -3,7 +3,7 @@
 // Issue #154, part 2 (round 190io): the Mixer view that lists each strip's insert effects, REAPER-style (the reporter's
 // second picture: an FX list at the top of every mixer strip). A LYNX extra, off by default (the owner's choice), so
 // FL's Mixer is unchanged unless it is switched on: Mixer menu › View › "Insert effects on the strips", Settings ›
-// LYNX extras (ui-options mixerStripInserts). The list is the linked track headers' one (core/TrackInserts.h, round
+// Taktloom extras (ui-options mixerStripInserts). The list is the linked track headers' one (core/TrackInserts.h, round
 // 190ht): the same rows, hit tests and edits (bypass dot, window, drag to reorder, Ctrl+drag to copy, onto another
 // strip to move, the Mixer slot menu, "+ Add"). It sits under the strip's header band. No JUCE.
 

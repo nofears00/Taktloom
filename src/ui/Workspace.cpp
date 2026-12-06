@@ -1,4 +1,6 @@
 #include "ui/Workspace.h"
+#include "platform/AppBrand.h"
+#include "core/LayoutStyle.h"
 #include "ui/KeyText.h" // round 190uv (issue #393)
 #include "core/ViewExtras.h" // round 190so (#305)
 #include "core/KeyMap.h" // round 190uk (the Browser key of the empty-desktop line)
@@ -593,7 +595,7 @@ class DetachedPanelWindow final : public juce::DocumentWindow, private juce::Tim
 {
 public:
     DetachedPanelWindow (Workspace& w, Panel p, PanelFrame& frame, juce::Rectangle<int> screenBounds)
-        : juce::DocumentWindow ("LYNX SHARE - " + frame.getTitle(), theme::colour::bg2, DocumentWindow::closeButton | DocumentWindow::maximiseButton),
+        : juce::DocumentWindow ("Taktloom - " + frame.getTitle(), theme::colour::bg2, DocumentWindow::closeButton | DocumentWindow::maximiseButton),
           owner (w),
           panel (p)
     {
@@ -912,7 +914,7 @@ void Workspace::setTitle (Panel panel, const juce::String& title)
     frames[(std::size_t) panel]->setTitle (title);
 
     if (auto& w = windows[(std::size_t) panel])
-        w->setName ("LYNX SHARE - " + title);
+        w->setName ("Taktloom - " + title);
 }
 
 void Workspace::setTitleTooltip (Panel panel, const juce::String& tooltip)
@@ -1746,6 +1748,17 @@ void Workspace::applyLayout (bool fadePanels)
     repaint();
 }
 
+bool Workspace::usesSplitPatternWorkspace() const noexcept
+{
+    if (! brand::isTaktloom || layoutstyle::current() != layoutstyle::Style::pattern || getWidth() < 650 || getHeight() < 370)
+        return false;
+    if (pristine || ! layoutReady)
+        return splitPatternLayout;
+    const auto& rack = layout[Panel::channelRack].bounds;
+    const auto& playlist = layout[Panel::playlist].bounds;
+    return rack.x == playlist.x && rack.w == playlist.w && rack.y >= playlist.bottom();
+}
+
 void Workspace::resized()
 {
     if (getWidth() <= 0 || getHeight() <= 0)
@@ -1753,7 +1766,7 @@ void Workspace::resized()
 
     if (! layoutReady)
     {
-        layout = workspace::Layout::makeDefault (getWidth(), getHeight());
+        layout = workspace::Layout::makeDefault (getWidth(), getHeight(), usesSplitPatternWorkspace());
 
         bool restored = false;
 
@@ -1776,7 +1789,7 @@ void Workspace::resized()
 
     if (pristine)
     {
-        layout.relayoutDefault (getWidth(), getHeight());
+        layout.relayoutDefault (getWidth(), getHeight(), usesSplitPatternWorkspace());
         applyLayout();
 
         if (onDefaultLayout)
@@ -1877,11 +1890,12 @@ void Workspace::mouseDoubleClick (const juce::MouseEvent& e)
     show (Panel::playlist);
 }
 
-void Workspace::resetLayout()
+void Workspace::resetLayout (bool splitPattern)
 {
-    layout = workspace::Layout::makeDefault (juce::jmax (1, getWidth()), juce::jmax (1, getHeight()));
-    layoutReady = true;
+    splitPatternLayout = splitPattern;
     pristine = true;
+    layout = workspace::Layout::makeDefault (juce::jmax (1, getWidth()), juce::jmax (1, getHeight()), usesSplitPatternWorkspace());
+    layoutReady = true;
     restoredState.clear();
     applyLayout();
 

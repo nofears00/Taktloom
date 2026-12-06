@@ -84,10 +84,10 @@ struct Layout
     // LYNX's default arrangement for a desktop of this size (FL's fresh-install desktop): Browser on the left,
     // the Playlist filling the rest (at the back of the stacking order), the Channel Rack floating over the Playlist; Piano Roll
     // and Mixer hidden with sensible rects for when they are first shown (Mixer at the bottom, Piano Roll above).
-    static Layout makeDefault (int width, int height);
+    static Layout makeDefault (int width, int height, bool splitPatternWorkspace = false);
     // The desktop changed size while the layout is still the untouched default: take the default rects for
     // the new size (instead of scaling), keeping what is shown, maximised, the order and the focus.
-    void relayoutDefault (int newWidth, int newHeight);
+    void relayoutDefault (int newWidth, int newHeight, bool splitPatternWorkspace = false);
 
     void bringToFront (Panel p);
     bool isFrontmost (Panel p) const; // topmost visible, attached panel

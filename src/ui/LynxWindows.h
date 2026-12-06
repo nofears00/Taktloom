@@ -5,7 +5,7 @@
 
 #include <juce_core/juce_core.h>
 
-// Issue #232, stage 2 (round 190nz, docs/design/PROJECT_TABS.md; a LYNX extra): the LYNX SHARE windows open on this
+// Issue #232, stage 2 (round 190nz, docs/design/PROJECT_TABS.md; a LYNX extra): the Taktloom windows open on this
 // computer know of each other. Each window (its own process since File › Open in new window, stage 1) writes an entry
 // in the settings folder's "Windows" folder (its project, the audio device it plays through) and has an inbox the
 // others write one-line messages to: a FIFO on Linux and macOS, a named pipe on Windows. Nothing runs while nothing is

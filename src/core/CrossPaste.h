@@ -6,7 +6,7 @@
 #include "core/TrackClips.h"
 
 // Issue #232, stage 2 (round 190nz, docs/design/PROJECT_TABS.md; a LYNX extra: FL Studio's clipboard stays inside one
-// copy of the program): copy in one LYNX SHARE window, paste in another. What is copied travels as a "fragment", a Song
+// copy of the program): copy in one Taktloom window, paste in another. What is copied travels as a "fragment", a Song
 // that holds only what the copied things need (src/engine/CrossClipboard.h writes it as LYNX's JSON on the system
 // clipboard); the other window merges it into its own project here. JUCE-free.
 namespace lynx::crosspaste

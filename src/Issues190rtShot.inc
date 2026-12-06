@@ -1,6 +1,6 @@
     // Round 190rt (issues #309 / #311): LYNX --issues190rtshot <prefix> <sample.wav> [--shot-scale 1.5 --shot-suffix @150]:
     // the channel windows, every tab, offscreen — a Sampler with a sample (its Sample page's Attack / Decay / Sustain /
-    // Release under "LYNX extras": where a sample's volume envelope is), a new 3x Osc, the same with FL's pluck on its new
+    // Release under "Taktloom extras": where a sample's volume envelope is), a new 3x Osc, the same with FL's pluck on its new
     // Envelope / instrument tab (Volume and Mod X targets), and new DX10 / Granulizer / BeepMap channels. Writes
     // <prefix>-<channel>-tab<k>.png and <prefix>-checks.txt (result=OK when every channel has its tabs).
     // Included in the app class of Main.cpp (savePng).

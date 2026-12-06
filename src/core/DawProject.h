@@ -67,7 +67,7 @@ std::vector<FlpPluginUse> dawProjectForeignPlugins (const std::vector<std::uint8
 
 struct DawProjectExportOptions
 {
-    std::string application = "LYNX SHARE", version = "0.1.30";
+    std::string application = "Taktloom", version = "0.1.30";
     // A sample's bytes, to embed it under audio/ (empty = the file is referenced where it is, external="true").
     std::function<std::vector<std::uint8_t> (const std::string& path)> readFile;
     // The name a sample is embedded under (empty function = its own file name). Round 190rm: a sample other apps cannot

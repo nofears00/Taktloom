@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Independent standard-library client for the opt-in LYNX Remote Control API.
+"""Independent standard-library client for the opt-in Taktloom Remote Control API.
 
 Defaults to read-only status. An edit requires an explicitly saved project
 snapshot and a JSON Patch file; writes are sent once and are never retried.
@@ -26,21 +26,21 @@ def require(condition, message):
         raise RuntimeError(message)
 
 
-def default_discovery():
+def default_discovery(profile_name="Taktloom"):
     if os.environ.get("LYNX_CONTROL_DISCOVERY"):
         return Path(os.environ["LYNX_CONTROL_DISCOVERY"])
     if os.environ.get("LYNX_PROFILE_DIR"):
-        return Path(os.environ["LYNX_PROFILE_DIR"]) / "LYNX/control/connection.json"
+        return Path(os.environ["LYNX_PROFILE_DIR"]) / profile_name / "control/connection.json"
     if os.name == "nt":
         require(bool(os.environ.get("APPDATA")), "Set --discovery when APPDATA is unavailable")
-        folder = Path(os.environ["APPDATA"]) / "LYNX"
+        folder = Path(os.environ["APPDATA"]) / profile_name
     elif sys.platform == "darwin":
-        folder = Path.home() / "Library/Application Support/LYNX"
+        folder = Path.home() / "Library/Application Support" / profile_name
     else:
         config = Path(os.environ.get("XDG_CONFIG_HOME", str(Path.home() / ".config")))
         if not config.is_absolute():
             config = Path.home() / ".config"
-        folder = config / "LYNX"
+        folder = config / profile_name
     return folder / "control/connection.json"
 
 
@@ -254,6 +254,7 @@ def write_new(path, data):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--discovery", type=Path)
+    parser.add_argument("--app", choices=("lynx", "taktloom"), default="taktloom")
     commands = parser.add_subparsers(dest="command")
     commands.add_parser("status")
     commands.add_parser("describe")
@@ -267,7 +268,8 @@ def main():
     edit.add_argument("--snapshot", type=Path, required=True)
     edit.add_argument("--patch", type=Path, required=True)
     options = parser.parse_args()
-    client = Client(options.discovery or default_discovery())
+    profile_name = "Taktloom" if options.app == "taktloom" else "LYNX"
+    client = Client(options.discovery or default_discovery(profile_name))
     if options.command == "read":
         document, metadata = client.read_project()
         require(not options.output.exists() and not options.metadata.exists(), "Choose new output and metadata file names")

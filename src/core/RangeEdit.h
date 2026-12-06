@@ -338,7 +338,7 @@ inline std::vector<int> renderClips (const Song& song, const Range& r)
 // --- The Playlist's switch ----------------------------------------------------------------------------------------
 // Ctrl+Alt+drag in the Playlist grid draws a range (FL 2026's Playlist gives Ctrl+Alt+drag no action of its own: Ctrl+
 // drag selects, Alt only turns snap off; checked against FL's online manual's Playlist page, round 190pa). The Pattern
-// layout offers it as a LYNX extra (Settings › LYNX extras, off by default); the Clip-launch layout's Arrangement always.
+// layout offers it as a LYNX extra (Settings › Taktloom extras, off by default); the Clip-launch layout's Arrangement always.
 inline bool& patternLayoutOn()
 {
     static bool on = false;

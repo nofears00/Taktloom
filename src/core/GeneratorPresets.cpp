@@ -533,7 +533,7 @@ std::optional<Preset> fromText (const std::string& text)
                         return std::nullopt;
                     std::copy (v.begin(), v.end(), (c.synth.*table).begin());
                 }
-            // (other keys: written by a newer LYNX SHARE; skipped)
+            // (other keys: written by a newer Taktloom; skipped)
         }
     }
     if (! haveKind)

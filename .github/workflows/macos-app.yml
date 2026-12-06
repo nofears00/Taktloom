@@ -1,13 +1,13 @@
-# LYNX SHARE for macOS (universal dmg), round 190qd (the 0.1.31 release). A universal build in ONE job compiled every
+# Taktloom for macOS (universal dmg), round 190qd (the 0.1.31 release). A universal build in ONE job compiled every
 # translation unit twice (arm64 + x86_64) on one runner, and the big ones (src/Main.cpp) took about 2 h per architecture
 # on Apple clang: 0.1.30's job ran 3 h 25 min, 0.1.31's went past 4 h, close to GitHub's 6 h job limit. So each
 # architecture now builds on its own runner, in parallel, and a small job merges them with lipo.
 #
 #   version   the package label (input, or CMakeLists.txt's version + the commit)
-#   build     (macos-15, matrix arm64 / x86_64)  CMake + Ninja, one architecture each; the LYNX.app goes on as an artifact
-#   universal (macos-15)  lipo -create of every Mach-O file of the two apps into one universal LYNX.app, self-test and
+#   build     (macos-15, matrix arm64 / x86_64)  CMake + Ninja, one architecture each; the Taktloom.app goes on as an artifact
+#   universal (macos-15)  lipo -create of every Mach-O file of the two apps into one universal Taktloom.app, self-test and
 #             demo project on it (native arm64), scripts/package-macos.sh (ad-hoc signs the merged bundle) ->
-#             LYNX-<label>-macos-universal.dmg
+#             Taktloom-<label>-macos-universal.dmg
 #   attach    (workflow_dispatch with a tag only)  attaches the dmg to that tag's GitHub release and adds its line to the
 #             release's SHA256SUMS.txt (the in-app updater checks every download against it)
 #
@@ -53,7 +53,7 @@ jobs:
           INPUT_LABEL: ${{ inputs.label }}
           INPUT_REF: ${{ inputs.ref }}
         run: |
-          version="$(sed -n 's/^project(LYNX VERSION \([0-9]*\.[0-9]*\.[0-9]*\(\.[0-9]*\)\{0,1\}\).*/\1/p' CMakeLists.txt)"
+          version="$(sed -n 's/^project(Taktloom VERSION \([0-9]*\.[0-9]*\.[0-9]*\(\.[0-9]*\)\{0,1\}\).*/\1/p' CMakeLists.txt)"
           [[ -n "$version" ]] || { echo "::error::no version in CMakeLists.txt"; exit 1; }
           sha="$(git rev-parse HEAD)"
           if [[ -n "$INPUT_LABEL" ]]; then label="$INPUT_LABEL"
@@ -61,7 +61,7 @@ jobs:
           else label="$version-${sha::7}"; fi
           echo "label=$label" >> "$GITHUB_OUTPUT"
           echo "ref=$sha" >> "$GITHUB_OUTPUT"
-          echo "LYNX macOS $label ($sha)"
+          echo "Taktloom macOS $label ($sha)"
 
   build:
     name: macOS (${{ matrix.arch }})
@@ -107,11 +107,11 @@ jobs:
             -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache -DCMAKE_OBJC_COMPILER_LAUNCHER=ccache -DCMAKE_OBJCXX_COMPILER_LAUNCHER=ccache
           # -j 2 on macOS (rollup 0.1.32 step 12): the macos-15 runner has 3 cores and 7 GB; three UI objects at once (clang peaks
           # 1.1-1.9 GB each) made it swap: single files took 17-41 min (seconds on Linux). Runner RAM, as round 190ov's Windows JOBS=2.
-          cmake --build build --target LYNX -- -k 0 -j 2
+          cmake --build build --target Taktloom -- -k 0 -j 2
           ccache --show-stats || true
-          lipo -info build/LYNX_artefacts/Release/LYNX.app/Contents/MacOS/LYNX
+          lipo -info build/Taktloom_artefacts/Release/Taktloom.app/Contents/MacOS/Taktloom
           # (a tar keeps the bundle's symbolic links and modes through the artifact)
-          tar -C build/LYNX_artefacts/Release -cf "LYNX-app-${{ matrix.arch }}.tar" LYNX.app
+          tar -C build/Taktloom_artefacts/Release -cf "Taktloom-app-${{ matrix.arch }}.tar" Taktloom.app
 
       - uses: actions/cache/save@v4
         if: always() && github.ref == 'refs/heads/main'
@@ -122,7 +122,7 @@ jobs:
       - uses: actions/upload-artifact@v7
         with:
           name: macos-app-${{ matrix.arch }}
-          path: LYNX-app-${{ matrix.arch }}.tar
+          path: Taktloom-app-${{ matrix.arch }}.tar
           if-no-files-found: error
           retention-days: 3
 
@@ -147,9 +147,9 @@ jobs:
       - name: Merge the two apps (lipo)
         run: |
           mkdir -p apps/arm64 apps/x86_64 merged
-          tar -C apps/arm64 -xf apps/LYNX-app-arm64.tar
-          tar -C apps/x86_64 -xf apps/LYNX-app-x86_64.tar
-          cp -R apps/arm64/LYNX.app merged/LYNX.app
+          tar -C apps/arm64 -xf apps/Taktloom-app-arm64.tar
+          tar -C apps/x86_64 -xf apps/Taktloom-app-x86_64.tar
+          cp -R apps/arm64/Taktloom.app merged/Taktloom.app
           n=0
           while IFS= read -r -d '' f; do
             rel="${f#apps/arm64/}"
@@ -158,14 +158,14 @@ jobs:
               lipo -create "$f" "apps/x86_64/$rel" -output "merged/$rel"
               n=$((n + 1))
             fi
-          done < <(find apps/arm64/LYNX.app -type f -print0)
+          done < <(find apps/arm64/Taktloom.app -type f -print0)
           echo "merged $n Mach-O files"
-          lipo -info merged/LYNX.app/Contents/MacOS/LYNX
-          lipo -info merged/LYNX.app/Contents/MacOS/LYNX | grep -q 'x86_64 arm64\|arm64 x86_64'
+          lipo -info merged/Taktloom.app/Contents/MacOS/Taktloom
+          lipo -info merged/Taktloom.app/Contents/MacOS/Taktloom | grep -q 'x86_64 arm64\|arm64 x86_64'
 
       - name: Self-test and demo project
         run: |
-          bin=merged/LYNX.app/Contents/MacOS/LYNX
+          bin=merged/Taktloom.app/Contents/MacOS/Taktloom
           "$bin" --selftest "$PWD/selftest.txt" "$PWD/selftest-demo.lynx" || true
           cat selftest.txt
           grep -q '^result=OK' selftest.txt
@@ -173,12 +173,12 @@ jobs:
           test -s Demo.lynx
 
       - name: Package
-        run: ./scripts/package-macos.sh merged/LYNX.app "$LABEL" dist Demo.lynx
+        run: ./scripts/package-macos.sh merged/Taktloom.app "$LABEL" dist Demo.lynx
 
       - name: Upload package
         uses: actions/upload-artifact@v7
         with:
-          name: LYNX-${{ env.LABEL }}-macos-universal
+          name: Taktloom-${{ env.LABEL }}-macos-universal
           path: dist/*
           if-no-files-found: error
 
@@ -197,7 +197,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@v8
         with:
-          name: LYNX-${{ env.LABEL }}-macos-universal
+          name: Taktloom-${{ env.LABEL }}-macos-universal
           path: dist
       - name: Upload the dmg and update SHA256SUMS.txt
         run: |

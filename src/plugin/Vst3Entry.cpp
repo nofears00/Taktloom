@@ -22,7 +22,7 @@
 #define JucePlugin_ManufacturerWebsite "https://lynx-share.com"
 #define JucePlugin_ManufacturerEmail ""
 #define JucePlugin_ManufacturerCode 0x4b613153 // 'Ka1S'
-#define JucePlugin_Desc "LYNX SHARE plugin"
+#define JucePlugin_Desc "Taktloom plugin"
 #define JucePlugin_EditorRequiresKeyboardFocus 0
 #define JucePlugin_ProducesMidiOutput 0
 #define JucePlugin_IsMidiEffect 0

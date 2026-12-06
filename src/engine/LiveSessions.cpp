@@ -275,7 +275,7 @@ LiveSessionManager::~LiveSessionManager()
     if (! host && ! abandoned && replica && guestJournalFile != juce::File()
         && (state == State::live || state == State::waitingHost || state == State::reconnecting))
     {
-        // a guest's LYNX SHARE closes during the session (round 190ah): no goodbye — the host keeps its place, and the
+        // a guest's Taktloom closes during the session (round 190ah): no goodbye — the host keeps its place, and the
         // next start offers to go back in as the same guest, with the project as it is now
         quitting = true;
         writeGuestJournal (true);
@@ -430,7 +430,7 @@ void LiveSessionManager::start (const Options& o)
     renderer = std::make_unique<Worker> (options.inlineWork, true);
     std::string why;
     if (offline::enabled())
-        return setState (State::ended, tr ("Live sessions are off: LYNX SHARE is in offline mode (LYNX_OFFLINE or --offline) and opens no network connection."));
+        return setState (State::ended, tr ("Live sessions are off: Taktloom is in offline mode (LYNX_OFFLINE or --offline) and opens no network connection."));
     if (! livelink::Connection::available (&why))
         return setState (State::ended, tr ("Live sessions need a newer libcurl on this computer ({0})", { str (why) }));
 
@@ -494,9 +494,9 @@ void LiveSessionManager::start (const Options& o)
         else if (status == 429)
             error = tr ("Too many sessions were opened from this connection. Try again in a while.");
         else if (status == 503)
-            error = tr ("The LYNX SHARE relay is full. Try again in a few minutes.");
+            error = tr ("The Taktloom relay is full. Try again in a few minutes.");
         else
-            error = tr ("Could not reach the LYNX SHARE relay ({0}).", { status == 0 ? tr ("no connection") : juce::String (status) });
+            error = tr ("Could not reach the Taktloom relay ({0}).", { status == 0 ? tr ("no connection") : juce::String (status) });
         const std::lock_guard<std::mutex> g (roomLock);
         roomAnswer = { true, room, hostTok, error };
     });
@@ -546,12 +546,12 @@ void LiveSessionManager::join (const juce::String& code, const Options& o)
     renderer = std::make_unique<Worker> (options.inlineWork, true);
     std::string why;
     if (offline::enabled())
-        return setState (State::ended, tr ("Live sessions are off: LYNX SHARE is in offline mode (LYNX_OFFLINE or --offline) and opens no network connection."));
+        return setState (State::ended, tr ("Live sessions are off: Taktloom is in offline mode (LYNX_OFFLINE or --offline) and opens no network connection."));
     if (! livelink::Connection::available (&why))
         return setState (State::ended, tr ("Live sessions need a newer libcurl on this computer ({0})", { str (why) }));
     const auto parsed = livecrypto::parseCode (utf8 (code));
     if (! parsed)
-        return setState (State::ended, tr ("That is not a LYNX SHARE invite code."));
+        return setState (State::ended, tr ("That is not a Taktloom invite code."));
     invite = *parsed;
     keys = livecrypto::derive (invite);
     roomId = str (invite.room);
@@ -901,7 +901,7 @@ void LiveSessionManager::handleEvent (const livelink::Event& e)
             const int peer = (int) ctl["peer"];
             if (! host && peer == hostPeer && hostPeer != 0 && state == State::live)
             {
-                // the host's connection dropped (or its LYNX SHARE closed without ending): wait for it, edits wait too
+                // the host's connection dropped (or its Taktloom closed without ending): wait for it, edits wait too
                 hostPeer = 0;
                 droppedAtMs = juce::Time::currentTimeMillis();
                 uploads.clear();
@@ -974,7 +974,7 @@ void LiveSessionManager::handleEvent (const livelink::Event& e)
         else if (e.code == 4000)
             why = host ? tr ("The relay closed the session.") : tr ("The host ended the live session.");
         else if (e.code == 4001)
-            why = tr ("The LYNX SHARE relay closed this live session: it reached the relay's traffic limit or stayed open too long.");
+            why = tr ("The Taktloom relay closed this live session: it reached the relay's traffic limit or stayed open too long.");
         else
             why = tr ("The connection to the session was lost.");
         const bool keep = ! host && ! keepFull;
@@ -1063,7 +1063,7 @@ void LiveSessionManager::handleMessage (int from, const juce::var& m)
             return onResume (from, m);
         if (t == "bye" && m["token"].toString().isNotEmpty())
         {
-            // a guest whose LYNX SHARE restarted chose not to come back (round 190ah): its place is free again
+            // a guest whose Taktloom restarted chose not to come back (round 190ah): its place is free again
             const auto tag = (std::uint32_t) (int) m["tag"];
             if (auto gone = away.find (tag); gone != away.end() && gone->second.token == m["token"].toString())
             {
@@ -1147,7 +1147,7 @@ void LiveSessionManager::handleMessage (int from, const juce::var& m)
     if (t == "deny")
     {
         const auto reason = m["reason"].toString();
-        juce::String why = reason == "version" ? tr ("The host uses another version of LYNX SHARE ({0}). Update both to the same version.", { m["version"].toString() })
+        juce::String why = reason == "version" ? tr ("The host uses another version of Taktloom ({0}). Update both to the same version.", { m["version"].toString() })
                          : reason == "full"    ? tr ("The session is full.")
                                                : tr ("The host did not let you in.");
         return end (why, replica != nullptr && ! keepFull);
@@ -1465,12 +1465,12 @@ void LiveSessionManager::accept (int from)
     const bool keepsSettings = live::keepsOwnSettings (utf8 (peer.version), JUCE_APPLICATION_VERSION_STRING);
     const bool missesItems = live::missesInsertItems (utf8 (peer.version), JUCE_APPLICATION_VERSION_STRING);
     if (onHint && keepsSettings && missesItems)
-        onHint (tr ("{0} uses LYNX SHARE {1}: update it so the tempo, project settings, the Mixer's effects switches, pinned tracks and notes stay in sync",
+        onHint (tr ("{0} uses Taktloom {1}: update it so the tempo, project settings, the Mixer's effects switches, pinned tracks and notes stay in sync",
                     { name, peer.version }));
     else if (onHint && keepsSettings)
-        onHint (tr ("{0} uses LYNX SHARE {1}: update it so the tempo and project settings stay in sync", { name, peer.version }));
+        onHint (tr ("{0} uses Taktloom {1}: update it so the tempo and project settings stay in sync", { name, peer.version }));
     else if (onHint && missesItems)
-        onHint (tr ("{0} uses LYNX SHARE {1}: update it so the Mixer's effects switches, pinned tracks and notes stay in sync", { name, peer.version }));
+        onHint (tr ("{0} uses Taktloom {1}: update it so the Mixer's effects switches, pinned tracks and notes stay in sync", { name, peer.version }));
     else if (onHint)
         onHint (tr ("{0} joined the live session", { name }));
     setState (State::live, tr ("Live"));
@@ -1727,7 +1727,7 @@ void LiveSessionManager::onSnapshot (const juce::var& m)
         // joined hint, which would replace it at once in the one hint line
         const auto hostVersion = live::savedByOf (utf8 (m["song"].toString().substring (0, 1024)));
         if (live::missesInsertItems (hostVersion, JUCE_APPLICATION_VERSION_STRING))
-            onHint (tr ("The host uses LYNX SHARE {0}: ask the host to update it so the Mixer's effects switches, pinned tracks and notes stay in sync",
+            onHint (tr ("The host uses Taktloom {0}: ask the host to update it so the Mixer's effects switches, pinned tracks and notes stay in sync",
                         { str (hostVersion) }));
         else
             onHint (tr ("You joined the live session. Your edits go to everyone."));
@@ -2203,7 +2203,7 @@ void LiveSessionManager::handleMediaChunk (int from, const std::uint8_t* data, s
     if (w.got == 0 && index != 0)
         return;
     // round 190oh: we asked to go on from piece `got` (reroute) but the sender starts again (it no longer has what it
-    // sent before, or an older LYNX SHARE): start again too
+    // sent before, or an older Taktloom): start again too
     if (index == 0 && w.got > 0 && w.resumeAsked)
     {
         part.deleteFile();

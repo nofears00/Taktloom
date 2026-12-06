@@ -11,7 +11,7 @@ class AudioEngine;
 
 // Issue #232, stage 2 (round 190nz, docs/design/PROJECT_TABS.md; a LYNX extra): the in-window clipboards (notes, clips,
 // steps, channels, mixer track states, automation points) stay as they are, and every copy also goes to the system
-// clipboard as LYNX's own text (engine/CrossClipboard.h), so a paste in another LYNX SHARE window, or after a restart,
+// clipboard as LYNX's own text (engine/CrossClipboard.h), so a paste in another Taktloom window, or after a restart,
 // takes it. A paste first asks incoming(): the newest LYNX copy on the system clipboard when another window made it,
 // else nothing and the window's own clipboard pastes as before.
 namespace lynx::windowclip

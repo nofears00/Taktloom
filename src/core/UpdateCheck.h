@@ -28,7 +28,7 @@ struct Version
 };
 
 // "v0.1.21-alpha", "0.1.21", "0.1" (patch 0), "0.1.28.1" (round 190hl), "V1.2.3-rc.1+build.5" (build metadata
-// ignored); invalid otherwise. (LYNX SHARE 0.1.28 and older read only two or three numbers: they drop a release whose
+// ignored); invalid otherwise. (Taktloom 0.1.28 and older read only two or three numbers: they drop a release whose
 // tag has four, so they never offer it.)
 Version parseVersion (const std::string& text);
 
@@ -36,7 +36,7 @@ Version parseVersion (const std::string& text);
 // one by one by semver 2.0 precedence (numeric ones as numbers, below alphanumeric ones; a shorter list sorts first
 // when equal so far: "1.0.0-alpha" < "1.0.0-alpha.1" < "1.0.0-beta").
 // Round 190hl: a version WITHOUT a prerelease equals every prerelease of the same numbers ("0.1.28" == "0.1.28-alpha").
-// LYNX SHARE builds carry CMake's bare "0.1.28" while their release tag is "v0.1.28-alpha": the running build IS that
+// Taktloom builds carry CMake's bare "0.1.28" while their release tag is "v0.1.28-alpha": the running build IS that
 // release, so it is neither an update for it nor a version to go back to (under strict semver "0.1.28-alpha" <
 // "0.1.28" and Help › "Go back to..." in 0.1.28 reinstalled 0.1.28 itself). Two prereleases still order by semver.
 int compare (const Version& a, const Version& b);
@@ -156,7 +156,7 @@ struct Settings
     bool automatic = true;      // Settings › General › "Check for updates automatically"
     std::string skipped;        // the version the user skipped (✕ on the bar): that one and older stay quiet
     std::int64_t lastCheckMs = 0; // when the release list was last fetched (the cache's age)
-    // Round 190gh (B2): the version LYNX SHARE ran before its last update (written by the updater when it applies
+    // Round 190gh (B2): the version Taktloom ran before its last update (written by the updater when it applies
     // or saves an update); Help › "Go back to <version>..." offers it. Empty: none recorded (an update made by a
     // version without this field, or none yet).
     std::string previous;
@@ -188,7 +188,7 @@ Settings skipLeft (Settings settings, const Version& left);
 
 // --- installing.txt (round 190hl) -------------------------------------------------------------------------------
 // The note the Windows installer path leaves in the update folder for the version it installs (read after the
-// restart): the version installed, the one it replaced, whether it went back. LYNX SHARE 0.1.27 and older read
+// restart): the version installed, the one it replaced, whether it went back. Taktloom 0.1.27 and older read
 // everything after the first "version=" as the version, so "version=" is written LAST (round 190gh wrote it first
 // and 0.1.27 said "updated to 0.0.0"); 0.1.28 and newer read the lines in any order.
 struct InstallingNote
@@ -244,6 +244,6 @@ bool cacheFresh (std::int64_t lastCheckMs, std::int64_t nowMs);
 
 // The GitHub API address of the release list (prereleases included; drafts are only listed for the repository's
 // own token, and dropped anyway).
-constexpr const char* releasesUrl = "https://api.github.com/repos/Ka1-S/LYNX-SHARE/releases?per_page=10";
-constexpr const char* releasesPage = "https://github.com/Ka1-S/LYNX-SHARE/releases";
+constexpr const char* releasesUrl = "https://api.github.com/repos/nofears00/Taktloom/releases?per_page=10";
+constexpr const char* releasesPage = "https://github.com/nofears00/Taktloom/releases";
 } // namespace lynx::update

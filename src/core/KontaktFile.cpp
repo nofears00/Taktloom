@@ -928,7 +928,7 @@ std::optional<KProgram> readPreset (const std::uint8_t* p, std::size_t n, Report
     const auto prog = findProgram (top, 0);
     if (! prog)
     {
-        report.error = "The Kontakt preset holds no instrument LYNX SHARE can read (a multi, .nkm, is not imported).";
+        report.error = "The Kontakt preset holds no instrument Taktloom can read (a multi, .nkm, is not imported).";
         return std::nullopt;
     }
     auto k = readProgramObject (*prog, files);
@@ -1056,7 +1056,7 @@ bool walkItem (const std::uint8_t* p, std::size_t n, Walk& w, int depth)
     return true;
 }
 
-const char* kProtected = "This Kontakt instrument belongs to a protected (encrypted) library. LYNX SHARE does not open protected "
+const char* kProtected = "This Kontakt instrument belongs to a protected (encrypted) library. Taktloom does not open protected "
                          "libraries; load Kontakt as a plugin to play it.";
 } // namespace
 
@@ -1271,7 +1271,7 @@ std::optional<Program> readInstrument (const std::string& path, const Access& ac
             }
             if (! w.havePreset)
             {
-                report.error = "The Kontakt instrument holds no preset data LYNX SHARE can read.";
+                report.error = "The Kontakt instrument holds no preset data Taktloom can read.";
                 return std::nullopt;
             }
             k = readPreset (w.preset.data(), w.preset.size(), report);
@@ -1325,7 +1325,7 @@ std::optional<Program> readInstrument (const std::string& path, const Access& ac
             report.error = "Kontakt monoliths (instrument and samples in one file) are not imported. Load Kontakt as a plugin to play it.";
             return std::nullopt;
         default:
-            report.error = "This is not a Kontakt instrument LYNX SHARE recognizes.";
+            report.error = "This is not a Kontakt instrument Taktloom recognizes.";
             return std::nullopt;
     }
     if (! k)

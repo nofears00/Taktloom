@@ -2382,7 +2382,7 @@ public:
         // channel and on a Sampler of the same file are bit-identical (round 190lq: the whole sample whatever the note's
         // length, overlapping notes layer, the key transposes it from the root note — A5 740 Hz for 0.6 s, C4 220 Hz for
         // 2 s — and FL's velocity and channel laws: velocity 50 / 100 / 128 = 0.023 / 0.097 / 0.200 for a 0.25 sine).
-        // Playlist / session clips (their own keys) and the notes of older LYNX projects (SamplerSettings::
+        // Playlist / session clips (their own keys) and the notes of older Taktloom projects (SamplerSettings::
         // clipNoteLegacy: the clip's own pitch, cut at the note's end) keep the clip voice.
         const auto asClip = clipMode && (key >= audioClipKeyBase || clipNoteLegacy.load (std::memory_order_relaxed));
 

@@ -25,7 +25,7 @@
 
 namespace lynx::trackversions
 {
-// Settings › LYNX extras "Track versions in the Playlist track menu" (ui-options.txt "trackVersions"): the Pattern layout's
+// Settings › Taktloom extras "Track versions in the Playlist track menu" (ui-options.txt "trackVersions"): the Pattern layout's
 // track menu offers "Track versions" only while it is on (FL's menu stays FL's), or for a track that already has some;
 // the Clip-launch layout always does; the Simple layout has none.
 inline bool& patternMenus() noexcept

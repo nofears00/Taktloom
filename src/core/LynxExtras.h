@@ -1,6 +1,6 @@
 #pragma once
 
-// Settings › "LYNX extras" (round 190am, decision D7): the list of LYNX's own improvements, each with a switch and one
+// Settings › "Taktloom extras" (round 190am, decision D7): the list of LYNX's own improvements, each with a switch and one
 // line of explanation on the page. Until 0.1.31 every one was off by default; since round 190qk (the owner's policy of
 // 2026-11-23) the ones that only change the look are on, and core/ExtrasDefaults.h says which are on and how an existing
 // profile follows a default (the page's "FL-exact" and "Recommended" buttons use it too).
@@ -116,7 +116,7 @@ inline constexpr Item items[] = {
       TR_NOOP ("The value of the knob or fader under the mouse shows beside the cursor, not only in the hint bar. Also on the General page."),
       "ui-options.txt:hoverValues" },
     // issue #25 (the owner's choice, round 168k): FL plays a pattern clip stretched past its pattern once and is silent after;
-    // on by default since then (round 190qk: listed here, so Settings › LYNX extras' "FL-exact" turns it off too)
+    // on by default since then (round 190qk: listed here, so Settings › Taktloom extras' "FL-exact" turns it off too)
     { "general.stretchedClipsLoop", TR_NOOP ("Editing"), TR_NOOP ("Stretched pattern clips loop their pattern (LYNX)"),
       TR_NOOP ("A pattern clip made longer than its pattern plays the pattern again until the clip ends; FL Studio plays it once and is silent after it. On by default. Also on the General page."),
       "ui-options.txt:stretchedClipsLoop" },

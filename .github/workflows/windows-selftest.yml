@@ -1,9 +1,9 @@
 # Windows self-test on a GitHub-hosted runner, the release's way, with no signing, packaging or publishing (round 190vc).
 #
-# Until 0.1.33, release.yml was the only workflow that ran `LYNX.exe --selftest` on a hosted Windows runner. A check that
+# Until 0.1.33, release.yml was the only workflow that ran `Taktloom.exe --selftest` on a hosted Windows runner. A check that
 # failed only there (round190us on the release runner: a 1024 x 720 screen and 90 font families) was first seen when the
 # release ran, after the tag. This workflow runs the same build and the same self-test step on any branch first.
-#   build     (ubuntu)   LYNX.exe cross-compiled exactly as release.yml's build job (Zig 0.14.1 + JUCE 8.0.4, real -O3 + ThinLTO)
+#   build     (ubuntu)   Taktloom.exe cross-compiled exactly as release.yml's build job (Zig 0.14.1 + JUCE 8.0.4, real -O3 + ThinLTO)
 #   selftest  (windows)  release.yml's "Self-test" step (no LYNX_TEST_MODE, a fresh profile), then, when one is named, one
 #                        check alone with its shots (`--<name>test <report> <shots>`); the reports and shots are artifacts
 # Runs on a push to selftest/** (a commit message with "[check:round190us]" names the focused check) and by hand
@@ -34,7 +34,7 @@ env:
 
 jobs:
   build:
-    name: Build LYNX.exe (release code generation)
+    name: Build Taktloom.exe (release code generation)
     runs-on: ubuntu-24.04
     timeout-minutes: 150
     steps:
@@ -69,16 +69,16 @@ jobs:
         run: |
           ZIG="$HOME/opt/zig-x86_64-linux-$ZIG_VERSION/zig" JUCE_DIR="$HOME/opt/juce-$JUCE_VERSION" OUT=build-win JOBS=2 \
             ./scripts/build-windows-zig.sh 2>&1 | grep -v '^1 warning generated\.$'
-          sha256sum build-win/LYNX.exe
+          sha256sum build-win/Taktloom.exe
           ./scripts/fetch-onnxruntime.sh windows build-win
 
       - uses: actions/upload-artifact@v7
         with:
-          name: LYNX-selftest-bin
+          name: Taktloom-selftest-bin
           retention-days: 3
           if-no-files-found: error
           path: |
-            build-win/LYNX.exe
+            build-win/Taktloom.exe
             build-win/lynx-asio.dll
             build-win/lynx-asio32.dll
             build-win/LYNX-bridge32.exe
@@ -94,7 +94,7 @@ jobs:
 
       - uses: actions/download-artifact@v8
         with:
-          name: LYNX-selftest-bin
+          name: Taktloom-selftest-bin
           path: bin
 
       - name: Runner
@@ -108,7 +108,7 @@ jobs:
       - name: Self-test
         shell: pwsh
         run: |
-          $p = Start-Process bin\LYNX.exe -ArgumentList '--selftest', "$PWD\selftest.txt", "$PWD\selftest-demo.lynx" -Wait -PassThru
+          $p = Start-Process bin\Taktloom.exe -ArgumentList '--selftest', "$PWD\selftest.txt", "$PWD\selftest-demo.lynx" -Wait -PassThru
           Get-Content selftest.txt
           if ($p.ExitCode -ne 0 -or -not (Select-String -Path selftest.txt -Pattern '^result=OK' -Quiet)) { throw "self-test failed (exit $($p.ExitCode))" }
 
@@ -124,7 +124,7 @@ jobs:
           if (-not $check) { "no focused check named"; exit 0 }
           if ($check -notmatch '^[A-Za-z0-9_]+$') { throw "bad check name" }
           New-Item -ItemType Directory -Force shots | Out-Null
-          $p = Start-Process bin\LYNX.exe -ArgumentList "--${check}test", "$PWD\focused.txt", "$PWD\shots\$check" -Wait -PassThru
+          $p = Start-Process bin\Taktloom.exe -ArgumentList "--${check}test", "$PWD\focused.txt", "$PWD\shots\$check" -Wait -PassThru
           Get-Content focused.txt
           if ($p.ExitCode -ne 0) { throw "--${check}test failed (exit $($p.ExitCode))" }
 

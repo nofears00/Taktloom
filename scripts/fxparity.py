@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""fxparity.py — sound parity of LYNX's effects against the third-party originals they are inspired by (round tp172b).
+"""fxparity.py — sound parity of Taktloom's effects against the third-party originals they are inspired by (round tp172b).
 
-The originals are rendered black-box by tools/fxmeasure (a host, public parameter API only) and LYNX by
+The originals are rendered black-box by tools/fxmeasure (a host, public parameter API only) and Taktloom by
 tools/fxrender, on the same stimuli at matched settings. Each pair of renders is compared exactly like FL's own render
 tests (scripts/flref_compare.py: alignment, ESR, level, third-octave spectrum, 50 ms envelope) and scored 0-10 with
 the same scale as the FL-native parity tracker (round 170i).
@@ -180,7 +180,7 @@ def verb_stats(path, t0=0.1):
 
 
 def verb_score(a, b, t0=0.1):
-    """Reverb score 0-10 of LYNX's impulse render `b` against the original's `a`: the mean of seven sub-scores, each
+    """Reverb score 0-10 of Taktloom's impulse render `b` against the original's `a`: the mean of seven sub-scores, each
     10 at a perfect match and 0 at the given distance (linear in between):
       rt60     mean |log2 ratio| of the RT60 per octave 125 Hz - 8 kHz      0 at 1 octave
       edc      mean |dB| between the broadband EDCs over 0 … −40 dB of the original, time scaled 0..1   0 at 10 dB

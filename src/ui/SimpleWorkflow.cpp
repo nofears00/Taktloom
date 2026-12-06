@@ -1475,7 +1475,7 @@ void SimpleWorkflow::addFiles (const juce::Array<juce::File>& files, std::int64_
         // beats at the project's tempo, at its own pitch, and follows the tempo from then on (round 190p)
         q.audioBeats = simpletracks::loopBeats (file.getFileName().toStdString(), seconds, data->acidBeats, engine.getSong().meter());
         // round 190kx: a loop whose name and file don't say its tempo or key takes what the analysis finds in its audio
-        // (as BandLab's loops keep the project's tempo and key; Settings › LYNX extras "simple.loopDetect"): from the
+        // (as BandLab's loops keep the project's tempo and key; Settings › Taktloom extras "simple.loopDetect"): from the
         // cache when the Browser showed it, else analysed on a worker after it is placed (applyLoopAnalysis)
         const auto detects = loopanalysis::dropDetects().load() && seconds <= loopanalysis::maxSeconds;
         bool analyseLater = false;

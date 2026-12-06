@@ -26,7 +26,7 @@ def parse(p):
             if after_calls: after_calls=False
             else: selfc[fn]+=int(m.group(1))
     return selfc,calls,fnobj
-def short(o): o=(o or '???').split('/')[-1]; return 'LYNX' if o.startswith('LYNX') else o
+def short(o): o=(o or '???').split('/')[-1]; return 'Taktloom' if o.startswith('Taktloom') else o
 if __name__=='__main__':
     a,ca,oa=parse(sys.argv[1]); b,cb,ob=parse(sys.argv[2]); n=int(sys.argv[3]) if len(sys.argv)>3 else 15
     agg=collections.defaultdict(lambda:[0,0])

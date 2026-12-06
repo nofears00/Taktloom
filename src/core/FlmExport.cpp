@@ -693,7 +693,7 @@ FlmExportResult exportFlm (const Song& song, const FlmExportOptions& options)
     FlmExportResult result;
     Ctx ctx { song, options, {}, {}, {}, {}, {}, {}, -1 };
     auto& p = ctx.project;
-    const auto title = ! options.title.empty() ? options.title : ! song.info.title.empty() ? song.info.title : std::string ("LYNX SHARE");
+    const auto title = ! options.title.empty() ? options.title : ! song.info.title.empty() ? song.info.title : std::string ("Taktloom");
     ctx.samplesFolder = ! options.samplesFolder.empty() ? options.samplesFolder : title + " Samples";
 
     // the song (FLM_FORMAT §2)

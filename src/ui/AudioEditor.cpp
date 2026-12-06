@@ -3722,7 +3722,7 @@ private:
     juce::PopupMenu scriptMenu()
     {
         juce::PopupMenu menu;
-        menu.addSectionHeader ("LYNX SHARE");
+        menu.addSectionHeader ("Taktloom");
         std::map<juce::String, juce::PopupMenu> own;
         for (const auto& b : ae::script::builtins())
         {

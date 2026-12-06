@@ -298,7 +298,7 @@ void Connection::close()
 #else
 // ---------------------------------------------------------------------------------------------------------------------
 // libcurl's WebSocket API (7.86+, on by default since 8.11), loaded at run time: the distribution's TLS and CA store,
-// and LYNX SHARE still starts on a system without it (the Session menu then says why).
+// and Taktloom still starts on a system without it (the Session menu then says why).
 
 namespace
 {

@@ -1,6 +1,6 @@
 #pragma once
 
-// FL's MIDI Out generator as LYNX SHARE plays it (REA_rodada167i §1, from FL's own "MIDI Out_x64.dll": its state
+// FL's MIDI Out generator as Taktloom plays it (REA_rodada167i §1, from FL's own "MIDI Out_x64.dll": its state
 // reader/writer, its parameter handler and its editor form). 72 controls on 8 pages of 9 knobs; each control is a CC,
 // RPN, NRPN, channel aftertouch or note that its knob's value sends; the patch (program), bank and port; what a reset
 // sends. FL's parameter 0 is the patch, parameters 1…72 are the controls (automation clips, pattern events, links).

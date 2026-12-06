@@ -1721,7 +1721,8 @@ void IconButton::paintButtonBody (juce::Graphics& g, bool highlighted, bool down
     }
 
     const auto font = juce::Font (theme::font (type::body));
-    const auto textWidth = juce::GlyphArrangement::getStringWidth (font, text);
+    // Leave room for whole-pixel bounds and the fitted layout's glyph advances.
+    const auto textWidth = std::ceil (juce::GlyphArrangement::getStringWidth (font, text)) + 4.0f;
     const auto gap = icon == Icon::none ? 0.0f : 6.0f;
     const auto contentWidth = juce::jmin (area.getWidth() - 12.0f, (icon == Icon::none ? 0.0f : iconSize) + gap + textWidth);
     auto content = area.withSizeKeepingCentre (contentWidth, area.getHeight());

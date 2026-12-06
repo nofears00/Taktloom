@@ -17,7 +17,7 @@
 
 namespace lynx::ospaste
 {
-// Settings › LYNX extras › "Ctrl+V pastes files copied in the file manager (LYNX)", ui-options.txt "pasteOsFiles"
+// Settings › Taktloom extras › "Ctrl+V pastes files copied in the file manager (LYNX)", ui-options.txt "pasteOsFiles"
 inline bool enabled = true;
 
 // Which clipboard a Ctrl+V takes.

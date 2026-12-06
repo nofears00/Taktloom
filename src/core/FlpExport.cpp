@@ -1181,7 +1181,7 @@ struct Converter
             // LYNX's own noises (round 190rh): FL has none of that name and would ask for a missing file
             if ((def.instrument == InstrumentKind::bassdrum && bassDrumTakeOutOwnNoise (c.pluginState))
                 || (def.instrument == InstrumentKind::morphine && morphineTakeOutOwnNoise (c.pluginState)))
-                report.notes.push_back (channelLabel (def, index) + ": its noise is LYNX SHARE's own and does not go to FL (the rest of the sound does)");
+                report.notes.push_back (channelLabel (def, index) + ": its noise is Taktloom's own and does not go to FL (the rest of the sound does)");
             const auto* g = generatorFor (def.instrument);
             if ((g != nullptr && g->channelSample) || samplerLike (def.instrument))
                 c.samplePath = path (def.samplePath);
@@ -2314,7 +2314,7 @@ flp::Project toProject (const Song& input, const Options& options, Report& repor
     // track clips (round 190ne, core/TrackClips.h): FL has no such flag, so each is an ordinary pattern on FL's
     // instrument track; identical ones are merged first (the owner's choice: silently), and more patterns than FL's
     // 999 are reported
-    // round 190op (P4, LYNX extras): FL can neither hide a Playlist track nor deactivate a channel or insert. Hidden tracks
+    // round 190op (P4, Taktloom extras): FL can neither hide a Playlist track nor deactivate a channel or insert. Hidden tracks
     // are written visible; deactivated units are written active, with the settings and plugin states the project holds
     if (const auto n = trackstates::hiddenCount (song); n > 0)
         report.notes.push_back ("Hidden tracks: " + std::to_string (n) + " track(s) written visible (FL cannot hide Playlist tracks)");

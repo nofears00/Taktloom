@@ -1,6 +1,6 @@
 #pragma once
 
-// Round 190jq: three Playlist view options, all LYNX extras (FL's look and behaviour stay the default). No JUCE here:
+// Round 190jq: three Playlist view options, all Taktloom extras (FL's look and behaviour stay the default). No JUCE here:
 // tested in tests/Playlist190jqTests.inc; the Playlist (ui/PlaylistComponent.cpp) reads them, ui/WorkflowExtras.cpp
 // saves them in ui-options.txt (preferences of this computer, not of a project).
 //
@@ -13,7 +13,7 @@
 //    the Pencil or the Brush works like FL's Select tool (a click deselects, a drag draws a selection box) and also
 //    moves the song position there, as a click in Live's Arrangement does; a double click places the clip (what the
 //    single click did). The switch sits in the Playlist toolbar when "Pointer click switch in the Playlist toolbar"
-//    (Settings › LYNX extras) is on.
+//    (Settings › Taktloom extras) is on.
 //  - cliplanes (issue #191.3, the view option round 190iu left open): automation clips drawn as foldable child lanes under
 //    the track that owns their control (core/LaneView.h › ownerTrack), as Live draws automation lanes under each track.
 //    Nothing in the song changes: a track whose clips are all automation clips of one owner is drawn right under that
@@ -31,7 +31,7 @@
 
 namespace lynx::headerwidth
 {
-inline bool draggable = false; // ui-options.txt headerWidthDrag (Settings › LYNX extras, Playlist menu)
+inline bool draggable = false; // ui-options.txt headerWidthDrag (Settings › Taktloom extras, Playlist menu)
 inline int extra = 0;          // ui-options.txt headerWidthExtra: px added to the layout's own width (0 = FL's width)
 inline constexpr int maxExtra = 360;
 // the grip: 1 px of the selection strip and 3 px of the arrangement past the column's right edge (the strip itself keeps

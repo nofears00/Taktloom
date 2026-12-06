@@ -2995,7 +2995,7 @@ void ChannelRackComponent::copySelected()
 {
     const auto& song = engine.getSong();
     stepClipboard = copyChannelSteps (song.activePattern(), engine.getSelectedChannels(), (int) song.channels.size());
-    if (windowclip::enabled() && ! stepClipboard.empty()) // (issue #232, round 190nz: and to another LYNX SHARE window)
+    if (windowclip::enabled() && ! stepClipboard.empty()) // (issue #232, round 190nz: and to another Taktloom window)
     {
         crossclipboard::Payload copy;
         copy.kind = crossclipboard::Kind::steps;
@@ -3059,7 +3059,7 @@ void ChannelRackComponent::cutSelected()
 
 void ChannelRackComponent::pasteSelected()
 {
-    // issue #232 (round 190nz): steps copied in another LYNX SHARE window
+    // issue #232 (round 190nz): steps copied in another Taktloom window
     if (auto incoming = windowclip::incoming (crossclipboard::Kind::steps); incoming && ! incoming->steps.empty())
         stepClipboard = std::move (incoming->steps);
     if (stepClipboard.empty() || engine.getSelectedChannels().empty())
@@ -3499,7 +3499,7 @@ void ChannelRackComponent::mouseDown (const juce::MouseEvent& e)
                 return;
             }
 
-            // issue #390 (round 190ut, LYNX extras, core/RackGroup.h): on a channel of a multi-selection, Shift+drag (on by
+            // issue #390 (round 190ut, Taktloom extras, core/RackGroup.h): on a channel of a multi-selection, Shift+drag (on by
             // default) or, with "rack.selectionControls", the plain drag and the reset click move every selected channel's knob
             const auto group = area != Area::route && actsOnSelection (row, rackgroup::Control::knob, e.mods.isShiftDown());
             if (ui::isResetClick (e))
@@ -3989,7 +3989,7 @@ ui::Hint ChannelRackComponent::hintAt (juce::Point<int> p)
         const auto shownRow = active ? knobRow : row;
         auto gestures = shownArea == Area::route ? tr ("[LMB] drag or [Wheel] routes  [2xLMB] show in the Mixer  [RMB] menu (next free insert)")
                                                  : ui::valueGestures();
-        // issue #390 (round 190ut, LYNX extras): a knob of a channel of a multi-selection says what moves the others
+        // issue #390 (round 190ut, Taktloom extras): a knob of a channel of a multi-selection says what moves the others
         if (shownArea != Area::route && actsOnSelection (shownRow, rackgroup::Control::knob, true))
             gestures << "  " << (rackgroup::plainGestures() ? tr ("(every selected channel follows)") : tr ("[Shift][LMB] drag: every selected channel"));
         h = ui::valueHint (specFor (shownArea, shownRow), valueOf (shownArea, shownRow), gestures);
@@ -4347,7 +4347,7 @@ juce::PopupMenu ChannelRackComponent::buildChannelMenu (int channel)
     // FL's Loop Starter channel menu (round 168b): Replace sample, Generate steps, Locked, One-shot category
     loopstarterui::addChannelMenu (menu, engine, channel);
     menu.addItem (selected > 1 ? theme::mnemonic (tr ("Clone {0} channels", { juce::String (selected) }), 'C') : theme::mnemonic (tr ("Clone"), 'C') + "\tAlt+C", [this] { cloneSelected(); });
-    // issue #232 stage 2 (round 190nz, LYNX extra): the channels themselves, also to another LYNX SHARE window
+    // issue #232 stage 2 (round 190nz, LYNX extra): the channels themselves, also to another Taktloom window
     menu.addItem (selected > 1 ? tr ("Copy {0} channels", { juce::String (selected) }) : tr ("Copy channel"), [this] { copyChannels(); });
     menu.addItem (tr ("Paste channels"), canPasteChannels(), false, [this] { pasteChannels(); });
 
@@ -4696,7 +4696,7 @@ void ChannelRackComponent::openChannelState (int channel)
                                  if (! loaded)
                                  {
                                      juce::AlertWindow::showMessageBoxAsync (juce::MessageBoxIconType::WarningIcon, tr ("Browse channel states"),
-                                                                             tr ("This file is not a channel state LYNX SHARE can read."));
+                                                                             tr ("This file is not a channel state Taktloom can read."));
                                      return;
                                  }
                                  closeEditor (channel);

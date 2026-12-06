@@ -184,7 +184,7 @@ void MainComponent::showStartPage()
     {
         host.templates.push_back (e.name);
         using Kind = startfrom::Entry::Kind;
-        host.templateDetails.push_back (e.kind == Kind::demo ? tr ("Demo song") : e.kind == Kind::lynxDefault ? tr ("LYNX SHARE's default project")
+        host.templateDetails.push_back (e.kind == Kind::demo ? tr ("Demo song") : e.kind == Kind::lynxDefault ? tr ("Taktloom's default project")
                                         : e.kind == Kind::builtIn ? tr ("Template") : tr ("Your template"));
     }
     const auto closeThen = [safe] (std::function<void (MainComponent&)> then) {

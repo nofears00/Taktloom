@@ -3,7 +3,7 @@
     //  - the Simple layout's Browser rows with the bars, tempo and key found (BandLab's loop rows);
     //  - the Pattern layout's Browser on the same folder (FL's rows: nothing added);
     //  - the Sample browser's Loop Browser with its Tempo / Key columns filled by the analysis;
-    //  - an audio clip's menu with the LYNX extras (Follow the project key, Loop key with "Detect from the audio", Fit to
+    //  - an audio clip's menu with the Taktloom extras (Follow the project key, Loop key with "Detect from the audio", Fit to
     //    the project tempo).
     // <folder>/checks.txt lists what was checked, with the paint times. Included in the app class of Main.cpp.
     bool runLoopInfoShot190kx (const juce::File& folder)
@@ -145,7 +145,7 @@
             browser.setLoopsShown (false);
         }
 
-        // 4. an audio clip's menu: LYNX extras with the key items and the one-click fit (every layout)
+        // 4. an audio clip's menu: Taktloom extras with the key items and the one-click fit (every layout)
         {
             layoutstyle::setCurrent (layoutstyle::Style::pattern);
             auto song = Song::makeDefault();

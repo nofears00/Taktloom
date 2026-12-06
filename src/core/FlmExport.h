@@ -33,7 +33,7 @@ namespace lynx
 {
 struct FlmExportOptions
 {
-    std::string title;          // the song's name ("" = Song::info.title, else "LYNX SHARE")
+    std::string title;          // the song's name ("" = Song::info.title, else "Taktloom")
     std::string samplesFolder;  // the folder beside the .flm the samples are copied to ("" = "<title> Samples")
     std::string targetFolder;   // the .flm's folder (PRST keeps the copied samples' absolute paths there; "" = none)
     double nowSeconds = 0.0;    // the save time, seconds since 1970 UTC (META's last-saved date; 0 = left empty)

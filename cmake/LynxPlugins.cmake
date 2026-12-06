@@ -200,16 +200,16 @@ endforeach()
 lynx_plugin_module(lynx_clap src/plugin/ClapEntry.cpp entry)
 lynx_finish_plugin(lynx_clap)
 if(APPLE)
-    # a bundle: LYNX Plugins.clap/Contents/{Info.plist, MacOS/LYNX Plugins}
-    set_target_properties(lynx_clap PROPERTIES BUNDLE TRUE BUNDLE_EXTENSION clap OUTPUT_NAME "LYNX Plugins"
+    # a bundle: Taktloom Plugins.clap/Contents/{Info.plist, MacOS/Taktloom Plugins}
+    set_target_properties(lynx_clap PROPERTIES BUNDLE TRUE BUNDLE_EXTENSION clap OUTPUT_NAME "Taktloom Plugins"
         LIBRARY_OUTPUT_DIRECTORY "${LYNX_PLUGIN_OUT}"
         MACOSX_BUNDLE_GUI_IDENTIFIER "com.ka1-s.lynx.clap"
-        MACOSX_BUNDLE_BUNDLE_NAME "LYNX Plugins"
+        MACOSX_BUNDLE_BUNDLE_NAME "Taktloom Plugins"
         MACOSX_BUNDLE_BUNDLE_VERSION "${PROJECT_VERSION}"
         MACOSX_BUNDLE_SHORT_VERSION_STRING "${PROJECT_VERSION}"
         MACOSX_BUNDLE_INFO_PLIST "${CMAKE_CURRENT_SOURCE_DIR}/resources/plugin/Info.plist.in")
 else()
-    set_target_properties(lynx_clap PROPERTIES OUTPUT_NAME "LYNX Plugins" SUFFIX ".clap" LIBRARY_OUTPUT_DIRECTORY "${LYNX_PLUGIN_OUT}")
+    set_target_properties(lynx_clap PROPERTIES OUTPUT_NAME "Taktloom Plugins" SUFFIX ".clap" LIBRARY_OUTPUT_DIRECTORY "${LYNX_PLUGIN_OUT}")
 endif()
 
 # the check: loads the built plugins as a host does (docs/PLUGIN_EXPORT.md)

@@ -6,7 +6,7 @@
 //    body under the waveform: orange (#dda770) for a marker, blue (#6da7e0) for a region's start, darker blue (#4d87c1,
 //    mirrored) for its end. No names on the clip.
 //  - its clip menu › Region › Select region lists "Full" and every cue point by its label.
-//  - LYNX extras: the hint bar names the flag under the mouse (playlist.fileMarkerHints) and the clip menu's
+//  - Taktloom extras: the hint bar names the flag under the mouse (playlist.fileMarkerHints) and the clip menu's
 //    "Copy file markers to the Playlist" adds them as Playlist markers.
 // The cue points come from SampleData::fileMarkers (core/AudioEdit decodeWavExtras). No JUCE.
 

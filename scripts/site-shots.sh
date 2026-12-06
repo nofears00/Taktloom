@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Re-draws every picture of the website and the README from a LYNX build, at 1x and 2x (round 190bi).
+# Re-draws every picture of the website and the README from a Taktloom build, at 1x and 2x (round 190bi).
 #
-#   scripts/site-shots.sh <LYNX.exe | LYNX binary> [renders-folder]
+#   scripts/site-shots.sh <Taktloom.exe | Taktloom binary> [renders-folder]
 #
 # Every route used is off-screen (no window, no input): --showcase, --snapshot, --gridshot, --plugui, --flextrashot,
 # --pluginthumbs, --danceshot, --artshot, each run once per scale with --shot-scale (the program draws the same layout

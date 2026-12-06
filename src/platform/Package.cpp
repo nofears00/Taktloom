@@ -86,7 +86,7 @@ void migrateFromUnpackaged (const juce::File& target)
                 copied.add (name);
         }
     }
-    safewrite::replaceWithText (marker, "Copied from " + old.getFullPathName() + " on first start of the packaged LYNX SHARE:\n"
+    safewrite::replaceWithText (marker, "Copied from " + old.getFullPathName() + " on first start of the packaged Taktloom:\n"
                             + copied.joinIntoString ("\n") + "\n");
 }
 } // namespace

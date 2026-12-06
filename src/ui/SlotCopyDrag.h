@@ -89,7 +89,7 @@ juce::PopupMenu::CustomComponent* menuItemComponent (const juce::PopupMenu::Item
 
 namespace lynx::slotdragcopy
 {
-// The LYNX extra "mixer.slotDragCopy" (Settings › LYNX extras, ui-options.txt "slotDragCopy", on by default): a slot's name
+// The LYNX extra "mixer.slotDragCopy" (Settings › Taktloom extras, ui-options.txt "slotDragCopy", on by default): a slot's name
 // dragged out of the Effects panel onto a strip copies the effect with the slot's exact state.
 inline bool& enabled() noexcept
 {

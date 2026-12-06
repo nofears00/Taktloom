@@ -1,3 +1,4 @@
+#include "platform/AppBrand.h"
 #include <cfenv>
 #include <random> // round 190sp (src/Undo190spCheck.inc)
 #if defined(__linux__)
@@ -1024,7 +1025,7 @@ public:
         if (juce::StringArray::fromTokens (commandLine, true).contains ("--offline"))
             lynx::offline::set (true);
         // round 166b: the copy of LYNX.exe that installs an update (ui/Updater.h) waits, installs, starts LYNX again
-        if (commandLine.contains ("--apply-update") && lynx::updater::runApplyHelper (juce::StringArray::fromTokens (commandLine, true)))
+        if (! lynx::brand::isTaktloom && commandLine.contains ("--apply-update") && lynx::updater::runApplyHelper (juce::StringArray::fromTokens (commandLine, true)))
         {
             updateHelper = true;
             quit();
@@ -2690,7 +2691,7 @@ public:
         if (args.contains ("--round190uttest"))
         {
             // LYNX --round190uttest report.txt [<shot prefix>] (round 190ut: #389 a linked track's M and the Mixer's switch agree,
-            // #390 a multi-selection's rack knobs (LYNX extras), item 132 FL's Playlist Ctrl / Shift selection and Slice Shift;
+            // #390 a multi-selection's rack knobs (Taktloom extras), item 132 FL's Playlist Ctrl / Shift selection and Slice Shift;
             // also in --selftest): src/Round190utCheck.inc
             juce::LookAndFeel::setDefaultLookAndFeel (&lookAndFeel);
             juce::String log;
@@ -3928,8 +3929,8 @@ public:
             const auto i = args.indexOf ("--menu-entry");
             const auto on = args[i + 1].unquoted() != "off";
             const auto ok = lynx::runningAsAppImage() && lynx::setAppImageMenuEntry (on);
-            std::fprintf (ok ? stdout : stderr, "%s\n", ok ? (on ? "LYNX SHARE added to the applications menu" : "LYNX SHARE removed from the applications menu")
-                                                         : "only the LYNX SHARE AppImage on Linux can do this");
+            std::fprintf (ok ? stdout : stderr, "%s\n", ok ? (on ? "Taktloom added to the applications menu" : "Taktloom removed from the applications menu")
+                                                         : "only the Taktloom AppImage on Linux can do this");
             setApplicationReturnValue (ok ? 0 : 1);
             quit();
             return;
@@ -4649,7 +4650,7 @@ public:
 
         if (args.contains ("--donateshot"))
         {
-            // LYNX --donateshot prefix: round 190fq off-screen (no window) — Help › Support LYNX SHARE... in the three
+            // LYNX --donateshot prefix: round 190fq off-screen (no window) — Help › Support upstream development... in the three
             // layouts, the Support window, the About window's Support button, the start-up support note in the main
             // window, and the note's rules end to end on its saved state (run it with LYNX_PROFILE_DIR: it writes
             // support-note.txt there, and puts the old one back at the end); report prefix-report.txt, exit 0 = OK
@@ -5003,7 +5004,7 @@ public:
             return;
         }
 
-        // --extras190roshot <prefix> (round 190ro: LYNX extras review 2, the gain handle in view, the Mixer at FL's height, the
+        // --extras190roshot <prefix> (round 190ro: Taktloom extras review 2, the gain handle in view, the Mixer at FL's height, the
         // Clip-launch strips of new projects): src/Extras190roShot.inc
         if (args.contains ("--extras190roshot"))
         {
@@ -5012,7 +5013,7 @@ public:
             return;
         }
 
-        // --extras190qkshot <prefix> (round 190qk: the LYNX extras on by default, FL-exact / Recommended): src/Extras190qkShot.inc
+        // --extras190qkshot <prefix> (round 190qk: the Taktloom extras on by default, FL-exact / Recommended): src/Extras190qkShot.inc
         if (args.contains ("--extras190qkshot"))
         {
             setApplicationReturnValue (runExtras190qkShot (args[args.indexOf ("--extras190qkshot") + 1].unquoted()) ? 0 : 1);
@@ -5519,7 +5520,7 @@ public:
         if (args.contains ("--clipenvshot190gi"))
         {
             // LYNX.exe --clipenvshot190gi prefix: round 190gi off-screen: audio clip envelopes on the Playlist (volume and
-            // pan lanes, edited through the Playlist's own mouse handlers), the clip menu's LYNX extras (Clip envelope ›,
+            // pan lanes, edited through the Playlist's own mouse handlers), the clip menu's Taktloom extras (Clip envelope ›,
             // Auto-warp, Quantize audio, run from the menu), warp flags added on the flag strip and moved with Alt + drag,
             // and the Clip-launch Clip View's Envelopes tab (Clip › Gain, Mixer › Track Panning). Writes prefix-checks.txt.
             runClipEnvShot190gi (args[args.indexOf ("--clipenvshot190gi") + 1].unquoted());
@@ -6201,8 +6202,10 @@ public:
         juce::LookAndFeel::setDefaultLookAndFeel (&lookAndFeel);
         lynx::themeui::loadSaved(); // the user's theme (Options › Theme, round 162d)
         startupOptions = lynx::StartupOptions::load();
-        if (lynx::demo::active()) // (round 190np: --demo records from the first frame: no splash card, no start-up sound)
+        if (lynx::demo::active()) // The automation mode starts on the workspace.
             startupOptions.splash = startupOptions.sound = false;
+        if (lynx::brand::isTaktloom)
+            startupOptions.splash = false;
         lynx::registerFileTypes();
         startupTrace.mark ("options + file types");
         // Double-clicking a .lynx/.flp opens LYNX with the file as an argument; a path typed in a terminal may be relative
@@ -6616,7 +6619,7 @@ public:
     void createMainWindow()
     {
         bindExportDoneSound(); // (round 190qr, #280)
-        mainWindow = std::make_unique<MainWindow> ("LYNX SHARE", *engine); // the brand; getApplicationName() stays "LYNX" (an id: instance lock, X11 WM_CLASS, ALSA client)
+        mainWindow = std::make_unique<MainWindow> (lynx::brand::name, *engine);
         // round 190rp (decision O-2): the recovery box (MainComponent::checkPreviousSession, 2.5 s after the session
         // starts) names the plugin whose window was open when the last session ended and opens the backup without
         // third-party plugins by default
@@ -6668,12 +6671,12 @@ public:
             return;
         }
         auto message = lynx::tr ("The last session ended without closing normally. Last step: {0}. Backup copies of your project are in "
-                                 "LYNX SHARE's autosave folder; details in crash-history.log.",
+                                 "Taktloom's autosave folder; details in crash-history.log.",
                                  { uncleanLastStep });
         uncleanLastStep.clear();
         if (uncleanDevice.isNotEmpty()) // (round 190rp)
             message << "\n\n"
-                    << lynx::tr ("It stopped while the audio device {0} was opening, so LYNX SHARE started with the default device this time. "
+                    << lynx::tr ("It stopped while the audio device {0} was opening, so Taktloom started with the default device this time. "
                                  "Choose {0} again in Options > Audio settings when its driver works (after an update or a restart, for example).",
                                  { uncleanDevice.fromFirstOccurrenceOf (": ", false, false) });
         const auto cause = uncleanCause();
@@ -6687,7 +6690,7 @@ public:
         {
             lynx::setGpuRenderingEnabled (false);
             message << "\n\n"
-                    << lynx::tr ("The crash was in the graphics driver ({0}). LYNX SHARE now draws its windows without the GPU; you can turn GPU "
+                    << lynx::tr ("The crash was in the graphics driver ({0}). Taktloom now draws its windows without the GPU; you can turn GPU "
                                  "rendering back on in Options > General settings (after a driver update, for example).",
                                  { cause.driverModule });
         }
@@ -6734,10 +6737,10 @@ public:
         if (separatePlugin.isNotEmpty())
         {
             juce::AlertWindow::showOkCancelBox (
-                juce::MessageBoxIconType::WarningIcon, lynx::tr ("LYNX SHARE closed unexpectedly"),
+                juce::MessageBoxIconType::WarningIcon, lynx::tr ("Taktloom closed unexpectedly"),
                 message + "\n\n"
                     + lynx::tr ("It happened while the window of {0} was opening{1}. Run {0} in a separate process from now on? If it "
-                                "crashes again, only the plugin stops and LYNX SHARE keeps running (Plugin wrapper menu: \"Always run in a "
+                                "crashes again, only the plugin stops and Taktloom keeps running (Plugin wrapper menu: \"Always run in a "
                                 "separate process\").",
                                 { separatePlugin, cause.gpuDriver ? lynx::tr (" (in the graphics driver, {0})", { cause.driverModule }) : juce::String() }),
                 lynx::tr ("Run separately"), lynx::tr ("No"), nullptr,
@@ -6747,7 +6750,7 @@ public:
                 }));
             return;
         }
-        juce::AlertWindow::showMessageBoxAsync (juce::MessageBoxIconType::WarningIcon, lynx::tr ("LYNX SHARE closed unexpectedly"), message);
+        juce::AlertWindow::showMessageBoxAsync (juce::MessageBoxIconType::WarningIcon, lynx::tr ("Taktloom closed unexpectedly"), message);
     }
 
     // --opentime: after the start-up file was handed to the window
@@ -11642,7 +11645,7 @@ private:
         // round 190rh: the FL natives without FL Studio (src/NoFl190rhCheck.inc)
         juce::String nofl190rhLog;
         auto nofl190rhResult = noFl190rhCheck (nofl190rhLog);
-        // round 190tf (rollup 0.1.33): Save a copy for LYNX SHARE 0.1.32 (src/Downgrade0132_190tfCheck.inc)
+        // round 190tf (rollup 0.1.33): Save a copy for Taktloom 0.1.32 (src/Downgrade0132_190tfCheck.inc)
         juce::String downgrade0132Log;
         juce::String downgrade0132Result;
         {
@@ -12668,7 +12671,7 @@ private:
                 trackclips190neResult = "ERROR an ordinary pattern or a linked clip went";
         }
 
-        // round 190op (P4 / P7, LYNX extras): Hide and Deactivate tracks, Capture automation. Renders in a real engine: a
+        // round 190op (P4 / P7, Taktloom extras): Hide and Deactivate tracks, Capture automation. Renders in a real engine: a
         // hidden track plays the same (null), a deactivated channel and a deactivated insert are silent, Reactivate gives
         // the same audio back (null), each in one undo step; the .lynx round trip keeps the flags and writes nothing for
         // a project without them; the copy for 0.1.30 drops them with loss lines (deactivated units come back muted);
@@ -12873,7 +12876,7 @@ private:
                 trackstates190opResult = "ERROR a second capture took the same moves again";
         }
 
-        // round 190pa (research190oe P21 / P14, LYNX extras): automation write modes and range edits on chosen tracks. The
+        // round 190pa (research190oe P21 / P14, Taktloom extras): automation write modes and range edits on chosen tracks. The
         // .lynx round trip keeps the mode and the range and writes neither for a project without them; the copies for
         // 0.1.30 / 0.1.28 drop them with a line each; Capture automation in a real engine with Latch holds the gesture's
         // last value to where its play pass stopped and Write writes its first value from where the pass started (Read
@@ -15778,7 +15781,7 @@ private:
                     case 7:
                     {
                         // a text field (the Browser's search box) keeps the keys through a switch to another app and back:
-                        // nothing in LYNX takes them from it (no periodic grab); inside the active window the click's
+                        // nothing in Taktloom takes them from it (no periodic grab); inside the active window the click's
                         // activation answer is unchanged, and a click in the Playlist ends the typing as before (issue #9,
                         // as FL ends typing in its search field)
                         auto* field = firstField (*ui);
@@ -20155,7 +20158,7 @@ private:
                                        lynx::showSettings (*engine, lynx::SettingsPage::general);
                                        paintAll();
                                    }, {}, 1500 });
-            const char* pages[] { "Project", "Info", "Files", "General", "Audio", "MIDI", "Theme", "LYNX extras", "Link" };
+            const char* pages[] { "Project", "Info", "Files", "General", "Audio", "MIDI", "Theme", "Taktloom extras", "Link" };
             for (int page = 0; page <= (int) lynx::SettingsPage::link; ++page)
                 run->steps.push_back ({ juce::String ("q3 open: Settings page ") + pages[page], [page, paintAll] {
                                            lynx::switchSettingsPage ((lynx::SettingsPage) page);
@@ -23853,8 +23856,8 @@ private:
 #include "IssuesShot190od.inc" // round 190od (issues #236-#242)
 #include "Design190ojShot.inc" // round 190oj (design review of every view)
 #include "Design190ooShot.inc" // round 190oo (design review 2: the owner's options and the round's fixes)
-#include "Extras190qkShot.inc" // round 190qk (the LYNX extras on by default)
-#include "Extras190roShot.inc" // round 190ro (LYNX extras review 2)
+#include "Extras190qkShot.inc" // round 190qk (the Taktloom extras on by default)
+#include "Extras190roShot.inc" // round 190ro (Taktloom extras review 2)
 #include "PlaylistView190soShot.inc" // round 190so (0.1.33 block A3, the Playlist view group)
 #include "Custom190ssShot.inc" // round 190ss (0.1.33 block C, the customisation group)
 #include "Q5fix190rsShot.inc" // round 190rs (0.1.32 stage Q5 fixes)
@@ -23889,7 +23892,7 @@ private:
 #include "ToolbarShot190qg.inc" // round 190qg: the toolbar never hides anything silently (walk, pictures)
 #include "Issues190qrCheck.inc" // round 190qr: issues #274-#281 (markers, rack meter, zoom, extras)
 #include "NoFl190rhCheck.inc" // round 190rh: the FL natives without FL Studio
-#include "Downgrade0132_190tfCheck.inc" // round 190tf (rollup 0.1.33): Save a copy for LYNX SHARE 0.1.32
+#include "Downgrade0132_190tfCheck.inc" // round 190tf (rollup 0.1.33): Save a copy for Taktloom 0.1.32
 #include "TrialMark190qtCheck.inc" // round 190qt: a project from an FL trial save goes back to FL as one (option A)
 #include "Community190riCheck.inc" // round 190ri: the 0.1.32 community batch
 #include "FlParity190tcCheck.inc" // round 190tc: FL parity block D part 1 (notes of no length, Shift+5 rows, ghosts, target links, slot names)
@@ -25280,13 +25283,13 @@ private:
                     want.add (e.kind == lynx::flclipmenu::Entry::Kind::separator ? juce::String ("-")
                               : e.kind == lynx::flclipmenu::Entry::Kind::header  ? "[" + lynx::tr (e.text.c_str()) + "]"
                                                                                  : lynx::tr (e.text.c_str()));
-            // (rollup step 8: the separators round 190kx's key items bring into the LYNX extras column go with them)
-            for (int k = got.indexOf ("[" + lynx::tr ("LYNX extras") + "]") + 1; k > 0 && k < got.size();)
+            // (rollup step 8: the separators round 190kx's key items bring into the Taktloom extras column go with them)
+            for (int k = got.indexOf ("[" + lynx::tr ("Taktloom extras") + "]") + 1; k > 0 && k < got.size();)
                 if (got[k] == "-")
                     got.remove (k);
                 else
                     ++k;
-            want.add ("[" + lynx::tr ("LYNX extras") + "]"); // (round 190gi; round 190jv: in a third column)
+            want.add ("[" + lynx::tr ("Taktloom extras") + "]"); // (round 190gi; round 190jv: in a third column)
             for (const auto& x : lynx::flclipmenu::lynxExtras())
                 want.add (lynx::tr (x.c_str()));
             check ("clip_menu_fl_order", got == want, got.joinIntoString ("|"));
@@ -29452,11 +29455,11 @@ private:
             auto afterExtras = false, found = false;
             for (juce::PopupMenu::MenuItemIterator it (menu); it.next();)
             {
-                afterExtras = afterExtras || (it.getItem().isSectionHeader && it.getItem().text == lynx::tr ("LYNX extras"));
+                afterExtras = afterExtras || (it.getItem().isSectionHeader && it.getItem().text == lynx::tr ("Taktloom extras"));
                 found = found || (it.getItem().text == wanted && it.getItem().isEnabled && (afterExtras || simple));
             }
             savePng (columnMenuImage (menu), prefix + (simple ? "-clip-menu-simple.png" : "-clip-menu.png"));
-            check (found, juce::String (simple ? "Simple" : "Pattern") + " layout: the clip menu has \"" + wanted + "\" (LYNX extras)");
+            check (found, juce::String (simple ? "Simple" : "Pattern") + " layout: the clip menu has \"" + wanted + "\" (Taktloom extras)");
         }
         ui.setLayoutStyle (lynx::layoutstyle::Style::pattern);
         engine.dispatchPendingMessages();
@@ -29824,7 +29827,7 @@ private:
             auto afterExtras = false;
             for (juce::PopupMenu::MenuItemIterator it (menu); it.next();)
             {
-                if (it.getItem().isSectionHeader && it.getItem().text == lynx::tr ("LYNX extras"))
+                if (it.getItem().isSectionHeader && it.getItem().text == lynx::tr ("Taktloom extras"))
                     afterExtras = true;
                 if (it.getItem().text == wanted)
                     return afterExtras && it.getItem().isEnabled;
@@ -29834,14 +29837,14 @@ private:
         {
             const auto menu = playlist.getClipMenuForSnapshot (clipIndex);
             savePng (columnMenuImage (menu), prefix + "-clip-menu.png");
-            check (hasItem (menu), "Pattern layout: the clip menu's LYNX extras column has \"" + wanted + "\"");
+            check (hasItem (menu), "Pattern layout: the clip menu's Taktloom extras column has \"" + wanted + "\"");
         }
         ui.setLayoutStyle (lynx::layoutstyle::Style::simple);
         engine.dispatchPendingMessages();
         {
             const auto menu = ui.getPlaylistForSnapshot().getClipMenuForSnapshot (clipIndex);
             savePng (columnMenuImage (menu), prefix + "-clip-menu-simple.png");
-            check (hasItem (menu), "Simple layout: the clip menu has \"" + wanted + "\" (LYNX extras)");
+            check (hasItem (menu), "Simple layout: the clip menu has \"" + wanted + "\" (Taktloom extras)");
         }
         ui.setLayoutStyle (lynx::layoutstyle::Style::pattern);
         engine.dispatchPendingMessages();
@@ -30274,7 +30277,7 @@ private:
         {
             auto withProps = d;
             withProps.props.name = "Drum loop";
-            withProps.props.comments = "LYNX SHARE test loop";
+            withProps.props.comments = "Taktloom test loop";
             withProps.props.tempo = 120.0;
             withProps.props.tempoSync = true;
             withProps.props.fineTune = 12.0;
@@ -30701,7 +30704,7 @@ private:
             lynx::AudioEngine offline (false);
             offline.editSong ([] (lynx::Song& s) {
                 s.info = { "Night Drive", "LYNX SHARE demo", "Synthwave", "https://lynx-share.com",
-                           "Made with LYNX SHARE.\nDrums and bass from the Channel Rack, pads from the Browser.", false };
+                           "Made with Taktloom.\nDrums and bass from the Channel Rack, pads from the Browser.", false };
             }, false);
             auto shoot = [&] (lynx::SettingsPage page, const juce::String& name, int width, int height) {
                 auto panel = lynx::makeSettingsPanel (offline, page);
@@ -33391,7 +33394,7 @@ private:
                     offline.dispatchPendingMessages();
             };
 
-            // --- Help › Support LYNX SHARE..., right above About, in the three layouts ----------------------------------
+            // --- Help › Support upstream development..., right above About, in the three layouts ----------------------------------
             for (auto [style, name] : { std::pair { lynx::layoutstyle::Style::pattern, "pattern" }, { lynx::layoutstyle::Style::clipLaunch, "cliplaunch" },
                                         { lynx::layoutstyle::Style::simple, "simple" } })
             {
@@ -33402,9 +33405,9 @@ private:
                 for (juce::PopupMenu::MenuItemIterator it (help); it.next();)
                     if (! it.getItem().isSeparator)
                         items.add (it.getItem().text);
-                const auto support = items.indexOf (lynx::tr ("Support LYNX SHARE..."));
-                const auto about = items.indexOf (lynx::tr ("About LYNX SHARE"));
-                check (juce::String ("Help has Support LYNX SHARE... right above About LYNX SHARE (") + name + " layout)",
+                const auto support = items.indexOf (lynx::tr ("Support upstream development..."));
+                const auto about = items.indexOf (lynx::tr ("About Taktloom"));
+                check (juce::String ("Help has Support upstream development... right above About Taktloom (") + name + " layout)",
                        support >= 0 && about == support + 1);
                 saveMenus ({ lynx::tr ("Help") }, { help }, prefix + "-menu-help-" + name + ".png");
             }
@@ -33419,14 +33422,14 @@ private:
                 check ("Support window: Donate on Ko-fi points at the constant",
                        dynamic_cast<lynx::ui::dialog::Dialog*> (w.get()) != nullptr
                            && static_cast<lynx::ui::dialog::Dialog*> (w.get())->dialogButton (0)->getTooltip() == juce::String (lynx::links::donate));
-                check ("Support window title", w->getName() == lynx::tr ("Support LYNX SHARE"));
+                check ("Support window title", w->getName() == lynx::tr ("Support upstream development"));
                 saveAlert (*w, "support");
             }
             // --- the About window ---------------------------------------------------------------------------------------
             {
                 auto w = lynx::MainComponent::makeAboutWindow();
                 const auto texts = buttonTexts (*w);
-                check ("About window: Support LYNX SHARE (result 2) and OK", texts == juce::StringArray { lynx::tr ("Support LYNX SHARE"), lynx::tr ("OK") });
+                check ("About window: Support upstream development (result 2) and OK", texts == juce::StringArray { lynx::tr ("Support upstream development"), lynx::tr ("OK") });
                 saveAlert (*w, "about");
             }
             // --- Settings › General › Show the support note -------------------------------------------------------------
@@ -36195,7 +36198,7 @@ private:
         // a swap through the Browser itself (the row of LYNX's Reverb, then Enter): the slot keeps its place, its off
         // state and its Mix; the link moves to the new device
         {
-            browser.showPluginDatabase ("LYNX SHARE", 0); // (the folder of LYNX's own effects, opened as a click would)
+            browser.showPluginDatabase ("Taktloom", 0); // (the folder of LYNX's own effects, opened as a click would)
             browser.selectRowForSnapshot (lynx::tr (lynx::effectInfo (lynx::EffectKind::reverb).name));
             write ("03a-hotswap-row"); // the candidate's row selected
             check ("swap: Enter on the Reverb row is taken by hot-swap", browser.hotSwapLoadSelected());
@@ -36648,7 +36651,7 @@ private:
             const auto menu = playlist.getClipMenuForSnapshot (index);
             const auto* item = find (menu, lynx::tr ("Split at silence..."));
             const auto* splitHere = find (menu, lynx::tr ("Split here"));
-            check ("clip menu: Split at silence... in LYNX extras, enabled", item != nullptr && item->isEnabled && splitHere != nullptr);
+            check ("clip menu: Split at silence... in Taktloom extras, enabled", item != nullptr && item->isEnabled && splitHere != nullptr);
             savePng (columnMenuImage (menu), prefix + "-b18-01-clip-menu.png");
             {
                 auto dialog = playlist.makeSplitSilenceDialogForSnapshot (index);
@@ -41339,7 +41342,7 @@ private:
             auto item = [this] (juce::PopupMenu& m, int id, const char* text, bool enabled = true) {
                 m.addItem (text, enabled, false, [this, id] { picked = id; });
             };
-            menu.addSectionHeader ("LYNX SHARE");
+            menu.addSectionHeader ("Taktloom");
             item (menu, 1, "Echoform");
             item (menu, 2, "EQ");
             item (menu, 3, "Halo");
@@ -41809,6 +41812,8 @@ private:
     void runSnapshot (const juce::String& prefix, const juce::String& projectPath)
     {
         juce::LookAndFeel::setDefaultLookAndFeel (&lookAndFeel);
+        if (lynx::brand::isTaktloom)
+            lynx::themeui::loadSaved();
         // LYNX_SNAPSHOT_THEME=file.lynxtheme: the pictures in that theme (round 162d)
         if (const auto themeFile = juce::SystemStats::getEnvironmentVariable ("LYNX_SNAPSHOT_THEME", {}); themeFile.isNotEmpty())
             if (const auto spec = lynx::themeui::loadFile (juce::File (themeFile)))
@@ -42203,7 +42208,7 @@ private:
                 offline.dispatchPendingMessages();
             }
             // round 170b (Busy Works Beats' review): inserts 1-3 selected and routed together to insert 4, a single effect
-            // moved down into slot 2 (FL's slot places), and the plugin menus grouped by category, LYNX SHARE first
+            // moved down into slot 2 (FL's slot places), and the plugin menus grouped by category, Taktloom first
             {
                 const auto before = offline.getSong();
                 offline.editSong ([] (lynx::Song& s) {
@@ -42518,7 +42523,7 @@ private:
             };
             saveAlert (ui.makeConfirmDiscardWindow(), "-confirm.png");
             saveAlert (lynx::MainComponent::makeAboutWindow(), "-about.png");
-            saveAlert (lynx::support::makeSupportWindow(), "-support.png"); // round 190fq: Help › Support LYNX SHARE...
+            saveAlert (lynx::support::makeSupportWindow(), "-support.png"); // round 190fq: Help › Support upstream development...
             saveAlert (lynx::makeNameAndColourDialog (lynx::tr ("Rename pattern"), "Pattern 2", lynx::lynxPalette()[6]), "-rename.png");
             saveAlert (lynx::makeRecordChoiceDialog(), "-record-dialog.png");
             // round 190ah: Online Sessions — a guest's "go back in?" at start-up, the host's question at a guest's file limit
@@ -42570,7 +42575,7 @@ private:
                 // the Settings pages, with credits like a project imported from FL would carry
                 offline.editSong ([] (lynx::Song& s) {
                     s.info = { "Night Drive", "LYNX SHARE demo", "Synthwave", "https://lynx-share.com",
-                               "Made with LYNX SHARE.\nDrums and bass from the Channel Rack, pads from the Browser.", false };
+                               "Made with Taktloom.\nDrums and bass from the Channel Rack, pads from the Browser.", false };
                 }, false);
                 saveWindow (lynx::makeSettingsPanel (offline, lynx::SettingsPage::project), "-settings-project.png");
                 saveWindow (lynx::makeSettingsPanel (offline, lynx::SettingsPage::info), "-settings-info.png");

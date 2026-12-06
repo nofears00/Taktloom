@@ -473,7 +473,7 @@ std::optional<Program> readProgram (const std::string& path, const Access& acces
         report.format = "Kontakt";
         return kontakt::readInstrument (path, access, report);
     }
-    report.error = "This file type is not a sampler instrument LYNX SHARE imports.";
+    report.error = "This file type is not a sampler instrument Taktloom imports.";
     return std::nullopt;
 }
 
@@ -498,7 +498,7 @@ std::optional<ChannelDef> importFile (const std::string& path, const Access& acc
         const auto state = stateOfFile (bytes);
         if (! state)
         {
-            report.error = bytes.empty() ? "The file could not be read." : "This is not a DirectWave file LYNX SHARE can read.";
+            report.error = bytes.empty() ? "The file could not be read." : "This is not a DirectWave file Taktloom can read.";
             return std::nullopt;
         }
         return fromState (*state, path, base, access, report);
@@ -615,7 +615,7 @@ bool storeSamples (Program& program, const Access& access, Report& report)
     if (program.zones.empty())
     {
         if (report.error.empty())
-            report.error = "The instrument has no zone LYNX SHARE can play.";
+            report.error = "The instrument has no zone Taktloom can play.";
         return false;
     }
     return true;

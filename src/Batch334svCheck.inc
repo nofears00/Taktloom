@@ -1,6 +1,6 @@
     // Round 190sv: #334 (audio2000: files dragged from a GTK / Qt file manager into a third-party plugin's editor; JUCE fix
     // 190sv, the XDND relay), #290 (a touchpad pinch zooms on Linux: JUCE fix 60, XInput 2.4 gestures; pinch in more
-    // views; a sideways swipe in Slicex) and #304 (yannik: REAPER-style command markers and =START / =END, LYNX extras).
+    // views; a sideways swipe in Slicex) and #304 (yannik: REAPER-style command markers and =START / =END, Taktloom extras).
     // Included in the app class of Main.cpp; --batch334svtest <report> and --selftest "batch334sv".
     juce::String batch334svCheck (juce::String& log)
     {
@@ -37,7 +37,7 @@
         root.deleteRecursively();
         root.createDirectory();
 
-        // ---- #304: REAPER-style command markers and =START / =END (LYNX extras; FL's marker actions unchanged) -------
+        // ---- #304: REAPER-style command markers and =START / =END (Taktloom extras; FL's marker actions unchanged) -------
         {
             check ("304 both extras listed and on by default", extras::defaultOn ("markers.commands") && extras::defaultOn ("markers.range")
                                                                   && ! extras::flExactOn ("markers.commands") && markers::commandMarkersOn() && markers::rangeMarkersOn());

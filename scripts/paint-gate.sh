@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # paint-gate.sh: the paint gate of a UI change (round 190pb, after the rollup 0.1.31 step-5 regression: a design round
 # gated on Thief only, and Live's Patience then drew its Channel rack +44 % and its Clip-launch arrangement +72 %
-# instructions a frame). Two LYNX builds, before and after, each `--paintbench` on FL Studio's Thief AND Live's Patience
+# instructions a frame). Two Taktloom builds, before and after, each `--paintbench` on FL Studio's Thief AND Live's Patience
 # (an .flp and an .als: the FL and the Live paths of every view), run alternately; per project, view and frame kind the
 # lowest instruction median of the runs is compared. Fails when a cell got more than GATE % dearer, or when a whole
 # frame's pixels changed (PIXELS=any accepts a change that was meant: a design change). Linux (the instruction counter).
@@ -12,11 +12,11 @@
 # both sides' medians, and the table says so. Results before and after this change are not directly comparable.
 #
 # --confirm-callgrind (round 190tz, item 108): each failing instruction cell is re-checked under callgrind for both builds
-# (scripts/paint-callgrind.sh: that view and frame kind; LYNX's own self cost and the allocation call counts). A NOISE verdict
+# (scripts/paint-callgrind.sh: that view and frame kind; Taktloom's own self cost and the allocation call counts). A NOISE verdict
 # (own code moved <= 0.05 %, allocation calls equal: glibc's heap state) is listed as "NOISE (callgrind)" and passes; REAL GROWTH
 # / REAL CHANGE, pixels and missing cells stay FAIL. Needs valgrind (VG) and ~2 min per build per failing cell.
 #
-# usage: scripts/paint-gate.sh [--confirm-callgrind] <LYNX before> <LYNX after> [results dir]
+# usage: scripts/paint-gate.sh [--confirm-callgrind] <Taktloom before> <Taktloom after> [results dir]
 # env:
 #   PROJECTS="thief patience"   which projects (also: exoplanet, or a path to an .flp / .als / .lynx)
 #   RUNS=3                      runs per build and project (alternating before / after; at least 3)

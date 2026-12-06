@@ -8,6 +8,7 @@
 
 #include "core/Offline.h"
 #include "platform/Package.h"
+#include "platform/AppBrand.h"
 #include "platform/Paths.h"
 #include "ui/DialogFrame.h"
 #include "ui/I18n.h"
@@ -44,7 +45,7 @@ juce::File updateFolder()
 }
 
 // round 190nx: LYNX_OFFLINE=1 / --offline: no update check, download or going back (PRIVACY.md)
-juce::String offlineText() { return tr ("LYNX SHARE is in offline mode (LYNX_OFFLINE or --offline), so it does not connect to the internet: no update check and no update download."); }
+juce::String offlineText() { return tr ("Taktloom is in offline mode (LYNX_OFFLINE or --offline), so it does not connect to the internet: no update check and no update download."); }
 
 juce::File downloadsFolder()
 {
@@ -456,7 +457,7 @@ void check (bool manual)
             {
                 if (manual)
                     message (juce::MessageBoxIconType::InfoIcon, tr ("Check for updates"),
-                             tr ("You're up to date: LYNX SHARE {0} is the newest version.", { fromUtf8 (running.text()) }));
+                             tr ("You're up to date: Taktloom {0} is the newest version.", { fromUtf8 (running.text()) }));
                 c.sendChangeMessage();
                 return;
             }
@@ -588,7 +589,7 @@ std::uint32_t currentPid() { return (std::uint32_t) GetCurrentProcessId(); }
 std::uint32_t currentPid() { return (std::uint32_t) getpid(); }
 #endif
 
-// Windows installer build: a copy of LYNX.exe waits for this process to end, installs and restarts LYNX SHARE
+// Windows installer build: a copy of LYNX.exe waits for this process to end, installs and restarts Taktloom
 void installAndRestart (const juce::File& setup)
 {
     auto& c = controller();
@@ -731,7 +732,7 @@ void askToDeleteOldCopy()
     // (juce::String (x, 0) writes every digit: "0.000413895")
     const auto mb = (double) old.getSize() / (1024.0 * 1024.0);
     const auto megabytes = mb >= 10.0 ? juce::String (juce::roundToInt (mb)) : juce::String (mb, 1);
-    const auto text = tr ("The copy of the version before the update is still on disk:\n{0} ({1} MB)\n\nLYNX SHARE {2} runs from {3}. Delete the old copy?",
+    const auto text = tr ("The copy of the version before the update is still on disk:\n{0} ({1} MB)\n\nTaktloom {2} runs from {3}. Delete the old copy?",
                           { old.getFullPathName(), megabytes, versionText (c.release),
                             running != juce::File() ? running.getFullPathName() : juce::File::getSpecialLocation (juce::File::currentExecutableFile).getFullPathName() });
     // (the download path: the old AppImage itself, which a menu entry or a shortcut may still start)
@@ -896,7 +897,7 @@ update::Flavour flavour()
     return f;
 }
 
-bool offered() { return update::checksForUpdates (flavour()); }
+bool offered() { return ! brand::isTaktloom && update::checksForUpdates (flavour()); }
 
 bool automatic() { return loadSettings().automatic; }
 
@@ -1024,7 +1025,7 @@ void goBack()
             if (index < 0)
             {
                 message (juce::MessageBoxIconType::InfoIcon, title,
-                         tr ("No version older than LYNX SHARE {0} is available to go back to.", { fromUtf8 (running.text()) }));
+                         tr ("No version older than Taktloom {0} is available to go back to.", { fromUtf8 (running.text()) }));
                 return;
             }
             const auto older = versionText (target), now = fromUtf8 (running.text());
@@ -1038,8 +1039,8 @@ void goBack()
                                  ? tr ("Its download page opens in your browser.")
                                  : tr ("It is downloaded from GitHub and checked like an update; your project is saved first and opened again.");
             juce::AlertWindow::showOkCancelBox (
-                juce::MessageBoxIconType::QuestionIcon, tr ("Go back to LYNX SHARE {0}?", { older }),
-                tr ("LYNX SHARE {0} will be replaced by the earlier {1}. {2}\n\nProjects saved with {0} still open in {1}; LYNX SHARE says when a "
+                juce::MessageBoxIconType::QuestionIcon, tr ("Go back to Taktloom {0}?", { older }),
+                tr ("Taktloom {0} will be replaced by the earlier {1}. {2}\n\nProjects saved with {0} still open in {1}; Taktloom says when a "
                     "project comes from a newer version. The automatic check won't offer {0} again; Help > Check for updates... still does.",
                     { now, older, how }),
                 tr ("Go back"), tr ("Cancel"), nullptr, juce::ModalCallbackFunction::create ([target] (int result) {
@@ -1061,6 +1062,8 @@ void shutdown()
 
 void afterStart()
 {
+    if (brand::isTaktloom)
+        return;
     const auto folder = updateFolder();
     const auto resultFile = folder.getChildFile ("result.txt");
     if (resultFile.existsAsFile())
@@ -1108,7 +1111,7 @@ void afterStart()
         }
         else
             message (juce::MessageBoxIconType::WarningIcon, tr ("Update"),
-                     tr ("The update could not be installed ({0}). This version of LYNX SHARE is still installed; details in {1}.",
+                     tr ("The update could not be installed ({0}). This version of Taktloom is still installed; details in {1}.",
                          { detail, folder.getChildFile ("update.log").getFullPathName() }));
     }
     folder.getChildFile ("installing.txt").deleteFile();
@@ -1159,7 +1162,7 @@ bool runApplyHelper (const juce::StringArray& args)
     auto finish = [&] (bool ok, const juce::String& detail) {
         log (juce::String ("helper: ") + (ok ? "installed" : "FAILED") + (detail.isNotEmpty() ? " (" + detail + ")" : juce::String()));
         safewrite::replaceWithText (resultFile, "result=" + juce::String (ok ? "ok" : "failed") + "\ndetail=" + detail + "\n");
-        // LYNX SHARE starts again (the old one when the installation failed: it shows why)
+        // Taktloom starts again (the old one when the installation failed: it shows why)
         const auto exe = folder.getChildFile ("LYNX.exe");
         if (exe.existsAsFile())
             exe.startAsProcess (juce::File::isAbsolutePath (project) ? project.quoted() : juce::String());
@@ -1177,7 +1180,7 @@ bool runApplyHelper (const juce::StringArray& args)
             CloseHandle (process);
             if (waited == WAIT_TIMEOUT)
             {
-                finish (false, "LYNX SHARE did not close");
+                finish (false, "Taktloom did not close");
                 return true;
             }
         }
@@ -1315,7 +1318,7 @@ void UpdateBar::refresh()
     switch (c.phase)
     {
         case Phase::available:
-            text = tr ("LYNX SHARE {0} is available", { v });
+            text = tr ("Taktloom {0} is available", { v });
             notesButton.setButtonText (tr ("What's new"));
             notesButton.setVisible (true);
             updateButton.setButtonText (update::methodFor (flavour()) == update::Method::openPage ? tr ("Download...") : tr ("Update"));
@@ -1325,33 +1328,33 @@ void UpdateBar::refresh()
         case Phase::downloading:
             progress = c.progress.load();
             if (c.rollingBack) // (round 190gh)
-                text = progress >= 0.0f ? tr ("Going back to LYNX SHARE {0}: downloading... {1}%", { v, juce::String (juce::roundToInt (progress * 100.0f)) })
-                                        : tr ("Going back to LYNX SHARE {0}: downloading...", { v });
+                text = progress >= 0.0f ? tr ("Going back to Taktloom {0}: downloading... {1}%", { v, juce::String (juce::roundToInt (progress * 100.0f)) })
+                                        : tr ("Going back to Taktloom {0}: downloading...", { v });
             else
-                text = progress >= 0.0f ? tr ("Downloading LYNX SHARE {0}... {1}%", { v, juce::String (juce::roundToInt (progress * 100.0f)) })
-                                        : tr ("Downloading LYNX SHARE {0}...", { v });
+                text = progress >= 0.0f ? tr ("Downloading Taktloom {0}... {1}%", { v, juce::String (juce::roundToInt (progress * 100.0f)) })
+                                        : tr ("Downloading Taktloom {0}...", { v });
             otherButton.setButtonText (tr ("Cancel"));
             otherButton.setVisible (true);
             closeButton.setVisible (false);
             break;
         case Phase::working:
-            text = tr ("Updating the AppImage to LYNX SHARE {0}...", { v });
+            text = tr ("Updating the AppImage to Taktloom {0}...", { v });
             otherButton.setButtonText (tr ("Cancel"));
             otherButton.setVisible (true);
             closeButton.setVisible (false);
             break;
         case Phase::ready:
             if (c.rollingBack) // (round 190gh)
-                text = installer ? tr ("The earlier LYNX SHARE {0} is downloaded and ready to install", { v }) : tr ("The earlier LYNX SHARE {0} is ready", { v });
+                text = installer ? tr ("The earlier Taktloom {0} is downloaded and ready to install", { v }) : tr ("The earlier Taktloom {0} is ready", { v });
             else
-                text = installer ? tr ("LYNX SHARE {0} is downloaded and ready to install", { v }) : tr ("LYNX SHARE {0} is ready", { v });
+                text = installer ? tr ("Taktloom {0} is downloaded and ready to install", { v }) : tr ("Taktloom {0} is ready", { v });
             notesButton.setButtonText (tr ("What's new"));
             notesButton.setVisible (! c.rollingBack);
             updateButton.setButtonText (installer ? tr ("Install and restart") : tr ("Restart now"));
             updateButton.setVisible (true);
             break;
         case Phase::saved:
-            text = tr ("LYNX SHARE {0} was saved to {1}", { v, c.result.getParentDirectory().getFullPathName() });
+            text = tr ("Taktloom {0} was saved to {1}", { v, c.result.getParentDirectory().getFullPathName() });
             otherButton.setButtonText (tr ("Show in folder"));
             otherButton.setVisible (true);
             break;
@@ -1363,8 +1366,8 @@ void UpdateBar::refresh()
             otherButton.setVisible (true);
             break;
         case Phase::updated:
-            text = c.rollingBack ? tr ("LYNX SHARE went back to {0}. Help > Check for updates... offers the newer version again.", { v })
-                                 : tr ("LYNX SHARE was updated to {0}", { v });
+            text = c.rollingBack ? tr ("Taktloom went back to {0}. Help > Check for updates... offers the newer version again.", { v })
+                                 : tr ("Taktloom was updated to {0}", { v });
             notesButton.setButtonText (tr ("What's new"));
             notesButton.setVisible (! c.release.body.empty() && ! c.rollingBack);
             // round 190sr: after an AppImage update, the old copy (asks first)
@@ -1497,7 +1500,7 @@ class NotesPanel final : public juce::Component
 public:
     explicit NotesPanel (const update::Release& r) : notes (update::releaseNotes (r.body))
     {
-        title.setText (r.name.empty() ? "LYNX SHARE " + versionText (r) : fromUtf8 (r.name), juce::dontSendNotification);
+        title.setText (r.name.empty() ? "Taktloom " + versionText (r) : fromUtf8 (r.name), juce::dontSendNotification);
         ui::dialog::styleTitle (title); // (round 190oo, WG-6: the one dialog title row, centred, 44 px)
         addAndMakeVisible (title);
 
@@ -1570,7 +1573,7 @@ void showReleaseNotes()
     const auto& release = controller().release;
     juce::DialogWindow::LaunchOptions options;
     options.content.setOwned (fitContentToScreen (std::make_unique<NotesPanel> (release)).release());
-    options.dialogTitle = tr ("What's new in LYNX SHARE {0}", { versionText (release) });
+    options.dialogTitle = tr ("What's new in Taktloom {0}", { versionText (release) });
     options.dialogBackgroundColour = theme::colour::bg2;
     options.useNativeTitleBar = true;
     options.resizable = true;
@@ -1585,7 +1588,7 @@ void showReleaseNotes()
 std::unique_ptr<juce::Component> makeReleaseNotesForSnapshot()
 {
     update::Release r;
-    r.name = "LYNX SHARE 0.1.22-alpha";
+    r.name = "Taktloom 0.1.22-alpha";
     r.version = update::parseVersion ("0.1.22-alpha");
     r.body = "## New\n- **In-app updates**: a bar shows when a new version is out; *Update* installs it.\n"
              "  - Windows installer: downloads, checks and installs it, then restarts.\n- Help › Check for updates...\n\n"

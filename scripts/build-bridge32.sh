@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # Cross build of LYNX-bridge32.exe (round 176a): the 32-bit plugin bridge, Windows x86, with Zig (clang + MinGW-w64).
-# LYNX.exe (64-bit) runs every 32-bit VST2 / VST3 plugin in one of these processes (src/bridge/Bridge32Main.cpp).
+# Taktloom.exe (64-bit) runs every 32-bit VST2 / VST3 plugin in one of these processes (src/bridge/Bridge32Main.cpp).
 #
 #   scripts/build-bridge32.sh   -> $OUT/LYNX-bridge32.exe   (OUT defaults to build-win; objects in $OUT/x86)
 #
-# Called by scripts/build-windows-zig.sh after LYNX.exe (it reuses that script's patched JUCE copies, the version header
+# Called by scripts/build-windows-zig.sh after Taktloom.exe (it reuses that script's patched JUCE copies, the version header
 # and the shared object cache when it runs from there). Only the JUCE modules a plugin host needs are compiled.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -18,7 +18,7 @@ B="$OUT/x86"
 mkdir -p "$B/juce" "$B/app" "$OUT/shim"
 echo '#include <dbghelp.h>' > "$OUT/shim/Dbghelp.h"
 
-VERSION="$(sed -n 's/^project(LYNX VERSION \([0-9]*\.[0-9]*\.[0-9]*\(\.[0-9]*\)\{0,1\}\).*/\1/p' CMakeLists.txt)"
+VERSION="$(sed -n 's/^project(Taktloom VERSION \([0-9]*\.[0-9]*\.[0-9]*\(\.[0-9]*\)\{0,1\}\).*/\1/p' CMakeLists.txt)"
 MODULES=(juce_core juce_data_structures juce_events juce_graphics juce_gui_basics juce_gui_extra juce_audio_basics juce_audio_processors)
 {
     echo '#pragma once'

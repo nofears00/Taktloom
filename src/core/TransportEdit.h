@@ -213,7 +213,7 @@ inline double rollPlayRightClickTarget (bool playing, double position, double la
 // FL's Home (KeyMap "transport.toStart"): the position goes to the start of the song (Song mode) or the pattern, playing
 // or not, and becomes the mark a later Stop goes back to ("Remember seek time"), as a ruler click at the start would.
 //
-// LYNX extra (Settings › LYNX extras, off by default): REAPER's W does the same. FL gives plain W nothing in its main
+// LYNX extra (Settings › Taktloom extras, off by default): REAPER's W does the same. FL gives plain W nothing in its main
 // windows, so the key is free there; the typing keyboard keeps it while it is on (W is one of its notes), a text field
 // keeps it, and a key the user bound himself in the shortcut editor wins. The switch is kept in ui-options.txt
 // ("wToStart").

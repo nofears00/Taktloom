@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # paint-callgrind.sh (round 190tz, queue item 108): tells a paint-gate cell's growth from allocator noise. Runs one view of one
-# project under callgrind for two LYNX builds (the gate's own --paintbench, every frame kind in the gate's order, so the caches are
+# project under callgrind for two Taktloom builds (the gate's own --paintbench, every frame kind in the gate's order, so the caches are
 # in the same state), keeps the asked frame kind alone (a dump after each measure's sort), and compares the self cost per object
-# and per function plus the allocation call counts. LYNX's own code (with JUCE and HarfBuzz, linked into the binary) is
+# and per function plus the allocation call counts. Taktloom's own code (with JUCE and HarfBuzz, linked into the binary) is
 # deterministic under callgrind to a few hundred instructions; glibc's malloc internals are not (heap state: the same binary
 # against itself moved a playhead column by +0.96 %). scripts/paint-gate.sh --confirm-callgrind runs this for each failing cell.
-# usage: scripts/paint-callgrind.sh <LYNX before> <LYNX after> <thief|patience|exoplanet|file> <view> <whole|cached|column> <out dir>
+# usage: scripts/paint-callgrind.sh <Taktloom before> <Taktloom after> <thief|patience|exoplanet|file> <view> <whole|cached|column> <out dir>
 # env: DISPLAY (a private Xvfb), VG (valgrind, default `valgrind`), OWN_LIMIT=0.05 (% of own self cost),
 #      QUIETWAIT (a command run before each build's run, e.g. a wait for another job's quiet window), FL_ROOT, LIVE_DEMO
 # verdict: NOISE when the binary's own self cost moved <= OWN_LIMIT % and malloc/realloc/calloc/new counts are equal; else
@@ -37,7 +37,7 @@ python3 "$HERE/paint_cgself.py" "$O/cg-before.out.$d" "$O/cg-after.out.$d" 15 | 
 python3 - "$HERE" "$O/cg-before.out.$d" "$O/cg-after.out.$d" "${OWN_LIMIT:-0.05}" <<'PY' | tee -a "$O/diff.txt"
 import sys; sys.path.insert(0, sys.argv[1]); import paint_cgself as cgself
 a, ca, oa = cgself.parse(sys.argv[2]); b, cb, ob = cgself.parse(sys.argv[3]); lim = float(sys.argv[4])
-own = lambda s, o: sum(v for f, v in s.items() if cgself.short(o.get(f)) == 'LYNX')
+own = lambda s, o: sum(v for f, v in s.items() if cgself.short(o.get(f)) == 'Taktloom')
 oa_, ob_ = own(a, oa), own(b, ob); d = 100.0 * (ob_ - oa_) / max(1, oa_)
 same = all(ca[k] == cb[k] for k in ('malloc', 'realloc', 'calloc', 'operator new(unsigned long)', 'operator new[](unsigned long)'))
 ta, tb = sum(a.values()), sum(b.values())

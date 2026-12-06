@@ -161,12 +161,12 @@ public:
     // other tracks' rows step back under a light dark veil in the Pattern layout. Off by default since round 190ro (on in the
     // 0.1.32 rollup until then): with a track selected the veil, drawn over the cached picture every frame, cost +17.7 %
     // (Thief) / +24.5 % (Patience) a Playlist frame. A cheaper veil drawn into the cached picture, then on again, is queued
-    // for 0.1.33. Off = FL-exact. Playlist › View and Settings › LYNX extras ("dimUnselectedTracks").
+    // for 0.1.33. Off = FL-exact. Playlist › View and Settings › Taktloom extras ("dimUnselectedTracks").
     static inline bool dimUnselectedTracks = false;
     // PR #268 (round 190qm, a LYNX extra: FL 2026 greys a switched-off track's clips and header, its lane unchanged): a
     // switched-off track's whole row steps back under a dark veil in the Pattern layout. On by default in 0.1.32; off since
     // issue #360 (round 190ti): a solo switches every other track off, and their rows went almost black. Off = FL-exact.
-    // Playlist › View and Settings › LYNX extras ("darkenMutedTracks").
+    // Playlist › View and Settings › Taktloom extras ("darkenMutedTracks").
     static inline bool darkenMutedTracks = false; // (issue #360, round 190ti: off by default, FL's look)
     // Round 190rs (G-01, queue item 92), a LYNX extra on by default (text only): an unassigned track's header hint says
     // where its clips are heard ("plays Kick → insert 1 (KICK)"); off = FL's bare name ("routingHints")
@@ -331,6 +331,7 @@ public:
     // The Browser's "Send to the Playlist as an audio clip": at the playhead (song mode) or the start, on the
     // first track that is free there; an audio-clip channel of the same file is reused.
     void addAudioClipAtPlayhead (const juce::File& file);
+    bool placeCurrentPatternAtPlayhead();
 
     // For snapshots: the tool in use and a time selection over [fromBar, toBar).
     void setToolForSnapshot (EditTool tool) { tools.setTool (tool); }
@@ -661,7 +662,7 @@ public:
     void sectionsLaneChanged();    // the extra switched, a layout change: lay the lane out again
     SectionsLaneView* getSectionsLaneForSnapshot() { return sectionsLane.get(); }
     // The Chord lane (round 190pf, core/ChordLane.h): chords over the song under the ruler (under the Sections lane when it
-    // shows). A LYNX extra in every layout, off by default (Playlist menu › View, Settings › LYNX extras; the Simple ruler's
+    // shows). A LYNX extra in every layout, off by default (Playlist menu › View, Settings › Taktloom extras; the Simple ruler's
     // menu too).
     bool chordLaneShown() const;
     int chordLaneHeight() const; // 0 when hidden
@@ -731,8 +732,8 @@ private:
     void setStretchOnResize (bool on);           // the STRETCH switch (Shift+M)
     std::vector<Clip> stretchOriginals;          // the clips when a stretching resize started
     IconButton stretchButton { "stretch", Icon::stretch };
-    // Round 190jq (core/PlaylistViewOptions.h, all LYNX extras). #191: the pointer-click switch beside Stretch (shown with
-    // its Settings › LYNX extras switch); a pointer press on empty space (its release moves the song position); a double
+    // Round 190jq (core/PlaylistViewOptions.h, all Taktloom extras). #191: the pointer-click switch beside Stretch (shown with
+    // its Settings › Taktloom extras switch); a pointer press on empty space (its release moves the song position); a double
     // click that placed a clip (its double-click action, opening the clip, is skipped).
     IconButton pointerButton { "pointerClick", Icon::pointer };
     bool pointerPress = false, placedByDoubleClick = false;
@@ -945,6 +946,7 @@ private:
     int clipAt (int x, int y, bool& onRightEdge) const;
     int clipAt (int x, int y, bool& onRightEdge, bool& onLeftEdge) const;
     Clip makeBrushClip (int track, std::int64_t start) const; // what a click on empty space places
+    void dropFromPickerAt (ClipKind kind, const std::vector<int>& entries, int track, std::int64_t start, bool shift);
     Clip makeSourceClip (ClipKind kind, int index, int track, std::int64_t start) const; // a Picker entry's plain clip
     // FL's Slice (round 190st, live check raw/g-s*): a plain drag cuts every track from the press's to the pointer's at the
     // pointer's x; `slanted` (Shift held, as FL) cuts each track where the line from the press point passes its middle
@@ -1114,7 +1116,7 @@ public:
     static const trackclips::Carried& copiedPatterns() noexcept { return clipboardPatterns; }
     static std::uint64_t copiedStamp() noexcept { return clipboardStamp; }
     // issue #232 stage 2 (round 190nz, ui/WindowClipboard.h): the clipboard's clips, with what they play, on the system
-    // clipboard for another LYNX SHARE window (the clip grid's copies too); and whether a paste has something (this
+    // clipboard for another Taktloom window (the clip grid's copies too); and whether a paste has something (this
     // window's copy or another window's)
     static void publishCopiedClips (AudioEngine& engine);
     static bool canPasteClips();
@@ -1419,7 +1421,7 @@ private:
     gesture::MuteSweep muteSweep;        // the mute drag takes its target (mute / unmute) from the first clip crossed
     // inline automation editing: points of automation clips are dragged, added on the curve, deleted by right-click
     int autoClip = -1, autoPoint = -1;
-    // Issue #207 (round 190lw, LYNX extras; core/AutoPointEdit.h). One curve's points selected together — an automation
+    // Issue #207 (round 190lw, Taktloom extras; core/AutoPointEdit.h). One curve's points selected together — an automation
     // clip's, an audio clip's envelope lane's or an automation lane's: the Select tool's rubber band
     // selects them; a drag on a selected point moves the group; Delete deletes them, Ctrl+C / Ctrl+X copy /
     // cut, Ctrl+V pastes at the mouse on a curve; Esc or a click elsewhere drops the selection. In the Clip-launch layout a
@@ -1458,7 +1460,7 @@ private:
     bool pointKeyPressed (const juce::KeyPress& key);             // true: handled
     // round 190pa (research190oe P14, core/RangeEdit.h; PlaylistRange190pa.inc): a range on chosen tracks (REAPER's razor
     // edit). A plain drag on empty space draws it in the Clip-launch Arrangement (Live's time selection, rollup 0.1.31 step 7);
-    // Ctrl+Alt+drag in the Pattern layout with Settings › LYNX extras "Range edits on chosen tracks"; a drag inside it moves its content, Delete / Ctrl+X / C / V / B / D / E act on it,
+    // Ctrl+Alt+drag in the Pattern layout with Settings › Taktloom extras "Range edits on chosen tracks"; a drag inside it moves its content, Delete / Ctrl+X / C / V / B / D / E act on it,
     // a right-click opens its menu, Esc or a press elsewhere clears it. Song::trackRange holds it.
 public:
     enum class RangeCommand { cut, copy, paste, clear, duplicate, split, render, deselect };

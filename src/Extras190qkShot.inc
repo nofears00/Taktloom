@@ -1,5 +1,5 @@
-    // --extras190qkshot <prefix> (round 190qk, the owner's policy of 11-23: LYNX extras that only change the look are on by
-    // default): off screen at 100 % and @150 — Settings › LYNX extras with its "FL-exact" and "Recommended" buttons (and
+    // --extras190qkshot <prefix> (round 190qk, the owner's policy of 11-23: Taktloom extras that only change the look are on by
+    // default): off screen at 100 % and @150 — Settings › Taktloom extras with its "FL-exact" and "Recommended" buttons (and
     // after each), the value pill beside the mouse over a Mixer fader (general.hoverValues, which stays off), and linked track headers with
     // their effects column on (the new default) and off (playlist.trackInserts). <prefix>-checks.txt lists the checks
     // (result=OK / FAIL). Included in the app class of Main.cpp.
@@ -34,7 +34,7 @@
             }
         };
 
-        // --- 1. the defaults, then Settings › LYNX extras and its two buttons ---------------------------------------------
+        // --- 1. the defaults, then Settings › Taktloom extras and its two buttons ---------------------------------------------
         {
             const auto on = [&engine] (const char* id) { return lynxExtraOn (engine, {}, id); };
             check ("new profile: the visual extras are on (chord highlight, inserts column, project name, Live scale); shade and hover values off",

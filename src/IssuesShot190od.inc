@@ -309,12 +309,12 @@
             if (auto* on = findId (*panel, "autoLook.on"))
             {
                 auto* editor = on->getParentComponent();
-                check ("#239 Settings > LYNX extras: the rules editor shows the three rules",
+                check ("#239 Settings > Taktloom extras: the rules editor shows the three rules",
                        dynamic_cast<AutoLookEditor*> (editor) != nullptr && dynamic_cast<AutoLookEditor*> (editor)->rowCount() == 3);
                 write (*editor->getParentComponent(), editor->getBoundsInParent().expanded (0, 40), "239-extras-rules");
             }
             else
-                check ("#239 Settings > LYNX extras: the rules editor", false);
+                check ("#239 Settings > Taktloom extras: the rules editor", false);
             autolook::current() = saved;
         }
 

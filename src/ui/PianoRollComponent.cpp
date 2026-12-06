@@ -6329,7 +6329,7 @@ bool PianoRollComponent::runAction (const std::string& id)
             EditorGlobals::get().onOptionsChanged();
         repaint();
     }
-    else if (is ("pianoRoll.stackedLanes")) // round 190on (P10): Settings › LYNX extras, the View menu
+    else if (is ("pianoRoll.stackedLanes")) // round 190on (P10): Settings › Taktloom extras, the View menu
     {
         stackedLanesExtra = ! stackedLanesExtra;
         if (EditorGlobals::get().onOptionsChanged)
@@ -6805,7 +6805,7 @@ void PianoRollComponent::copySelection()
     publishNotes();
 }
 
-// issue #232 stage 2 (round 190nz): the note clipboard also on the system clipboard, for another LYNX SHARE window
+// issue #232 stage 2 (round 190nz): the note clipboard also on the system clipboard, for another Taktloom window
 void PianoRollComponent::publishNotes()
 {
     if (! windowclip::enabled() || clipboard.empty())
@@ -6848,7 +6848,7 @@ void PianoRollComponent::copyGhostNotes()
 void PianoRollComponent::paste()
 {
     const AudioEngine::NamedEdit named (engine, undonames::Action::notePaste); // (round 190td: "piano roll paste", capture F5)
-    // issue #232 (round 190nz): notes copied in another LYNX SHARE window paste here, on the channel being edited
+    // issue #232 (round 190nz): notes copied in another Taktloom window paste here, on the channel being edited
     auto incoming = windowclip::incoming (crossclipboard::Kind::notes);
     if (incoming && ! incoming->notes.empty())
         clipboard = incoming->notes;

@@ -26,7 +26,7 @@
             const auto plain = themeui::fromJson (themeui::toJson (start));
             check ("a theme saved without it (every older .lynxtheme) reads as the default look", plain.has_value() && ! plain->soft && ! themeui::toJson (start).contains ("look"));
         }
-        check ("Settings > LYNX extras lists the Soft look once",
+        check ("Settings > Taktloom extras lists the Soft look once",
                std::count_if (std::begin (extras::items), std::end (extras::items), [] (const extras::Item& i) { return i.id == "theme.softLook"; }) == 1);
 
         {

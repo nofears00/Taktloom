@@ -10,6 +10,7 @@
 #include "core/WindowFit.h"
 
 #include "ui/LogoData.h"
+#include "TaktloomIcon.h"
 #include "ui/Theme.h"
 #include "ui/ImageCaches.h"
 #include "platform/Paths.h"
@@ -326,32 +327,32 @@ void removeDialogTextFocus()
 
 juce::Image logoImage()
 {
-    return juce::ImageCache::getFromMemory (logo::png512, (int) sizeof (logo::png512));
+    return juce::ImageCache::getFromMemory (ui::taktloomIcon::png, (int) sizeof (ui::taktloomIcon::png));
 }
 
 juce::Image decodeLogoImage()
 {
-    return juce::ImageFileFormat::loadFrom (logo::png512, sizeof (logo::png512));
+    return juce::ImageFileFormat::loadFrom (ui::taktloomIcon::png, sizeof (ui::taktloomIcon::png));
 }
 
 juce::Image logoSmallImage()
 {
-    return juce::ImageCache::getFromMemory (logo::pngSmall, (int) sizeof (logo::pngSmall));
+    return logoImage();
 }
 
 juce::Image logoTinyImage()
 {
-    return juce::ImageCache::getFromMemory (logo::pngTiny, (int) sizeof (logo::pngTiny));
+    return logoImage();
 }
 
 juce::Image logoMarkImage()
 {
-    return juce::ImageCache::getFromMemory (logo::markPng512, (int) sizeof (logo::markPng512));
+    return logoImage();
 }
 
 juce::Image logoMarkSmallImage()
 {
-    return juce::ImageCache::getFromMemory (logo::markSmall, (int) sizeof (logo::markSmall));
+    return logoImage();
 }
 
 LogoDisc logoDisc()
@@ -367,7 +368,7 @@ juce::Image logoAt (int px)
     auto& img = cache[px];
     if (img.isNull())
     {
-        img = px <= 20 ? logoTinyImage() : px <= 32 ? logoSmallImage() : logoImage();
+        img = logoImage();
         while (img.getWidth() / 2 >= px)
             img = img.rescaled (img.getWidth() / 2, img.getHeight() / 2, juce::Graphics::highResamplingQuality);
         if (img.getWidth() != px)

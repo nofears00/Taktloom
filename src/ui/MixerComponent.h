@@ -30,7 +30,7 @@ const std::vector<EffectKind>& addableEffects();
 // added here, its menu name ("(beta)", "(requires FL Studio)") and a new slot (nullopt = not available here)
 bool addableEffectAvailable (EffectKind kind);
 // One of FL Studio's own effects (by its FL name, even when LYNX made it): the plugin menus file it under FL's category
-// (round 170b); LYNX's own effects go under "LYNX SHARE".
+// (round 170b); LYNX's own effects go under "Taktloom".
 bool isFlEffect (EffectKind kind);
 juce::String addableEffectName (EffectKind kind);
 std::optional<EffectSlot> newAddableEffect (EffectKind kind, double bpm = 120.0);
@@ -99,7 +99,7 @@ extern std::function<void (bool)> setShowUsedOnly;
 extern std::function<void (bool)> setShowLoudness;
 // Shows or hides the insert effects list on the strips (issue #154 part 2, round 190io).
 extern std::function<void (bool)> setShowStripInserts;
-// Shows or hides the peak values / correlation bars under the meters (round 190qh; Settings › LYNX extras, rollup 0.1.32).
+// Shows or hides the peak values / correlation bars under the meters (round 190qh; Settings › Taktloom extras, rollup 0.1.32).
 extern std::function<void (bool)> setShowPeakValues, setShowCorrelation;
 // Opens the Export window for these inserts only (FL's "Render armed / selected tracks to wave file(s)"; the main
 // window sets it, with the project's folder and name). `done` (optional) runs once the files are written.
@@ -216,7 +216,7 @@ public:
     // (LUFS) and the true peak (dBTP) of the Master's output, and a Reset button (core/MasterLoudness.h).
     static inline bool showLoudness = false;
     void setShowLoudness (bool on);
-    // Round 190qh (LYNX extras, off by default: on in rollup 0.1.32 steps 2-4, off again since round 190ro — together
+    // Round 190qh (Taktloom extras, off by default: on in rollup 0.1.32 steps 2-4, off again since round 190ro — together
     // they make every strip's fader and meter 19 px shorter, so FL's 0 dB spot and dB per pixel move, and the bars cost
     // +1.6 % a playhead column; ui-options.txt "mixerPeakValues" / "mixerCorrelation"): View › "Peak
     // values under meters" (D2-VF5: each strip's highest peak since a reset, in dBFS, in a box under its meter; a click
@@ -231,7 +231,7 @@ public:
     // Round 190qh (D2-MX2): every meter's clip latch and peak hold (and the peak values) back to nothing (Alt+click on a
     // meter, the Mixer menu's View)
     void resetAllMeters();
-    // Round 190qh (D2-MX1, D2-MX8; LYNX extras): Studio One's "un-solo all / restore", "un-mute all / restore", and the
+    // Round 190qh (D2-MX1, D2-MX8; Taktloom extras): Studio One's "un-solo all / restore", "un-mute all / restore", and the
     // selected insert's input monitoring on / off (the key map's mixer.unsoloAll / unmuteAll / inputMonitoring and the
     // title bar's S / M chips). The memories last for the session.
     static inline mixerops::SwitchMemory soloMemory, muteMemory;

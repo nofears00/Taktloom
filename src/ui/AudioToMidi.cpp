@@ -37,7 +37,7 @@ juce::String runtimeLoadError()
 
 bool loadRuntime (onnx::Runtime& runtime, juce::String& error)
 {
-    return runtime.load (error, tr ("Converting to MIDI needs ONNX Runtime ({0}), which comes with LYNX SHARE's installer and zip, but it is missing next to the program. Install LYNX SHARE with the installer, or unpack the whole zip."),
+    return runtime.load (error, tr ("Converting to MIDI needs ONNX Runtime ({0}), which comes with Taktloom's installer and zip, but it is missing next to the program. Install Taktloom with the installer, or unpack the whole zip."),
                          runtimeLoadError());
 }
 

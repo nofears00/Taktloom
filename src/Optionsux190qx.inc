@@ -1,6 +1,6 @@
     // Round 190qx (the owner's "make the options easy", 11-24): --selftest item optionsux190qx and --optionsux190qxshot
     // <prefix>. Included in the app class of Main.cpp.
-    //  - the LYNX extras page grouped by area (each area once, in extras::sectionOrder), FL-exact / Recommended in its fixed top
+    //  - the Taktloom extras page grouped by area (each area once, in extras::sectionOrder), FL-exact / Recommended in its fixed top
     //  - every Settings option indexed for the command palette, each found by the Settings search on its page
     //  - every switch and box of the Settings pages has a tooltip (a one-line explanation)
     //  - "Reset this page": what each page resets and keeps, and its Undo; no reset on Files / Project / Info
@@ -185,7 +185,7 @@
             general = {};
             general.language = "en";
             tips = true;
-            // the LYNX extras page = Recommended
+            // the Taktloom extras page = Recommended
             setLynxExtra (engine, hooks, "playlist.sectionsLane", true, false);
             settingsShowPageForSnapshot (*panel, SettingsPage::extras);
             if (! settingsResetForSnapshot (*panel) || lynxExtraOn (engine, hooks, "playlist.sectionsLane") != extras::defaultOn ("playlist.sectionsLane"))
@@ -234,7 +234,7 @@
             settingsShowPageForSnapshot (*panel, SettingsPage::link);
             if (! settingsResetForSnapshot (*panel, false))
                 fail ("Link: the first click does not ask");
-            note ("Reset this page: General, Audio, MIDI, Theme, LYNX extras (+ Undo); none on Files, Project, Info");
+            note ("Reset this page: General, Audio, MIDI, Theme, Taktloom extras (+ Undo); none on Files, Project, Info");
         }
 
         // 5. the window tips
@@ -410,7 +410,7 @@
                                            tr ("It isn't installed on this computer, or it hasn't been scanned yet. Its slot stays as it is in the project."),
                                            tr ("Plugin manager..."), [] {}, 0, {} });
             both (*a, a->getLocalBounds(), "notice-plugin");
-            auto b = ui::makeNoticeCard ({ ui::Notice::Kind::done, tr ("Saved a copy for LYNX SHARE {0}", { "0.1.31" }), "Night Drive.lynx", tr ("Show in folder"), [] {}, 0, {} });
+            auto b = ui::makeNoticeCard ({ ui::Notice::Kind::done, tr ("Saved a copy for Taktloom {0}", { "0.1.31" }), "Night Drive.lynx", tr ("Show in folder"), [] {}, 0, {} });
             both (*b, b->getLocalBounds(), "notice-savedcopy");
             auto c = ui::makeNoticeCard ({ ui::Notice::Kind::info, tr ("New: every window's menu has How to use this..., and Settings has Reset this page"),
                                            tr ("The ? palette finds any setting too: type a few words, Enter shows it in Settings."), tr ("How to use Settings"), [] {}, 0, {} });

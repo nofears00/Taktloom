@@ -1,4 +1,4 @@
-    // --extras190roshot <prefix> (round 190ro, LYNX extras review 2, the owner's decisions of 11-26): off screen, at 100 % and
+    // --extras190roshot <prefix> (round 190ro, Taktloom extras review 2, the owner's decisions of 11-26): off screen, at 100 % and
     // @150, and the checks behind the round's three default changes. <prefix>-checks.txt lists them (result=OK / FAIL).
     // An empty prefix writes no picture (--selftest item "extras190ro"). Included in the app class of Main.cpp.
     //   ON-1  "The clip gain handle stays in view" on: with the clip's middle out of view the half circle sits in the middle
@@ -300,7 +300,7 @@
             if (intro != nullptr)
                 both (*page, juce::Rectangle<int> (0, 0, page->getWidth(), intro->getBottom() + 90), "page-intro");
             // the first start's card for FL users names the page, on its one line
-            const auto line = tr ("Works like FL Studio. LYNX's additions: Options › LYNX extras.");
+            const auto line = tr ("Works like FL Studio. LYNX's additions: Options › Taktloom extras.");
             const auto lineWidth = juce::GlyphArrangement::getStringWidth (theme::font (theme::type::body), line);
             check ("the FL card's line fits its one line (" + juce::String (lineWidth, 0) + " px of " + juce::String ((onboardui::Next3Card::width - 36) / 0.85, 0) + ")",
                    lineWidth <= (float) (onboardui::Next3Card::width - 36) / 0.85f);

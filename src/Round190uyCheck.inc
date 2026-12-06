@@ -1,6 +1,6 @@
     // Round 190uy (0.1.33 release, from round 190ux's VERIFY): a 0.1.32 copy still joins a 0.1.33 Online session (protocol 4)
     // but plays an insert whose effects are switched off with its effects on, shows no pinned tracks or notes, and as the
-    // host puts a 0.1.33 guest's back; nobody was told. Round 190rj's host notice ("{0} uses LYNX SHARE {1}: update it...")
+    // host puts a 0.1.33 guest's back; nobody was told. Round 190rj's host notice ("{0} uses Taktloom {1}: update it...")
     // now names those items for a guest before 0.1.33 (with the tempo and project settings for one before 0.1.32), and a
     // 0.1.33 guest of an older host is told to ask the host to update; the host's version is the "savedBy" stamp at the
     // head of the snapshot's song (no protocol change, both directions still join).
@@ -49,9 +49,9 @@
         }
         check ("an unstamped song: no notice", live::savedByOf (ProjectFile::toJson (song, false).substring (0, 1024).toStdString()).empty());
         // 3. the notices in every language
-        const char* const hostItems = "{0} uses LYNX SHARE {1}: update it so the Mixer's effects switches, pinned tracks and notes stay in sync";
-        const char* const hostBoth = "{0} uses LYNX SHARE {1}: update it so the tempo, project settings, the Mixer's effects switches, pinned tracks and notes stay in sync";
-        const char* const guestItems = "The host uses LYNX SHARE {0}: ask the host to update it so the Mixer's effects switches, pinned tracks and notes stay in sync";
+        const char* const hostItems = "{0} uses Taktloom {1}: update it so the Mixer's effects switches, pinned tracks and notes stay in sync";
+        const char* const hostBoth = "{0} uses Taktloom {1}: update it so the tempo, project settings, the Mixer's effects switches, pinned tracks and notes stay in sync";
+        const char* const guestItems = "The host uses Taktloom {0}: ask the host to update it so the Mixer's effects switches, pinned tracks and notes stay in sync";
         const auto languageWas = i18n::current();
         int languages = 0;
         juce::StringArray untranslated;
@@ -71,8 +71,8 @@
         i18n::apply ("en");
         check ("the three notices translated in " + juce::String (languages) + " languages", languages == 14 && untranslated.isEmpty(), untranslated.joinIntoString (", "));
         const auto shown = tr (guestItems, { "0.1.32" });
-        check ("guest notice in English", shown == "The host uses LYNX SHARE 0.1.32: ask the host to update it so the Mixer's effects switches, pinned tracks and notes stay in sync", shown);
-        check ("host notice in English", tr (hostItems, { "Ana", "0.1.32" }).startsWith ("Ana uses LYNX SHARE 0.1.32: update it so the Mixer's"));
+        check ("guest notice in English", shown == "The host uses Taktloom 0.1.32: ask the host to update it so the Mixer's effects switches, pinned tracks and notes stay in sync", shown);
+        check ("host notice in English", tr (hostItems, { "Ana", "0.1.32" }).startsWith ("Ana uses Taktloom 0.1.32: update it so the Mixer's"));
         i18n::apply (languageWas);
 
         // 4. issue #396 (ycollet): Helix's channel window, LYNX's look, opened off-screen (as the LV2 manifest helper opens

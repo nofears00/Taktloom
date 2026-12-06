@@ -1,7 +1,7 @@
 #pragma once
 
 // Warp from the Playlist (round 190gi, slice B6 of /mnt/e/lynx-work/pain190gc/REPORT.md; complaint #7: "no audio warping
-// in the Playlist"). LYNX's own: FL 2026 warps in Newtime / its audio editor only. The audio clip menu's LYNX extras
+// in the Playlist"). LYNX's own: FL 2026 warps in Newtime / its audio editor only. The audio clip menu's Taktloom extras
 // "Auto-warp" and "Quantize audio" run the audio editor's own commands (ui/AudioEditor: autoWarp, quantizeWarp) on the
 // clicked clip; on a clip that has warp markers a double-click on its flag strip adds one, and Alt + drag near a marker's
 // line anywhere on the clip moves it (ui/PlaylistComponent; Alt + double-click stays the clip's Properties, round 153).

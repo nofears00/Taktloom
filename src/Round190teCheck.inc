@@ -347,7 +347,7 @@
                 {
                     host.taking.drops = host.refusing.drops = 0;
                     auto r = runDrag (path (host.taking), style);
-                    check (juce::String ("58 ") + name + ": a drop LYNX takes finishes as accepted, action copy",
+                    check (juce::String ("58 ") + name + ": a drop Taktloom takes finishes as accepted, action copy",
                            r.ran && host.taking.drops == 1 && host.taking.files.size() == 1 && host.taking.files[0].endsWith ("loop 58.wav")
                                && r.finishedFromTarget == 1 && (r.finishedFlags & 1) == 1 && (unsigned long) r.finishedAction == copyAtom,
                            describe (r));

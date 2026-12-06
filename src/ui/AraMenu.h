@@ -1,6 +1,6 @@
 #pragma once
 
-// ARA 2 in the Playlist (round 190kx, engine/AraHost.h): the audio clip menu's "Edit in ARA plugin" submenu (LYNX extras
+// ARA 2 in the Playlist (round 190kx, engine/AraHost.h): the audio clip menu's "Edit in ARA plugin" submenu (Taktloom extras
 // column: FL Studio 2026 has no ARA) and the plugin's editor window for a clip.
 
 #include <cstdint>

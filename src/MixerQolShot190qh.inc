@@ -1,5 +1,5 @@
     // --mixerqolshot190qh <prefix> [project.flp] (round 190qh, research190qa R5 "Mixer QoL"), offscreen: the Mixer with the
-    // LYNX extras on (peak values under the meters, correlation bars), the title bar's S / M chips lit and in their restore
+    // Taktloom extras on (peak values under the meters, correlation bars), the title bar's S / M chips lit and in their restore
     // look, and the gestures through real mouse events: Alt+click on a meter clears every clip light, a click on a peak
     // value box resets it, a switch or a slot LED on a strip of a multi-selection acts on every selected strip, the chips
     // clear and restore, the input monitoring action. Also Options › Theme with the meter thresholds. <prefix>-checks.txt

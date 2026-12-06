@@ -21,7 +21,7 @@ struct PaletteItem
 };
 
 // #228 (round 190nq), a LYNX extra: the action search ("?"). Round 190on (research190oe P2): the command palette — the same
-// box over the main window, with the key map's actions, the main menus' items, the LYNX extras' switches, the Settings
+// box over the main window, with the key map's actions, the main menus' items, the Taktloom extras' switches, the Settings
 // pages and the recent projects, each with its place and its keys. Up / Down pick, Enter or a double click runs it, Esc
 // or a click beside the box closes it (issue #387, round 190ur: Esc wherever the keys are; a click on the box's edge gives
 // them back to its text box).

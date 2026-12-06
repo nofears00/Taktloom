@@ -1,11 +1,11 @@
 #pragma once
 
-// Round 190qk (owner's policy, 2026-11-23): which LYNX extras (core/LynxExtras.h) are on by default, and how an existing
+// Round 190qk (owner's policy, 2026-11-23): which Taktloom extras (core/LynxExtras.h) are on by default, and how an existing
 // profile follows a new default.
 //
 // The policy: an extra may be on by default when it is visual or pure QoL, does not change what FL users' keys, clicks
 // or gestures do, and does not change saved files, .flp / .als / .dawproject round-trips or sound. Every extra keeps its
-// switch in Settings › LYNX extras, and the page's "FL-exact" button turns every extra off (the ones FL Studio itself
+// switch in Settings › Taktloom extras, and the page's "FL-exact" button turns every extra off (the ones FL Studio itself
 // does stay on: Esc closes the focused window, the start page).
 //
 // Existing profiles: an extra the user never set follows the default of the LYNX that runs; one the user set keeps the

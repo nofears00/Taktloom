@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Cross build of LYNX.exe (Windows x64) from Linux/WSL using Zig (clang + MinGW-w64).
+# Cross build of Taktloom.exe (Windows x64) from Linux/WSL using Zig (clang + MinGW-w64).
 # Needs neither Visual Studio nor CMake. The official build is still CMakeLists.txt.
 #
 # Variables: ZIG (path to zig), JUCE_DIR (JUCE 8 checkout), OUT (output folder), JOBS
@@ -12,8 +12,8 @@ OUT="${OUT:-build-win}"
 JOBS="${JOBS:-$(nproc)}"
 TARGET=x86_64-windows-gnu
 
-# Single version source: project(LYNX VERSION x.y.z[.r]) in CMakeLists.txt (r: a hotfix, e.g. 0.1.31.1)
-VERSION="$(sed -n 's/^project(LYNX VERSION \([0-9]*\.[0-9]*\.[0-9]*\(\.[0-9]*\)\{0,1\}\).*/\1/p' CMakeLists.txt)"
+# Single version source: project(Taktloom VERSION x.y.z[.r]) in CMakeLists.txt (r: a hotfix, e.g. 0.1.31.1)
+VERSION="$(sed -n 's/^project(Taktloom VERSION \([0-9]*\.[0-9]*\.[0-9]*\(\.[0-9]*\)\{0,1\}\).*/\1/p' CMakeLists.txt)"
 [[ -n "$VERSION" ]] || { echo "could not read the version from CMakeLists.txt" >&2; exit 1; }
 
 mkdir -p "$OUT/juce" "$OUT/app" "$OUT/shim"
@@ -39,7 +39,7 @@ MODULES=(juce_core juce_data_structures juce_events juce_graphics juce_gui_basic
     echo '#define JUCE_PLUGINHOST_ARA 1' # ARA 2 hosting (round 190kx; Celemony's ARA SDK headers in third_party/ara)
     echo '#define JUCE_ASIO 1'
     echo '#define JUCE_USE_MP3AUDIOFORMAT 0' # MP3: src/engine/Mp3Format (minimp3), round 157b
-    echo '#define JUCE_APPLICATION_NAME_STRING "LYNX"'
+    echo '#define JUCE_APPLICATION_NAME_STRING "Taktloom"'
     echo "#define JUCE_APPLICATION_VERSION_STRING \"$VERSION\""
     for m in "${MODULES[@]}"; do echo "#define JUCE_MODULE_AVAILABLE_$m 1"; done
 } > "$OUT/JuceConfig.h.new"
@@ -47,10 +47,10 @@ MODULES=(juce_core juce_data_structures juce_events juce_graphics juce_gui_basic
 cmp -s "$OUT/JuceConfig.h.new" "$OUT/JuceConfig.h" 2>/dev/null && rm "$OUT/JuceConfig.h.new" || mv "$OUT/JuceConfig.h.new" "$OUT/JuceConfig.h"
 
 # Release optimisation (round toolchain190gt; numbers in docs/PLATFORMS.md "Release optimisation"):
-#  LYNX_WIN_OPT  the optimisation flags of LYNX's and JUCE's C++, default -O2. (zig gives -O3 the same code as -O2; a
+#  LYNX_WIN_OPT  the optimisation flags of Taktloom's and JUCE's C++, default -O2. (zig gives -O3 the same code as -O2; a
 #                real -O3 is "-O2 -Xclang -O3". -fno-math-errno gained nothing on Windows (-3..0 %) and on MinGW
 #                it turns sin + cos of one value into a call of the C runtime's sincos. )
-#  LYNX_WIN_LTO  thin = ThinLTO for LYNX's own objects (JUCE's modules stay out), default 0: measured on Windows it gained
+#  LYNX_WIN_LTO  thin = ThinLTO for Taktloom's own objects (JUCE's modules stay out), default 0: measured on Windows it gained
 #                0-14 % (streaming most) but made the FL Harmless engine 1.5x slower (fixed by keeping Harmless.cpp
 #                out of it), for a 15-25 minute link. Default off (local and round builds); the release (release.yml,
 #                round 190kz) builds with LYNX_WIN_OPT="-O2 -Xclang -O3" LYNX_WIN_LTO=thin: about 8 more minutes on
@@ -168,13 +168,13 @@ export ZIG OUT JUCE_DIR TARGET GUI_BASICS_SRC AUDIO_PROCESSORS_SRC GRAPHICS_SRC 
 export -f cached cached_pp
 mkdir -p "$OBJ_CACHE" && find "$OBJ_CACHE" -maxdepth 1 -type f -mtime +10 -delete 2>/dev/null || true
 export COMMON_STR="${COMMON[*]}"
-# JUCE's modules without LTO (round toolchain190gt): LYNX's audio code is in LYNX's own objects, and the big unity modules
+# JUCE's modules without LTO (round toolchain190gt): Taktloom's audio code is in Taktloom's own objects, and the big unity modules
 # made the ThinLTO link several times longer for UI code
 JUCE_COMMON=(); for a in "${COMMON[@]}"; do [[ "$a" == -flto* ]] || JUCE_COMMON+=("$a"); done
 export JUCE_COMMON_STR="${JUCE_COMMON[*]}"
 export NOLTO_COMMON_STR="$JUCE_COMMON_STR"
-# LYNX_WIN_LTO_SKIP: LYNX sources compiled outside ThinLTO (plain objects in the same link), space-separated.
-# LYNX_WIN_LTO_SCOPE: all = every LYNX source in ThinLTO; core = only the engine's (src/core, src/flp: the audio code),
+# LYNX_WIN_LTO_SKIP: Taktloom sources compiled outside ThinLTO (plain objects in the same link), space-separated.
+# LYNX_WIN_LTO_SCOPE: all = every Taktloom source in ThinLTO; core = only the engine's (src/core, src/flp: the audio code),
 # the UI and the rest as plain objects: the link's LTO back end then has about half the code to optimise.
 export LYNX_WIN_LTO_SKIP="${LYNX_WIN_LTO_SKIP-src/core/Harmless.cpp}"
 export LYNX_WIN_LTO_SCOPE="${LYNX_WIN_LTO_SCOPE:-all}"
@@ -261,21 +261,21 @@ APP_SOURCES+=(src/core/ThreeOsc.cpp)
 # FL Studio Mobile's GMSynth (round 190ab)
 APP_SOURCES+=(src/core/GmsMobile.cpp)
 APP_SOURCES+=(src/core/PocketSuperSaw.cpp)
-# Tetra: LYNX's own FM synth and the import of Live's Operator onto it (round 190hs)
+# Tetra: Taktloom's own FM synth and the import of Live's Operator onto it (round 190hs)
 APP_SOURCES+=(src/core/FmSynth.cpp src/core/AlsDevicesFm.cpp)
-# LYNX Model: LYNX's own physical-modelling instrument, mallets on a modal core (round 190ni)
+# Taktloom Model: Taktloom's own physical-modelling instrument, mallets on a modal core (round 190ni)
 APP_SOURCES+=(src/core/physmod/ModalBank.cpp src/core/physmod/LynxModel.cpp src/core/LynxModelBank.cpp)
 # Track clips: "Clips own their notes" on FL's instrument tracks (round 190ne)
 APP_SOURCES+=(src/core/TrackClips.cpp)
 # The tracker editor and the module import (round 190nw)
 APP_SOURCES+=(src/core/TrackerGrid.cpp src/core/ModuleImport.cpp src/ui/TrackerComponent.cpp)
-# Copy and paste between LYNX SHARE windows, the Window menu and the audio device hand-over (round 190nz, #232 stage 2)
+# Copy and paste between Taktloom windows, the Window menu and the audio device hand-over (round 190nz, #232 stage 2)
 APP_SOURCES+=(src/core/CrossPaste.cpp src/engine/CrossClipboard.cpp src/ui/WindowClipboard.cpp src/ui/LynxWindows.cpp src/ui/WindowAudio.cpp)
 # Track versions and the import of tracks from another project (round 190pe, research190oe P20 / P11)
 APP_SOURCES+=(src/core/TrackVersions.cpp src/core/TrackImport.cpp src/ui/TrackImportDialog.cpp)
 # Automatic colours and icons by name (round 190od, #239)
 APP_SOURCES+=(src/ui/AutoLookEditor.cpp)
-# Helix: LYNX's own wavetable synth and the import of Live's Wavetable onto it (round 190ja)
+# Helix: Taktloom's own wavetable synth and the import of Live's Wavetable onto it (round 190ja)
 APP_SOURCES+=(src/core/WavetableSynth.cpp src/core/WavetableTables.cpp src/core/WavetableUser.cpp src/core/AlsDevicesWt.cpp)
 # Braid (Live's Meld) and the spectral effects' import, round 190ko
 APP_SOURCES+=(src/core/Braid.cpp src/core/BraidParams.cpp src/core/AlsDevicesLot6.cpp)
@@ -302,7 +302,7 @@ APP_SOURCES+=(src/engine/RenderAgainTest.cpp) # round 190ou: offline renders mad
 APP_SOURCES+=(src/engine/Determinism190poTest.cpp) # round 190po: one render on any threads (--determinismtest190po, --selftest)
 APP_SOURCES+=(src/ui/ModRing.cpp src/engine/Modulators190oxTest.cpp) # round 190ox: modulation rings, --selftest modulators190ox (rollup 0.1.31 step 6)
 APP_SOURCES+=(src/engine/HostingTests.cpp) # (round 190jg: --sandboxgrouptest, --sandboxbench, --clapext, --automationtimingtest)
-# LYNX substitutes for missing third-party plugins (round 98)
+# Taktloom substitutes for missing third-party plugins (round 98)
 APP_SOURCES+=(src/core/PluginSubstitutes.cpp)
 # settings pages (General/Audio/MIDI), plugin manager, shortcut manager (round 82)
 APP_SOURCES+=(src/core/ThemePalette.cpp src/ui/ThemeSettings.cpp src/ui/ColourPicker.cpp src/ui/TrackIcons.cpp)
@@ -316,14 +316,14 @@ APP_SOURCES+=(src/core/ExportBundle.cpp src/ui/OtherAppsExport.cpp) # Simple wor
 APP_SOURCES+=(src/ui/LyricsPanel.cpp src/ui/ReferenceMatchPanel.cpp src/ui/StartFromPanel.cpp) # lyrics, reference match, start from (round 190ch)
 APP_SOURCES+=(src/ui/NotesPanel.cpp) # the Notes window (round 190tj, issue #358)
 APP_SOURCES+=(src/ui/FirstSongTour.cpp) # the Simple workflow's Welcome screen and first-song tour (round 190dv)
-APP_SOURCES+=(src/ui/SupportLynx.cpp) # Help › Support LYNX SHARE..., the About button and the start-up support note (round 190fq)
+APP_SOURCES+=(src/ui/SupportLynx.cpp) # Help › Support Taktloom..., the About button and the start-up support note (round 190fq)
 APP_SOURCES+=(src/core/Preferences.cpp src/core/MidiSync.cpp src/engine/MidiSyncIo.cpp src/ui/SettingsPages.cpp src/ui/Notices.cpp src/ui/HowTo.cpp src/ui/PluginManager.cpp src/ui/ShortcutManager.cpp src/ui/OsKeysUi.cpp)
 APP_SOURCES+=(src/engine/AbletonLink.cpp) # Ableton Link (round 190gl; third_party/link, its own include paths below)
 # spectral waveforms: band analysis, background cache and drawing
 APP_SOURCES+=(src/core/WaveAnalysis.cpp src/core/Spectrogram.cpp src/ui/WaveformView.cpp)
 # FL's Plucked!, Sawer and BeepMap engines (REA round 65)
 APP_SOURCES+=(src/core/Plucked.cpp src/core/BeepMap.cpp src/core/Sawer.cpp)
-# LYNX Soundfont: SF2 / SF3 player with a preset search (round 158, issue #6)
+# Taktloom Soundfont: SF2 / SF3 player with a preset search (round 158, issue #6)
 APP_SOURCES+=(src/core/SoundFont.cpp src/core/SoundFontLoad.cpp src/core/SoundFontIndex.cpp src/ui/SoundFontEditor.cpp)
 # other samplers' instruments as DirectWave channels, NCW samples (round 190ii, issue #149)
 APP_SOURCES+=(src/core/SamplerImport.cpp src/core/GigFile.cpp src/core/Ncw.cpp src/core/KontaktFile.cpp src/core/SoundFontProgram.cpp src/engine/NcwFormat.cpp src/ui/SamplerImportUi.cpp)
@@ -336,11 +336,11 @@ APP_SOURCES+=(src/core/Python.cpp src/core/VfxScript.cpp src/core/EdisonScript.c
 APP_SOURCES+=(src/core/FlResampler.cpp src/core/FlKeys.cpp)
 # FL's Hardcore (REA round 71)
 APP_SOURCES+=(src/core/HardcoreFx.cpp)
-# LYNX's Facet EQ and Apex Limiter (round 99)
+# Taktloom's Facet EQ and Apex Limiter (round 99)
 APP_SOURCES+=(src/core/FacetEq.cpp src/core/ApexLimiter.cpp src/core/Mastering.cpp src/core/MasterLooks.cpp)
-# LYNX's dynamics suite and FabFilter state translation (round 108)
+# Taktloom's dynamics suite and FabFilter state translation (round 108)
 APP_SOURCES+=(src/core/DynamicsSuite.cpp src/core/FabFilterStates.cpp src/ui/DynamicsDisplays.cpp)
-# LYNX's voice tools: Quell Denoiser, Gemini Doubler (round 119)
+# Taktloom's voice tools: Quell Denoiser, Gemini Doubler (round 119)
 APP_SOURCES+=(src/core/VoiceTools.cpp)
 # MIDI CC automation of hosted plugins, Formula Controller (round 133, issue #3)
 APP_SOURCES+=(src/core/MidiControls.cpp src/core/MidiOut.cpp src/core/FormulaController.cpp src/ui/ControllerEditors.cpp src/ui/MidiOutEditor.cpp)
@@ -369,7 +369,7 @@ APP_SOURCES+=(src/core/UpdateCheck.cpp src/ui/Updater.cpp)
 APP_SOURCES+=(src/core/AudioCheck.cpp src/ui/AudioCheck.cpp)
 # visual plugins: Wave Candy, Visualizer, video export (round 164c)
 APP_SOURCES+=(src/core/VisualFx.cpp src/ui/VisualEditors.cpp)
-# FL plugins LYNX lacked: Mute 2, Big Clock, Tuner, HTML NoteBook (round 165g)
+# FL plugins Taktloom lacked: Mute 2, Big Clock, Tuner, HTML NoteBook (round 165g)
 APP_SOURCES+=(src/core/FlExtraFx.cpp src/core/Scratcher.cpp src/core/Dvs.cpp src/core/Transmitter.cpp src/ui/FlExtraEditors.cpp src/core/VideoPlayer.cpp src/core/VideoTime.cpp src/core/VideoTrack.cpp src/core/Adr.cpp src/core/DialogueAlign.cpp src/ui/VideoPlayerView.cpp src/ui/VideoMedia.cpp src/ui/VideoMediaWindows.cpp src/ui/VideoTracks.cpp src/ui/AdrWindow.cpp)
 APP_SOURCES+=(src/core/VisualFx.cpp src/core/FruityDance.cpp src/ui/VisualEditors.cpp src/ui/VisualGl.cpp src/ui/DanceView.cpp)
 
@@ -455,8 +455,8 @@ printf '#pragma once\n#define LYNX_GIT_COMMIT "%s"\n' "$COMMIT" > "$OUT/lynx_bui
 
 # -Werror=return-type (round 190ci): a value-returning function or lambda that can end without a return is undefined
 # behaviour that clang compiles to "fall into the next function". A merge that dropped one `return` line shipped that
-# way in the 0.1.26 release candidate (the FPC editor's channel lookup: adding an FPC channel ended LYNX) with only a
-# warning in the log. It is an error in LYNX's own sources.
+# way in the 0.1.26 release candidate (the FPC editor's channel lookup: adding an FPC channel ended Taktloom) with only a
+# warning in the log. It is an error in Taktloom's own sources.
 echo "Compiling the app..."
 printf '%s\n' "${APP_SOURCES[@]}" | xargs -P "$JOBS" -I{} bash -c '
     src={}; obj="$OUT/app/$(echo "$src" | tr / _).o"
@@ -483,7 +483,7 @@ IFS=. read -r VMAJ VMIN VPAT VREV <<< "$VERSION" # (VREV: a hotfix's fourth numb
     echo "#define LYNX_VERSION_REVISION ${VREV:-0}"
     echo "#define LYNX_VERSION_STR \"$VERSION\""
 } > "$OUT/lynx_version.h"
-( cd resources && "$ZIG" rc /i "$OUT_ABS" /fo "$OUT_ABS/LYNX.res" LYNX.rc )
+( cd resources && "$ZIG" rc /i "$OUT_ABS" /fo "$OUT_ABS/Taktloom.res" Taktloom.rc )
 
 echo "Linking..."
 # only the objects of this tree's sources: an object left in $OUT/app by a build of another branch (a merge-train
@@ -496,14 +496,14 @@ APP_LIBS=(-lole32 -loleaut32 -luuid -lwinmm -lws2_32 -lshlwapi -lversion -lwinin
           -ld2d1 -ldcomp -ldwrite -ldxgi -ld3d11 -ldxguid -lwsock32 -lopengl32 -lpropsys -lmfplat -lmfreadwrite -lmfuuid -lksuser -lavrt -lwinhttp -lbcrypt
           -liphlpapi) # (iphlpapi: Ableton Link's network interfaces, round 190gl)
 link_start=$(date +%s)
-LINK_INPUTS=("$OUT"/juce/*.o "${APP_OBJECTS[@]}" "$OUT"/wavpack/*.o "$OUT"/vorbis/*.o "$OUT"/lame/*.o "$OUT"/pocketpy/*.o "$OUT"/monocypher/*.o "$OUT"/libxmp/*.o "$OUT"/ysfx/*.o "$OUT/LYNX.res")
+LINK_INPUTS=("$OUT"/juce/*.o "${APP_OBJECTS[@]}" "$OUT"/wavpack/*.o "$OUT"/vorbis/*.o "$OUT"/lame/*.o "$OUT"/pocketpy/*.o "$OUT"/monocypher/*.o "$OUT"/libxmp/*.o "$OUT"/ysfx/*.o "$OUT/Taktloom.res")
 plain_link() {
-    "$ZIG" c++ -target "$TARGET" "${WIN_OPT[@]}" "${WIN_LTO[@]}" -o "$OUT/LYNX.exe" "${LINK_INPUTS[@]}" -Wl,--subsystem,windows "${APP_LIBS[@]}"
+    "$ZIG" c++ -target "$TARGET" "${WIN_OPT[@]}" "${WIN_LTO[@]}" -o "$OUT/Taktloom.exe" "${LINK_INPUTS[@]}" -Wl,--subsystem,windows "${APP_LIBS[@]}"
 }
-# LYNX_WIN_GC=1 (round toolchain190gt): zig links with -DEBUG (LYNX.pdb, for the crash reports) and passes no -OPT flag,
+# LYNX_WIN_GC=1 (round toolchain190gt): zig links with -DEBUG (Taktloom.pdb, for the crash reports) and passes no -OPT flag,
 # so lld keeps every function of every object (-opt:noref -opt:noicf), and zig refuses -Wl,--gc-sections / --icf for
 # COFF. So the link runs through zig's own lld-link with the command zig itself builds (taken from the link of a stub
-# object with the same flags and libraries: the C runtime, libc++, the import libraries), the stub replaced by LYNX's
+# object with the same flags and libraries: the C runtime, libc++, the import libraries), the stub replaced by Taktloom's
 # objects, plus -OPT:REF (drop what nothing references) and -OPT:SAFEICF (fold identical functions whose address is never
 # taken, from the objects' address-significance tables, -faddrsig). One link, ThinLTO included. If that cannot be
 # done, the plain zig link runs instead.
@@ -517,14 +517,14 @@ gc_link() {
     for a in "${LINK_CMD[@]:1}"; do
         case "$a" in
             "$OUT/linkstub.o") args+=("${LINK_INPUTS[@]}") ;;
-            -OUT:*) args+=("-OUT:$OUT/LYNX.exe") ;;
-            -PDB:*) args+=("-PDB:$OUT/LYNX.pdb") ;;
-            -PDBALTPATH:*) args+=("-PDBALTPATH:LYNX.pdb") ;;
+            -OUT:*) args+=("-OUT:$OUT/Taktloom.exe") ;;
+            -PDB:*) args+=("-PDB:$OUT/Taktloom.pdb") ;;
+            -PDBALTPATH:*) args+=("-PDBALTPATH:Taktloom.pdb") ;;
             -IMPLIB:*) ;;
             *) args+=("$a") ;;
         esac
     done
-    [[ " ${args[*]} " == *" $OUT/LYNX.res "* ]] || return 1
+    [[ " ${args[*]} " == *" $OUT/Taktloom.res "* ]] || return 1
     rm -f "$OUT/linkstub".*
     # ThinLTO: one backend job per build job (lld's default is the physical cores: 2 on a 4-thread CI runner), and a cache
     # so a relink after a small change recompiles only the modules that changed
@@ -538,15 +538,15 @@ else
 fi
 echo "link: $(( $(date +%s) - link_start )) s"
 
-ls -la "$OUT/LYNX.exe"
+ls -la "$OUT/Taktloom.exe"
 
-# LYNX ASIO driver (REA round 97), shipped next to LYNX.exe
+# Taktloom ASIO driver (REA round 97), shipped next to Taktloom.exe
 OUT="$OUT" ZIG="$ZIG" scripts/build-lynx-asio.sh
 
-# the 32-bit plugin bridge (round 176a), shipped next to LYNX.exe; it reuses the patched JUCE copies and the object cache
+# the 32-bit plugin bridge (round 176a), shipped next to Taktloom.exe; it reuses the patched JUCE copies and the object cache
 OUT="$OUT" ZIG="$ZIG" JUCE_DIR="$JUCE_DIR" JOBS="$JOBS" scripts/build-bridge32.sh
 
-# LYNX's own plugins as VST3 / CLAP (round 180b, docs/PLUGIN_EXPORT.md): only with LYNX_BUILD_PLUGINS=1; the normal build stops above
+# Taktloom's own plugins as VST3 / CLAP (round 180b, docs/PLUGIN_EXPORT.md): only with LYNX_BUILD_PLUGINS=1; the normal build stops above
 if [[ "${LYNX_BUILD_PLUGINS:-0}" == 1 ]]; then
     PLUGIN_OBJECTS=()
     for src in "${APP_SOURCES[@]}"; do [[ "$src" == src/Main.cpp ]] || PLUGIN_OBJECTS+=("$OUT/app/$(echo "$src" | tr / _).o"); done
@@ -567,7 +567,7 @@ if [[ "${LYNX_BUILD_PLUGINS:-0}" == 1 ]]; then
     ( cd resources && "$ZIG" rc /fo "$OUT_ABS/plugin/LynxPlugin.res" LynxPlugin.rc )
     plugin_cxx "$OUT/plugin/ExportProcessor.o" src/plugin/ExportProcessor.cpp -Wall -Wextra
     plugin_cxx "$OUT/plugin/ClapEntry.o" src/plugin/ClapEntry.cpp -Wall -Wextra
-    plugin_link "$OUT/plugins/LYNX Plugins.clap" "$OUT/plugin/ClapEntry.o"
+    plugin_link "$OUT/plugins/Taktloom Plugins.clap" "$OUT/plugin/ClapEntry.o"
     index=0 # (one table, src/plugin/plugins.def: every built entry; the index counts them, plugin/ExportCatalog.h)
     while IFS='~' read -r name synth code category built; do
         # built = 2: a VST3 of its own as well (1: in the CLAP only)
@@ -580,7 +580,7 @@ if [[ "${LYNX_BUILD_PLUGINS:-0}" == 1 ]]; then
         index=$((index + 1))
     done < <(sed -nE 's/^LYNX_PLUGIN \("([^"]+)", ([01]), [^,]+, [^,]+, "[^"]+", (0x[0-9a-f]+), "([^"]+)", ([12])\)$/\1~\2~\3~\4~\5/p' src/plugin/plugins.def)
     plugin_cxx "$OUT/plugin/plugexporttest.o" tools/plugexporttest.cpp -Wall -Wextra
-    plugin_cxx_link=("$OUT/plugin/plugexporttest.o" "$OUT/plugin/ExportProcessor.o" "${PLUGIN_OBJECTS[@]}" "$OUT"/juce/*.o "$OUT"/wavpack/*.o "$OUT"/vorbis/*.o "$OUT"/lame/*.o "$OUT"/pocketpy/*.o "$OUT"/monocypher/*.o "$OUT"/libxmp/*.o "$OUT"/ysfx/*.o "$OUT/LYNX.res")
+    plugin_cxx_link=("$OUT/plugin/plugexporttest.o" "$OUT/plugin/ExportProcessor.o" "${PLUGIN_OBJECTS[@]}" "$OUT"/juce/*.o "$OUT"/wavpack/*.o "$OUT"/vorbis/*.o "$OUT"/lame/*.o "$OUT"/pocketpy/*.o "$OUT"/monocypher/*.o "$OUT"/libxmp/*.o "$OUT"/ysfx/*.o "$OUT/Taktloom.res")
     "$ZIG" c++ -target "$TARGET" "${WIN_OPT[@]}" "${WIN_LTO[@]}" -o "$OUT/plugexporttest.exe" "${plugin_cxx_link[@]}" "${PLUGIN_LIBS[@]}"
     ls -la "$OUT"/plugins/*.clap "$OUT"/plugins/*/Contents/x86_64-win/*
 fi

@@ -122,7 +122,7 @@ public:
     void openStartupProject();
 
     // issue #232 (round 190ns, LYNX extra, stage 1 of docs/design/PROJECT_TABS.md): File › Open in new window: another
-    // LYNX SHARE window (its own process, as a second start already is) with `file`, or with the start-up project when
+    // Taktloom window (its own process, as a second start already is) with `file`, or with the start-up project when
     // `file` is empty. False when it could not be started.
     bool openInNewWindow (const juce::File& file);
 
@@ -298,7 +298,7 @@ public:
     void showWindowMenuForSnapshot (bool on) { windowMenuShown = on; menuItemsChanged(); resized(); }
     windowaudio::Link* windowAudioForSnapshot() { return windowAudio.get(); }
     juce::Component& windowAudioBarForSnapshot() { return windowAudioBar; }
-    // a message from another LYNX SHARE window (ui/LynxWindows.h): activate, the audio device's hand-over, hello / bye
+    // a message from another Taktloom window (ui/LynxWindows.h): activate, the audio device's hand-over, hello / bye
     void windowMessage (const juce::String& verb, int from);
     juce::PopupMenu getPanelMenuForSnapshot (workspace::Panel panel)
     {
@@ -377,7 +377,7 @@ public:
     // `onManageShortcuts` (issue #234, round 190ns): the sheet's "Manage shortcuts..." link (none when empty)
     static std::unique_ptr<juce::Component> makeHelpContent (const keys::KeyMap* keyMap = nullptr, // nullptr: the defaults
                                                              std::function<void()> onManageShortcuts = {});
-    static std::unique_ptr<juce::AlertWindow> makeAboutWindow(); // result 1 = OK, 2 = "Support LYNX SHARE"
+    static std::unique_ptr<juce::AlertWindow> makeAboutWindow(); // result 1 = OK, 2 = "Support upstream development"
     // round 190fq: the start-up support note (ui/SupportLynx.h), once per normal start; `quietRun` = test mode / CI
     void startSupportNote (bool quietRun);
     support::StartupNote& supportNoteForSnapshot();
@@ -1042,10 +1042,12 @@ private:
     IconButton rackLoopButton { "rackLoop", Icon::loop }; // FL's Loop button (round 165f-rack)
     IconButton rackLoopStarterButton { "rackLoopStarter", Icon::dice }; // Loop Starter (round 168b)
     IconButton rackFollowButton { "rackFollow", Icon::follow }; // Follow the playing step (issue #12)
+    IconButton rackPlacePatternButton { "rack.placePattern", Icon::playlist };
     static constexpr int rackPatternSelectorWidth = 132;
+    static constexpr int rackPlacePatternWidth = 70;
     static constexpr int rackLengthBoxWidth = 40;
     static constexpr int rackFilterBoxWidth = 108;
-    static constexpr int rackTitleToolsWidth = rackPatternSelectorWidth + 6 + rackFilterBoxWidth + 4 + 26 + 4 + rackLengthBoxWidth + 4 + 24 + 4 + 24 + 4 + 24 + 4 + 24 + 4 + 24;
+    static constexpr int rackTitleToolsWidth = rackPatternSelectorWidth + rackPlacePatternWidth + 4 + 6 + rackFilterBoxWidth + 4 + 26 + 4 + rackLengthBoxWidth + 4 + 24 + 4 + 24 + 4 + 24 + 4 + 24 + 4 + 24;
     // one icon per workspace panel (F5..F9): click toggles, right-click shows it maximized
     std::array<IconButton, workspace::panelCount> panelButtons { IconButton { "playlistPanel", Icon::playlist },
                                                                  IconButton { "rackPanel", Icon::channelRack },
@@ -1244,7 +1246,7 @@ private:
     projectkey::Key scaleShown {};
     bool scaleShownSet = false;
     void showKeyPart (int part);
-    void setLiveScaleControl (bool on); // the LYNX extra's switch (Settings › LYNX extras, the Key menu)
+    void setLiveScaleControl (bool on); // the LYNX extra's switch (Settings › Taktloom extras, the Key menu)
     void showChordText();
     void addAudioLoggerMenu (juce::PopupMenu& menu);
     void dumpAudioLog();
@@ -1375,10 +1377,10 @@ private:
     BrowserComponent browser;
     StartupStep stepBrowser { "  window: browser" };
     Workspace workspace; // after the panels' contents: it is destroyed first
-    updater::UpdateBar updateBar; // "LYNX SHARE x.y.z is available" under the toolbar (round 166b)
+    updater::UpdateBar updateBar; // "Taktloom x.y.z is available" under the toolbar (round 166b)
     juce::Label remoteControlBar;
-    // issue #232 stage 2 (round 190nz): "<device> plays in another LYNX SHARE window" under the toolbar, with "Make this
-    // window the one that plays" (ui/WindowAudio.h); the Window menu while other LYNX SHARE windows are open
+    // issue #232 stage 2 (round 190nz): "<device> plays in another Taktloom window" under the toolbar, with "Make this
+    // window the one that plays" (ui/WindowAudio.h); the Window menu while other Taktloom windows are open
     windowaudio::Bar windowAudioBar;
     std::unique_ptr<windowaudio::Link> windowAudio;
     bool windowMenuShown = false;

@@ -1812,7 +1812,7 @@ ui::Hint PerformanceMeter::hintAt (juce::Point<int> p)
     }
     else if (p.x < getWidth() * 58 / 100)
     {
-        h.text = tr ("RAM: memory used by LYNX SHARE (samples, plugins, undo history)");
+        h.text = tr ("RAM: memory used by Taktloom (samples, plugins, undo history)");
         h.value = juce::String ((double) memory / (1024.0 * 1024.0), 0) + " MB";
     }
     else
@@ -2044,7 +2044,7 @@ void OutputMonitor::mouseDown (const juce::MouseEvent& e)
                 onModeChanged(); // (saved with the mode)
         });
         menu.addSeparator();
-        // round 190so (issue #294, LYNX extra; also in Settings › LYNX extras)
+        // round 190so (issue #294, LYNX extra; also in Settings › Taktloom extras)
         menu.addItem (tr ("Peak values on the output meter (LYNX)"), true, toolbarextras::meterValues, [this] {
             workflowextras::setExtra ("toolbar.meterValues", ! toolbarextras::meterValues);
             sideMax.fill (0.0f);
@@ -2841,7 +2841,7 @@ void CustomizePanel::paint (juce::Graphics& g)
     }
     else if (tab == 2)
     {
-        g.drawFittedText (tr ("What the linked Playlist track headers show (Playlist tracks linked to mixer tracks: Settings › LYNX extras). FL's own track headers keep FL's look."),
+        g.drawFittedText (tr ("What the linked Playlist track headers show (Playlist tracks linked to mixer tracks: Settings › Taktloom extras). FL's own track headers keep FL's look."),
                           page.withHeight (36), juce::Justification::topLeft, 2, 1.0f);
     }
 }
@@ -2929,7 +2929,7 @@ EditOverlay::EditOverlay (Host h, int height) : host (std::move (h)), toolbarHei
         else if (id > 0)
             apply (toolbarlayout::applyPreset (host.layout(), (toolbarlayout::Preset) (id - 1)));
     };
-    ui::setHint (presetBox, tr ("Toolbar presets: which panels show (LYNX SHARE's own layouts)"), false);
+    ui::setHint (presetBox, tr ("Toolbar presets: which panels show (Taktloom's own layouts)"), false);
     resetButton.setButtonText (tr ("Reset"));
     resetButton.onClick = [this] {
         auto l = toolbarlayout::Layout::makeDefault();

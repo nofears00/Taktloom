@@ -7,7 +7,7 @@
     //    Ctrl+drag from a note draws a box;
     //  - Draw tool: Shift+click on empty space adds a note (stretch mode), Shift+press on a note drags a copy.
     // So the PR's "Shift+click only adds" changes FL's Shift: it is now part of the PR's opt-in LYNX extra (View menu and
-    // Settings › LYNX extras, "pianoRoll.shiftSelectsInDraw", off), with the PR's "Shift selects with the Draw tool".
+    // Settings › Taktloom extras, "pianoRoll.shiftSelectsInDraw", off), with the PR's "Shift selects with the Draw tool".
     // Included in the app class of Main.cpp; --round190uptest <report> [<shot prefix>] and --selftest "round190up".
     juce::String round190upCheck (juce::String& log, const juce::String& shots = {})
     {
@@ -28,7 +28,7 @@
             for (const auto& i : extras::items)
                 if (i.id == "pianoRoll.shiftSelectsInDraw")
                     item = &i;
-            check ("Settings › LYNX extras lists \"Shift selects with the Draw tool too, and only adds (LYNX)\"",
+            check ("Settings › Taktloom extras lists \"Shift selects with the Draw tool too, and only adds (LYNX)\"",
                    item != nullptr && item->title == "Shift selects with the Draw tool too, and only adds (LYNX)" && item->section == "Piano Roll");
             check ("the extra is off by default and in FL-exact", ! extras::defaultOn ("pianoRoll.shiftSelectsInDraw") && ! extras::flExactOn ("pianoRoll.shiftSelectsInDraw"));
             check ("the extra is kept as ui-options.txt prShiftSelectInDraw (the PR's key)", item != nullptr && extras::uiKeyOf (*item) == "prShiftSelectInDraw");

@@ -1,3 +1,4 @@
+#include "platform/AppBrand.h"
 #include "ui/Onboarding.h"
 
 #include <map>
@@ -63,7 +64,7 @@ void drawWrapped (juce::Graphics& g, const juce::String& text, const juce::Font&
 juce::String trademarkLine()
 {
     // the names stay as they are in every language (only the sentence around them is translated)
-    return tr ("{0} are trademarks of their owners; LYNX SHARE is not affiliated with them.",
+    return tr ("{0} are trademarks of their owners; Taktloom is not affiliated with them.",
                { "BandLab, FL Studio, GarageBand, Ableton Live, Bitwig, Logic, Cubase, Reaper, Pro Tools, Studio One" });
 }
 
@@ -269,13 +270,13 @@ public:
         styleSecondary (skipButton);
         skipButton.onClick = [this] { pick (Choice::none); };
         addAndMakeVisible (skipButton);
-        // issue #233 (rollup 0.1.31 step 2, round 190ns's choice): the one connection LYNX SHARE makes by itself, chosen
+        // issue #233 (rollup 0.1.31 step 2, round 190ns's choice): the one connection Taktloom makes by itself, chosen
         // here before it ever runs; ticked by default, and every answer (Skip / × / Esc too) applies what it shows
         updatesToggle.setButtonText (tr ("Check for updates automatically"));
         updatesToggle.setComponentID ("welcome.updates");
         updatesToggle.setToggleState (host.updatesOn, juce::dontSendNotification);
-        updatesToggle.setTooltip (tr ("A few seconds after start-up LYNX SHARE asks GitHub for the newest version number; nothing about you is sent. "
-                                      "It is the only connection LYNX SHARE makes by itself: plugin scans and everything else stay on this computer."));
+        updatesToggle.setTooltip (tr ("A few seconds after start-up Taktloom asks GitHub for the newest version number; nothing about you is sent. "
+                                      "It is the only connection Taktloom makes by itself: plugin scans and everything else stay on this computer."));
         updatesToggle.setColour (juce::ToggleButton::textColourId, cardText());
         updatesNote.setText (tr ("Only the newest version number is asked for; nothing about you is sent."), juce::dontSendNotification);
         updatesNote.setFont (theme::font (theme::type::caption));
@@ -328,7 +329,7 @@ public:
     {
         const auto card = getLocalBounds().toFloat();
         ui::dialog::paintFrame (g, card, ui::dialog::Kind::overlay, true);
-        ui::dialog::paintTitle (g, getLocalBounds(), tr ("Welcome to LYNX SHARE"));
+        ui::dialog::paintTitle (g, getLocalBounds(), brand::isTaktloom ? tr ("Welcome to Taktloom") : tr ("Welcome to Taktloom"));
         auto body = getLocalBounds().withTrimmedTop (titleRow + 1).reduced (pad, 0);
         body.removeFromTop (14);
         g.setColour (cardText());
@@ -417,7 +418,8 @@ private:
 
     juce::String subtitle() const
     {
-        return tr ("LYNX SHARE sets itself up to feel familiar. One click and you're in; change it any time in View > Layout style.");
+        return brand::isTaktloom ? tr ("Choose a workspace. You can change it later under View > Layout style.")
+                                 : tr ("Taktloom sets itself up to feel familiar. One click and you're in; change it any time in View > Layout style.");
     }
 
     int subtitleHeight (int width) const

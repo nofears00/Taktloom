@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Writes the MSIX (Microsoft Store) image assets to resources/msix/Assets from LYNX's icon (round 165n).
+"""Writes the MSIX (Microsoft Store) image assets to resources/msix/Assets from Taktloom's icon (round 165n).
 
 Usage: scripts/make-msix-assets.py   (needs Pillow; the PNGs are committed, so a release build does not run this)
 
-Every logo comes from resources/lynx_badge.png (the app icon: the LYNX SHARE logo by w3teal on its own dark tile, so it
+Every logo comes from resources/lynx_badge.png (the app icon: the Taktloom logo by w3teal on its own dark tile, so it
 needs no plate; written by tools/make_logo.py), the 16-32 px icons from its small-size form
 resources/brand/lynx-share-logo-small.png (20 px and less without the stem: lynx-share-logo-tiny.png), and the
 project-file logo from the largest image in resources/LYNX_doc.ico. Scale and target-size variants follow

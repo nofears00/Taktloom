@@ -124,7 +124,7 @@
             check ("#247 'buffer' finds the Audio page's buffer setting", st.matches >= 1 && st.page == (int) SettingsPage::audio);
             st = settingsFindForSnapshot (*panel, "track-only");
             line ("#247 'track-only': " + juce::String (st.matches) + " matches, '" + st.text + "' on page " + juce::String (st.page));
-            check ("#247 a LYNX extra by its caption (Settings › LYNX extras)", st.matches >= 1 && st.page == (int) SettingsPage::extras);
+            check ("#247 a LYNX extra by its caption (Settings › Taktloom extras)", st.matches >= 1 && st.page == (int) SettingsPage::extras);
             write (*panel, panel->getLocalBounds(), "247-settings-find-extras");
             st = settingsFindForSnapshot (*panel, "zzqx nothing");
             check ("#247 no match: \"No match\", no outline", st.matches == 0 && st.ring == nullptr);

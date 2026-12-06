@@ -1,27 +1,27 @@
-# Release build of LYNX SHARE for Windows, macOS and Linux.
+# Release build of Taktloom for Windows, macOS and Linux.
 #
 # Every published binary comes from this workflow, built from the tagged source on GitHub-hosted
 # runners, so anyone can trace a binary back to the commit and the run that produced it
 # (a requirement of the SignPath Foundation code signing program; see docs/CODE_SIGNING.md).
 #
 #   version  (ubuntu)   reads the version (CMakeLists.txt) and the package label
-#   build    (ubuntu)   cross-compiles LYNX.exe with Zig 0.14.1 + JUCE 8.0.4 (scripts/build-windows-zig.sh)
+#   build    (ubuntu)   cross-compiles Taktloom.exe with Zig 0.14.1 + JUCE 8.0.4 (scripts/build-windows-zig.sh)
 #   sign     (ubuntu)   SignPath signing request; skipped until the repository variable SIGNPATH_ENABLED is 'true'
 #   package  (windows)  runs the self-test on the (signed) exe, builds Demo.lynx, the portable zip, the per-user
-#                       installer (NSIS, resources/installer/LYNX.nsi) and the Microsoft Store package (MSIX,
+#                       installer (NSIS, resources/installer/Taktloom.nsi) and the Microsoft Store package (MSIX,
 #                       docs/STORE.md), which it installs and self-tests with a test identity
 #   linux    (ubuntu)   CMake + GCC 13 build in an Ubuntu 22.04 container (glibc 2.35), glibc check, self-test,
 #                       AppImage and .tar.gz (scripts/package-linux.sh), offline start check of the AppImage
 #   macos    (macos)    macos-app.yml: arm64 and x86_64 built on two runners in parallel, merged with lipo (round 190qd),
 #                       self-test, ad-hoc signature (no Apple Developer ID, not notarized), .dmg (scripts/package-macos.sh)
 #   linux-arm64         linux-arm64.yml on GitHub's arm64 runner: the Linux job's steps for aarch64 (round 190oy),
-#                       LYNX-<label>-aarch64.AppImage and LYNX-<label>-linux-aarch64.tar.gz. publish waits for it and
+#                       Taktloom-<label>-aarch64.AppImage and Taktloom-<label>-linux-aarch64.tar.gz. publish waits for it and
 #                       takes its files when it passed; a failure there does not hold back the other platforms
 #   publish  (ubuntu)   SHA256SUMS.txt over every file; on a tag push attaches everything to the (draft) GitHub release
-#   plugins             the optional plugin download (plugins.yml: LYNX's effects as CLAP + a short VST3 list for Windows,
+#   plugins             the optional plugin download (plugins.yml: Taktloom's effects as CLAP + a short VST3 list for Windows,
 #                       Linux and macOS, each checked with plugexporttest, pluginval and clap-validator); never in the
 #                       app's installer, and the app's release doesn't wait for it
-#   plugins-publish     on a tag push attaches LYNX-Plugins-<label>-* (with their own SHA256SUMS file) to the same release
+#   plugins-publish     on a tag push attaches Taktloom-Plugins-<label>-* (with their own SHA256SUMS file) to the same release
 #   store    (ubuntu)   on a tag: only a notice. CI no longer submits to the Microsoft Store (the old package-only submission
 #                       reused outdated listings and failed certification); the full submission is made locally (docs/STORE.md)
 name: Release
@@ -62,7 +62,7 @@ jobs:
         id: version
         shell: bash
         run: |
-          version="$(sed -n 's/^project(LYNX VERSION \([0-9]*\.[0-9]*\.[0-9]*\(\.[0-9]*\)\{0,1\}\).*/\1/p' CMakeLists.txt)"
+          version="$(sed -n 's/^project(Taktloom VERSION \([0-9]*\.[0-9]*\.[0-9]*\(\.[0-9]*\)\{0,1\}\).*/\1/p' CMakeLists.txt)"
           [[ -n "$version" ]] || { echo "::error::no version in CMakeLists.txt"; exit 1; }
           if [[ "$GITHUB_REF_TYPE" == tag ]]; then
             tag="${GITHUB_REF_NAME#v}"
@@ -73,10 +73,10 @@ jobs:
           fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "label=$label" >> "$GITHUB_OUTPUT"
-          echo "LYNX $version (package label $label)"
+          echo "Taktloom $version (package label $label)"
 
   build:
-    name: Build LYNX.exe
+    name: Build Taktloom.exe
     needs: version
     runs-on: ubuntu-24.04
     outputs:
@@ -106,7 +106,7 @@ jobs:
           tar xzf juce.tar.gz && mv "JUCE-$JUCE_VERSION" "juce-$JUCE_VERSION" && rm juce.tar.gz
 
       # Release code generation (round 190kz, owner decision; docs/PLATFORMS.md "Release optimisation"): a real -O3
-      # (zig maps -O3 to -O2, so the -O3 goes to clang itself) and ThinLTO of LYNX's own objects; the instruction set
+      # (zig maps -O3 to -O2, so the -O3 goes to clang itself) and ThinLTO of Taktloom's own objects; the instruction set
       # stays the x86-64 baseline (SSE2), the hottest loops pick AVX2 at run time (src/core/CpuFeatures.h). About
       # 8 more minutes of link on the runner; Harmless.cpp stays out of LTO (LYNX_WIN_LTO_SKIP, measured)
       - name: Build (Zig cross compile)
@@ -119,29 +119,29 @@ jobs:
         run: |
           ZIG="$HOME/opt/zig-x86_64-linux-$ZIG_VERSION/zig" JUCE_DIR="$HOME/opt/juce-$JUCE_VERSION" OUT=build-win JOBS=2 \
             ./scripts/build-windows-zig.sh 2>&1 | grep -v '^1 warning generated\.$'
-          sha256sum build-win/LYNX.exe
+          sha256sum build-win/Taktloom.exe
           ./scripts/fetch-onnxruntime.sh windows build-win
 
-      - name: Upload unsigned LYNX.exe
+      - name: Upload unsigned Taktloom.exe
         id: upload
         uses: actions/upload-artifact@v7
         with:
-          name: LYNX-unsigned
+          name: Taktloom-unsigned
           path: |
-            build-win/LYNX.exe
+            build-win/Taktloom.exe
             build-win/lynx-asio.dll
             build-win/lynx-asio32.dll
             build-win/LYNX-bridge32.exe
             build-win/onnxruntime.dll
           if-no-files-found: error
 
-      # the build's symbols (round 157a): a user's crash / hang file lists LYNX.exe+offset frames; with this LYNX.pdb
-      # next to the same LYNX.exe, `LYNX.exe --symbolize <file> <out>` names them (signing does not change the offsets)
+      # the build's symbols (round 157a): a user's crash / hang file lists Taktloom.exe+offset frames; with this Taktloom.pdb
+      # next to the same Taktloom.exe, `Taktloom.exe --symbolize <file> <out>` names them (signing does not change the offsets)
       - name: Upload symbols
         uses: actions/upload-artifact@v7
         with:
-          name: LYNX-symbols
-          path: build-win/LYNX.pdb
+          name: Taktloom-symbols
+          path: build-win/Taktloom.pdb
           retention-days: 90
           if-no-files-found: warn
 
@@ -152,7 +152,7 @@ jobs:
   # Settings:
   #   repository secret    SIGNPATH_API_TOKEN        API token of the SignPath CI user (submitter role)
   #   repository variable  SIGNPATH_ORGANIZATION_ID  organization id shown in the SignPath web app
-  #   repository variable  SIGNPATH_PROJECT_SLUG     project slug (default: LYNX)
+  #   repository variable  SIGNPATH_PROJECT_SLUG     project slug (default: Taktloom)
   #   repository variable  SIGNPATH_POLICY_SLUG      signing policy slug (default: release-signing)
   #   repository variable  SIGNPATH_ENABLED          'true' to switch this job on
   # ---------------------------------------------------------------------------------------------
@@ -171,19 +171,19 @@ jobs:
         with:
           api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
           organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
-          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG || 'LYNX' }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG || 'Taktloom' }}
           signing-policy-slug: ${{ vars.SIGNPATH_POLICY_SLUG || 'release-signing' }}
           github-artifact-id: ${{ needs.build.outputs.artifact-id }}
           wait-for-completion: true
           wait-for-completion-timeout-in-seconds: 20700   # a release request waits up to 5 h 45 min for the manual approval
           output-artifact-directory: signed
 
-      - name: Upload signed LYNX.exe
+      - name: Upload signed Taktloom.exe
         uses: actions/upload-artifact@v7
         with:
-          name: LYNX-signed
+          name: Taktloom-signed
           path: |
-            signed/LYNX.exe
+            signed/Taktloom.exe
             signed/lynx-asio.dll
             signed/lynx-asio32.dll
             signed/LYNX-bridge32.exe
@@ -201,19 +201,19 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      - name: Download LYNX.exe
+      - name: Download Taktloom.exe
         uses: actions/download-artifact@v8
         with:
-          name: ${{ needs.sign.result == 'success' && 'LYNX-signed' || 'LYNX-unsigned' }}
+          name: ${{ needs.sign.result == 'success' && 'Taktloom-signed' || 'Taktloom-unsigned' }}
           path: bin
 
       - name: Check version resource and signature
         shell: pwsh
         run: |
-          $exe = Get-Item bin\LYNX.exe
+          $exe = Get-Item bin\Taktloom.exe
           $v = $exe.VersionInfo
           $v | Format-List ProductName, CompanyName, FileVersion, ProductVersion, LegalCopyright
-          if ($v.ProductName -ne 'LYNX SHARE' -or $v.ProductVersion -ne $env:VERSION) { throw "version resource mismatch" }
+          if ($v.ProductName -ne 'Taktloom' -or $v.ProductVersion -ne $env:VERSION) { throw "version resource mismatch" }
           $sig = Get-AuthenticodeSignature $exe.FullName
           "Authenticode: $($sig.Status) $($sig.SignerCertificate.Subject)"
           if ('${{ needs.sign.result }}' -eq 'success') {
@@ -227,60 +227,60 @@ jobs:
       - name: Self-test
         shell: pwsh
         run: |
-          $p = Start-Process bin\LYNX.exe -ArgumentList '--selftest', "$PWD\selftest.txt", "$PWD\selftest-demo.lynx" -Wait -PassThru
+          $p = Start-Process bin\Taktloom.exe -ArgumentList '--selftest', "$PWD\selftest.txt", "$PWD\selftest-demo.lynx" -Wait -PassThru
           Get-Content selftest.txt
           if ($p.ExitCode -ne 0 -or -not (Select-String -Path selftest.txt -Pattern '^result=OK' -Quiet)) { throw "self-test failed (exit $($p.ExitCode))" }
 
       # every built-in effect / instrument window opened as the mixer and Channel rack open them, with old-project and
-      # random states; fails on a crash or a frozen UI (round 157a: the Parametric EQ froze LYNX when opened)
+      # random states; fails on a crash or a frozen UI (round 157a: the Parametric EQ froze Taktloom when opened)
       - name: Editor windows test
         shell: pwsh
         run: |
-          $p = Start-Process bin\LYNX.exe -ArgumentList '--opentest', "$PWD\opentest.txt" -Wait -PassThru
+          $p = Start-Process bin\Taktloom.exe -ArgumentList '--opentest', "$PWD\opentest.txt" -Wait -PassThru
           Get-Content opentest.txt -Tail 5
           if ($p.ExitCode -ne 0 -or -not (Select-String -Path opentest.txt -Pattern '^result=OK' -Quiet)) { Get-Content opentest.txt | Select-String -Pattern 'FAIL|HANG'; throw "editor windows test failed (exit $($p.ExitCode))" }
 
       - name: Portable package and installer
         shell: pwsh
         run: |
-          $name = "LYNX-$env:LABEL-windows-x64"
+          $name = "Taktloom-$env:LABEL-windows-x64"
           New-Item -ItemType Directory -Force "pkg\$name" | Out-Null
-          $p = Start-Process bin\LYNX.exe -ArgumentList '--showcase', "$PWD\pkg\$name\Demo.lynx" -Wait -PassThru
+          $p = Start-Process bin\Taktloom.exe -ArgumentList '--showcase', "$PWD\pkg\$name\Demo.lynx" -Wait -PassThru
           if (-not (Test-Path "pkg\$name\Demo.lynx")) { throw "showcase did not write Demo.lynx (exit $($p.ExitCode))" }
-          Copy-Item bin\LYNX.exe, bin\onnxruntime.dll, LICENSE, THIRD_PARTY.md, PRIVACY.md "pkg\$name\"
+          Copy-Item bin\Taktloom.exe, bin\onnxruntime.dll, LICENSE, THIRD_PARTY.md, PRIVACY.md "pkg\$name\"
           # the third-party licence texts (round 190nk): Git for Windows' bash runs the same script as the other packages
           & "$env:ProgramFiles\Git\bin\bash.exe" scripts/collect-licenses.sh "pkg/$name/licenses"
           if ($LASTEXITCODE -ne 0 -or -not (Test-Path "pkg\$name\licenses\ara-ARA_API-LICENSE.txt")) { throw "collect-licenses failed" }
-          # LYNX ASIO driver and its registration helpers (REA round 97)
-          if (Test-Path bin\lynx-asio.dll) { Copy-Item bin\lynx-asio.dll, "asio\Register LYNX ASIO.bat", "asio\Unregister LYNX ASIO.bat" "pkg\$name\" }
+          # Taktloom ASIO driver and its registration helpers (REA round 97)
+          if (Test-Path bin\lynx-asio.dll) { Copy-Item bin\lynx-asio.dll, "asio\Register Taktloom ASIO.bat", "asio\Unregister Taktloom ASIO.bat" "pkg\$name\" }
           if (Test-Path bin\lynx-asio32.dll) { Copy-Item bin\lynx-asio32.dll "pkg\$name\" }  # 32-bit hosts (round 106)
           Copy-Item bin\LYNX-bridge32.exe "pkg\$name\"  # 32-bit plugins run in it (round 176a)
           New-Item -ItemType Directory -Force dist | Out-Null
           Compress-Archive -Path "pkg\$name" -DestinationPath "dist\$name.zip"
-          Copy-Item bin\LYNX.exe dist\
+          Copy-Item bin\Taktloom.exe dist\
           # per-user installer (NSIS is preinstalled on GitHub's Windows images)
           $nsis = (Get-Command makensis -ErrorAction SilentlyContinue).Source
           if (-not $nsis) { $nsis = "${env:ProgramFiles(x86)}\NSIS\makensis.exe" }
           if (-not (Test-Path $nsis)) { choco install nsis -y --no-progress; $nsis = "${env:ProgramFiles(x86)}\NSIS\makensis.exe" }
           $vi = if (($env:VERSION -split '\.').Count -ge 4) { $env:VERSION } else { "$env:VERSION.0" }  # (a hotfix: 0.1.31.1)
-          & $nsis -V2 -INPUTCHARSET UTF8 "-DVERSION=$env:VERSION" "-DVIVERSION=$vi" "-DSTAGE=$PWD\pkg\$name" "-DOUTFILE=$PWD\dist\LYNX-$env:LABEL-setup-x64.exe" `
-            "-DICON=$PWD\resources\LYNX.ico" resources\installer\LYNX.nsi
+          & $nsis -V2 -INPUTCHARSET UTF8 "-DVERSION=$env:VERSION" "-DVIVERSION=$vi" "-DSTAGE=$PWD\pkg\$name" "-DOUTFILE=$PWD\dist\Taktloom-$env:LABEL-setup-x64.exe" `
+            "-DICON=$PWD\resources\Taktloom.ico" resources\installer\Taktloom.nsi
           if ($LASTEXITCODE -ne 0) { throw "makensis failed ($LASTEXITCODE)" }
           # the installer installs and uninstalls cleanly (per user, into a scratch folder)
           $inst = "$env:RUNNER_TEMP\lynx-inst"
-          Start-Process "dist\LYNX-$env:LABEL-setup-x64.exe" -ArgumentList '/S', "/D=$inst" -Wait
-          if (-not (Test-Path "$inst\LYNX.exe")) { throw "installer did not install LYNX.exe" }
+          Start-Process "dist\Taktloom-$env:LABEL-setup-x64.exe" -ArgumentList '/S', "/D=$inst" -Wait
+          if (-not (Test-Path "$inst\Taktloom.exe")) { throw "installer did not install Taktloom.exe" }
           # round 190nr: installing over a NEWER version removes what that version's installed-files.txt lists and this
           # version doesn't own (resources/installer/InstalledFiles.nsh); files that no list names stay
           if (-not (Test-Path "$inst\installed-files.txt")) { throw "installer did not write installed-files.txt" }
           New-Item -ItemType Directory "$inst\newer-only" | Out-Null; Set-Content "$inst\newer-only\a.txt" "x"
           Set-Content "$inst\My notes.txt" "x"; Add-Content "$inst\installed-files.txt" "newer-only"
-          Start-Process "dist\LYNX-$env:LABEL-setup-x64.exe" -ArgumentList '/S', "/D=$inst" -Wait
+          Start-Process "dist\Taktloom-$env:LABEL-setup-x64.exe" -ArgumentList '/S', "/D=$inst" -Wait
           if (Test-Path "$inst\newer-only") { throw "install over a newer version left its newer-only folder" }
           if (-not (Test-Path "$inst\My notes.txt")) { throw "the installer removed a file no list names" }
           Remove-Item "$inst\My notes.txt"
           Start-Process "$inst\Uninstall.exe" -ArgumentList '/S', "_?=$inst" -Wait
-          if (Test-Path "$inst\LYNX.exe") { throw "uninstaller left LYNX.exe" }
+          if (Test-Path "$inst\Taktloom.exe") { throw "uninstaller left Taktloom.exe" }
 
       # Microsoft Store package (round 165n, docs/STORE.md): an unsigned .msix the Store signs after certification.
       # Its identity comes from Partner Center (Product identity) through repository variables; placeholders until then.
@@ -297,9 +297,9 @@ jobs:
           $sdk = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\10.*\x64\makeappx.exe" | Sort-Object { [version]$_.Directory.Parent.Name } | Select-Object -Last 1
           if (-not $sdk) { throw "Windows SDK (makeappx) not found" }
           $tools = $sdk.DirectoryName; "Windows SDK tools: $tools"
-          $demo = "pkg\LYNX-$env:LABEL-windows-x64\Demo.lynx"
+          $demo = "pkg\Taktloom-$env:LABEL-windows-x64\Demo.lynx"
           function Pack($layout, $out, [switch]$test) {
-            $a = @('scripts\make-msix-layout.py', '--version', $env:VERSION, '--bin', 'bin', '--out', $layout, '--extra', $demo, 'LICENSE', 'THIRD_PARTY.md', 'PRIVACY.md', "pkg\LYNX-$env:LABEL-windows-x64\licenses")
+            $a = @('scripts\make-msix-layout.py', '--version', $env:VERSION, '--bin', 'bin', '--out', $layout, '--extra', $demo, 'LICENSE', 'THIRD_PARTY.md', 'PRIVACY.md', "pkg\Taktloom-$env:LABEL-windows-x64\licenses")
             if ($test) { $a += '--test-identity' }
             python @a; if ($LASTEXITCODE -ne 0) { throw "make-msix-layout failed" }
             & "$tools\makepri.exe" createconfig /cf "$layout.priconfig.xml" /dq en-US_pt-BR_es-ES_fr-FR_de-DE_it-IT_nl-NL_pl-PL_ru-RU_tr-TR_id-ID_ja-JP_ko-KR_zh-CN_zh-TW /pv 10.0.0 /o | Out-Null
@@ -310,12 +310,12 @@ jobs:
             if ($LASTEXITCODE -ne 0) { throw "makeappx pack failed" }
           }
           New-Item -ItemType Directory -Force msix | Out-Null
-          Pack 'msix\store' "dist\LYNX-$env:LABEL-store.msix"
-          Pack 'msix\test' 'msix\LYNX-test.msix' -test
-          Get-Item "dist\LYNX-$env:LABEL-store.msix", 'msix\LYNX-test.msix' | Format-Table Name, Length
+          Pack 'msix\store' "dist\Taktloom-$env:LABEL-store.msix"
+          Pack 'msix\test' 'msix\Taktloom-test.msix' -test
+          Get-Item "dist\Taktloom-$env:LABEL-store.msix", 'msix\Taktloom-test.msix' | Format-Table Name, Length
 
       # the package installed for real (the test identity carries Windows' "unsigned" publisher OID, so it installs
-      # without a certificate) and LYNX run inside it: package identity, settings folder on the real disk (what
+      # without a certificate) and Taktloom run inside it: package identity, settings folder on the real disk (what
       # Explorer opens), the self-test; then removed
       - name: MSIX install test
         shell: pwsh
@@ -323,7 +323,7 @@ jobs:
         run: |
           # the package depends on Microsoft's VC++ runtime framework (onnxruntime.dll): the Store installs it, here we do
           Invoke-WebRequest https://aka.ms/Microsoft.VCLibs.x64.14.00.Desktop.appx -OutFile msix\vclibs.appx
-          Add-AppxPackage -Path msix\LYNX-test.msix -AllowUnsigned -DependencyPath msix\vclibs.appx
+          Add-AppxPackage -Path msix\Taktloom-test.msix -AllowUnsigned -DependencyPath msix\vclibs.appx
           $pkg = Get-AppxPackage | Where-Object { $_.Name -eq ([xml](Get-Content msix\test\AppxManifest.xml)).Package.Identity.Name } | Select-Object -First 1
           if (-not $pkg) { throw "package not installed" }
           "installed: $($pkg.PackageFullName) at $($pkg.InstallLocation)"
@@ -332,9 +332,9 @@ jobs:
             if (-not (Test-Path $alias)) { throw "execution alias lynx.exe missing" }
             $p = Start-Process $alias -ArgumentList '--packageinfo', "$PWD\packageinfo.txt" -Wait -PassThru
             Get-Content packageinfo.txt
-            if (-not (Select-String -Path packageinfo.txt -Pattern '^packaged=yes' -Quiet)) { throw "LYNX did not run with the package identity" }
+            if (-not (Select-String -Path packageinfo.txt -Pattern '^packaged=yes' -Quiet)) { throw "Taktloom did not run with the package identity" }
             if (-not (Select-String -Path packageinfo.txt -Pattern '^result=OK' -Quiet)) { throw "packageinfo failed (exit $($p.ExitCode))" }
-            $probe = "$env:LOCALAPPDATA\Packages\$($pkg.PackageFamilyName)\LocalCache\Roaming\LYNX\package-probe.txt"
+            $probe = "$env:LOCALAPPDATA\Packages\$($pkg.PackageFamilyName)\LocalCache\Roaming\Taktloom\package-probe.txt"
             if (-not (Test-Path $probe)) { throw "the settings folder is not on the real disk: $probe" }
             "seen from outside the package: $probe"
             $p = Start-Process $alias -ArgumentList '--selftest', "$PWD\msix-selftest.txt", "$PWD\msix-selftest.lynx" -Wait -PassThru
@@ -347,7 +347,7 @@ jobs:
       - name: Upload package
         uses: actions/upload-artifact@v7
         with:
-          name: LYNX-${{ env.LABEL }}-windows-x64
+          name: Taktloom-${{ env.LABEL }}-windows-x64
           path: dist/*
           if-no-files-found: error
 
@@ -394,15 +394,15 @@ jobs:
         run: |
           cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DFETCHCONTENT_SOURCE_DIR_JUCE="$RUNNER_TEMP/juce" \
             -DCMAKE_C_COMPILER=gcc-13 -DCMAKE_CXX_COMPILER=g++-13
-          cmake --build build --target LYNX -- -k 0
-          sha256sum build/LYNX_artefacts/Release/LYNX
+          cmake --build build --target Taktloom -- -k 0
+          sha256sum build/Taktloom_artefacts/Release/Taktloom
 
       - name: Runs on glibc ${{ env.MAX_GLIBC }} without the system's libstdc++
-        run: ./scripts/check-linux-compat.sh build/LYNX_artefacts/Release/LYNX "$MAX_GLIBC"
+        run: ./scripts/check-linux-compat.sh build/Taktloom_artefacts/Release/Taktloom "$MAX_GLIBC"
 
       - name: Self-test and demo project
         run: |
-          bin=build/LYNX_artefacts/Release/LYNX
+          bin=build/Taktloom_artefacts/Release/Taktloom
           xvfb-run -a "$bin" --selftest "$PWD/selftest.txt" "$PWD/selftest-demo.lynx" || true
           cat selftest.txt
           grep -q '^result=OK' selftest.txt
@@ -413,35 +413,35 @@ jobs:
           test -s Demo.lynx
 
       - name: Package
-        run: ./scripts/package-linux.sh build/LYNX_artefacts/Release/LYNX "$LABEL" dist Demo.lynx
+        run: ./scripts/package-linux.sh build/Taktloom_artefacts/Release/Taktloom "$LABEL" dist Demo.lynx
 
-      # round 190rb: the package strips LYNX, so a Linux crash file's LYNX+offset frames had no names (the 0.1.29-0.1.31
+      # round 190rb: the package strips Taktloom, so a Linux crash file's Taktloom+offset frames had no names (the 0.1.29-0.1.31
       # reports could not be mapped). The symbol table of this same build, kept apart: `addr2line -f -C -e
-      # LYNX-linux-x86_64.debug 0x<offset>` names a frame (the offsets are the same in the stripped package)
+      # Taktloom-linux-x86_64.debug 0x<offset>` names a frame (the offsets are the same in the stripped package)
       - name: Keep the symbols
-        run: objcopy --only-keep-debug build/LYNX_artefacts/Release/LYNX LYNX-linux-x86_64.debug
+        run: objcopy --only-keep-debug build/Taktloom_artefacts/Release/Taktloom Taktloom-linux-x86_64.debug
 
       - name: Upload symbols
         uses: actions/upload-artifact@v7
         with:
-          name: LYNX-symbols-linux-x86_64
-          path: LYNX-linux-x86_64.debug
+          name: Taktloom-symbols-linux-x86_64
+          path: Taktloom-linux-x86_64.debug
           retention-days: 90
           if-no-files-found: warn
 
       # The catalog runs the AppImage offline for ~11 s and expects a window: start it without network (when the
       # container allows a network namespace), check that it is still running and shows a top-level window.
       - name: AppImage starts offline and shows its window
-        run: REQUIRE_OFFLINE=1 ./scripts/check-appimage-start.sh "dist/LYNX-$LABEL-x86_64.AppImage"
+        run: REQUIRE_OFFLINE=1 ./scripts/check-appimage-start.sh "dist/Taktloom-$LABEL-x86_64.AppImage"
 
-      # issue #142 (NixOS): a system where JUCE finds no font at all; LYNX draws with the font it brings.
+      # issue #142 (NixOS): a system where JUCE finds no font at all; Taktloom draws with the font it brings.
       - name: AppImage starts on a system without fonts
-        run: FONTS=none ./scripts/check-appimage-start.sh "dist/LYNX-$LABEL-x86_64.AppImage"
+        run: FONTS=none ./scripts/check-appimage-start.sh "dist/Taktloom-$LABEL-x86_64.AppImage"
 
       - name: Upload package
         uses: actions/upload-artifact@v7
         with:
-          name: LYNX-${{ env.LABEL }}-linux-x86_64
+          name: Taktloom-${{ env.LABEL }}-linux-x86_64
           path: dist/*
           if-no-files-found: error
 
@@ -476,7 +476,7 @@ jobs:
       - name: Download the packages
         uses: actions/download-artifact@v8
         with:
-          pattern: LYNX-${{ env.LABEL }}-*
+          pattern: Taktloom-${{ env.LABEL }}-*
           path: dist
           merge-multiple: true
 
@@ -485,12 +485,12 @@ jobs:
         with:
           path: src
       - name: SBOM
-        run: src/scripts/make-sbom.sh "$LABEL" "dist/LYNX-$LABEL-sbom.spdx.json"
+        run: src/scripts/make-sbom.sh "$LABEL" "dist/Taktloom-$LABEL-sbom.spdx.json"
 
       # The in-app updater (src/core/UpdateCheck.cpp, round 166b) picks the release files by these names: keep them stable.
-      # LYNX-<label>-setup-x64.exe, LYNX-<label>-windows-x64.zip, LYNX-<label>-macos-universal.dmg (any *.dmg),
-      # LYNX-<label>-x86_64.AppImage (+ .zsync; versions up to 0.1.24 find it by this name, later ones through scripts/publish-appimage-update.sh), LYNX-<label>-linux-x86_64.tar.gz,
-      # LYNX-<label>-aarch64.AppImage (+ .zsync) and LYNX-<label>-linux-aarch64.tar.gz (Linux arm64, from 0.1.31),
+      # Taktloom-<label>-setup-x64.exe, Taktloom-<label>-windows-x64.zip, Taktloom-<label>-macos-universal.dmg (any *.dmg),
+      # Taktloom-<label>-x86_64.AppImage (+ .zsync; versions up to 0.1.24 find it by this name, later ones through scripts/publish-appimage-update.sh), Taktloom-<label>-linux-x86_64.tar.gz,
+      # Taktloom-<label>-aarch64.AppImage (+ .zsync) and Taktloom-<label>-linux-aarch64.tar.gz (Linux arm64, from 0.1.31),
       # and SHA256SUMS.txt, which every download is checked against (no SHA256SUMS.txt line = no update from that file).
       - name: SHA256SUMS
         run: |
@@ -507,7 +507,7 @@ jobs:
       - name: Upload all files
         uses: actions/upload-artifact@v7
         with:
-          name: LYNX-${{ env.LABEL }}-all
+          name: Taktloom-${{ env.LABEL }}-all
           path: dist/*
           if-no-files-found: error
 
@@ -519,13 +519,13 @@ jobs:
         run: |
           tag="$GITHUB_REF_NAME"
           if ! gh release view "$tag" > /dev/null 2>&1; then
-            gh release create "$tag" --draft --prerelease --title "LYNX SHARE ${tag#v}" \
+            gh release create "$tag" --draft --prerelease --title "Taktloom ${tag#v}" \
               --notes "Built from \`$GITHUB_SHA\` by [this workflow run]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)."
           fi
           gh release upload "$tag" dist/* --clobber
 
-  # LYNX's plugins for other hosts (round 188b, docs/PLUGIN_EXPORT.md): a separate, optional download with its own
-  # LYNX-Plugins-<label>-SHA256SUMS.txt. Its file names never end like the app's (the updater picks the app's by suffix).
+  # Taktloom's plugins for other hosts (round 188b, docs/PLUGIN_EXPORT.md): a separate, optional download with its own
+  # Taktloom-Plugins-<label>-SHA256SUMS.txt. Its file names never end like the app's (the updater picks the app's by suffix).
   plugins:
     name: Plugins
     needs: version
@@ -545,7 +545,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@v8
         with:
-          name: LYNX-Plugins-${{ env.LABEL }}-all
+          name: Taktloom-Plugins-${{ env.LABEL }}-all
           path: dist
 
       - name: Attach to the GitHub release
@@ -554,7 +554,7 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           ls -la dist
-          gh release upload "$GITHUB_REF_NAME" dist/LYNX-Plugins-* --clobber
+          gh release upload "$GITHUB_REF_NAME" dist/Taktloom-Plugins-* --clobber
 
   # Microsoft Store: DISABLED in CI (round 190ij, queue item 23). This job used to run `msstore publish`, which clones the
   # last published submission and swaps only the package. That reused the old 0.1.22 listings and the old pepper icon,
@@ -572,4 +572,4 @@ jobs:
         env:
           LABEL: ${{ needs.version.outputs.label }}
         run: |
-          echo "::notice title=Microsoft Store::CI does not submit to the Store (it would reuse old listings). Submit LYNX-$LABEL-store.msix with the local full-submission script (docs/STORE.md)."
+          echo "::notice title=Microsoft Store::CI does not submit to the Store (it would reuse old listings). Submit Taktloom-$LABEL-store.msix with the local full-submission script (docs/STORE.md)."

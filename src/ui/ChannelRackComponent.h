@@ -149,7 +149,7 @@ public:
     // false when LYNX's own clipboard pastes instead (core/OsPaste.h)
     bool pasteSystemFiles();
     // issue #232 stage 2 (round 190nz, LYNX extra): the selected channels themselves (instrument, plugin state, sample)
-    // copied, also for another LYNX SHARE window, and pasted as new channels below the selection
+    // copied, also for another Taktloom window, and pasted as new channels below the selection
     void copyChannels();
     void pasteChannels();
     static bool canPasteChannels();
@@ -482,7 +482,7 @@ private:
     bool dragSurvivesSwap();
     void endDragState();
     int knobRow = -1;
-    rackgroup::Group knobGroup; // issue #390 (round 190ut, LYNX extras): the other selected channels the knob drag moves
+    rackgroup::Group knobGroup; // issue #390 (round 190ut, Taktloom extras): the other selected channels the knob drag moves
     ui::ValueDrag drag;
     HeldNotes previews;        // Ctrl+click audition and step-click previews: they stop on mouse up
     int openEditorRow = -1;    // the editor opened last by a click on a channel button

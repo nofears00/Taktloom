@@ -1,7 +1,7 @@
     // --issuesshot190qo <prefix> (round 190qo, issues #239, #215, #251, #270), offscreen through the real components:
-    // Settings › LYNX extras › Automatic colors and icons adds a second, third... rule (the page used to lay itself out
+    // Settings › Taktloom extras › Automatic colors and icons adds a second, third... rule (the page used to lay itself out
     // before the new row, so "Add rule" ended under the section's bottom edge after the first rule), moves rules up and
-    // down, removes one; the two new LYNX extras on the page; the typing keyboard's layouts. <prefix>-checks.txt lists
+    // down, removes one; the two new Taktloom extras on the page; the typing keyboard's layouts. <prefix>-checks.txt lists
     // the checks; pictures @100 and @150. Included in the app class of Main.cpp.
     bool runIssuesShot190qo (const juce::String& prefix)
     {

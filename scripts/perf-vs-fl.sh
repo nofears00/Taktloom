@@ -1,16 +1,16 @@
 #!/usr/bin/env bash
-# perf-vs-fl.sh: LYNX vs FL Studio vs Ableton Live on this Windows PC, driven from WSL (round 190gd).
+# perf-vs-fl.sh: Taktloom vs FL Studio vs Ableton Live on this Windows PC, driven from WSL (round 190gd).
 # Every run is one scripts/perf-vs-fl.ps1 launch printing one JSON line, appended to $OUT as
 #   {"app":..,"case":..,"rep":..,"load1":..,"r":{...}}
 # Summarise with scripts/perf-vs-fl-sum.py $OUT.
 #
 # usage: perf-vs-fl.sh <phase> [reps]      phases: startup | open | play | disk
-#   APPS="lx fl live"  which programs (lx = $LX, lx2 = $LX2 for an A/B of two LYNX builds, interleaved)
+#   APPS="lx fl live"  which programs (lx = $LX, lx2 = $LX2 for an A/B of two Taktloom builds, interleaved)
 #   PROJS="thief shine neverout delay3"  FL demo songs (.flp in $W\proj); "patience" = Live 12's demo set (.als)
 #   GATE=8  wait until the WSL 1-min load average is under GATE before each run (up to GATEWAIT s), logged per run
 #
 # Hygiene: runs are interleaved app by app inside each repetition; each run starts at AboveNormal priority; the
-# load average and Windows CPU % at launch are stored with the result. LYNX gets a fresh LYNX_PROFILE_DIR per
+# load average and Windows CPU % at launch are stored with the result. Taktloom gets a fresh LYNX_PROFILE_DIR per
 # repetition copied from $W\seed (cold = first launch of that profile, warm = the second); LYNX_TEST_MODE=1 (no
 # prompts) and LYNX_TEST_MAXIMIZE=1 (maximized like a first start, like FL and Live). The OS file cache is never
 # flushed (no elevation): "cold" is first-launch-of-profile, not cold disk.
@@ -24,8 +24,8 @@ PS=/mnt/c/Windows/System32/WindowsPowerShell/v1.0/powershell.exe
 FL='C:\Program Files\Image-Line\FL Studio 2026\FL64.exe'
 LIVE='C:\ProgramData\Ableton\Live 12 Trial\Program\Ableton Live 12 Trial.exe'
 LIVESONG='C:\ProgramData\Ableton\Live 12 Trial\Resources\Core Library\Lessons\Demo Songs\Chuck Sutton - Patience (Live 12 Suite Demo).als'
-LX=${LX:-"$W\\lx0127\\LYNX.exe"}
-LX2=${LX2:-"$W\\lxnew\\LYNX.exe"}
+LX=${LX:-"$W\\lx0127\\Taktloom.exe"}
+LX2=${LX2:-"$W\\lxnew\\Taktloom.exe"}
 APPS=${APPS:-"lx fl"}
 PROJS=${PROJS:-"thief shine neverout delay3"}
 GATE=${GATE:-12}; WINGATE=${WINGATE:-45}; GATEWAIT=${GATEWAIT:-1800}
@@ -58,9 +58,9 @@ run () { # app args...
   ) 2>>"$H/run-stderr.log"
 }
 rec () { echo "{\"app\":\"$1\",\"case\":\"$2\",\"rep\":$3,\"load1\":$4,\"r\":${5:-null}}" >> "$out"; echo "$1 $2 #$3 load=$4 :: ${5:0:400}"; }
-# keep LYNX's own logs of a run (the next run in the same profile overwrites them): keep <app> <case> <rep> <profile>
-keep () { local d="$WL/prof/$4/LYNX" k="$H/logs/$1-$2-$3" log; mkdir -p "$H/logs"; for log in startup.log load.log; do [ -f "$d/$log" ] && cp "$d/$log" "$k-$log"; done; }
-newprof () { rm -rf "${WL:?}/prof/${1:?}"; mkdir -p "$WL/prof/$1"; cp -r "$WL/seed/LYNX" "$WL/prof/$1/"; }
+# keep Taktloom's own logs of a run (the next run in the same profile overwrites them): keep <app> <case> <rep> <profile>
+keep () { local d="$WL/prof/$4/Taktloom" k="$H/logs/$1-$2-$3" log; mkdir -p "$H/logs"; for log in startup.log load.log; do [ -f "$d/$log" ] && cp "$d/$log" "$k-$log"; done; }
+newprof () { rm -rf "${WL:?}/prof/${1:?}"; mkdir -p "$WL/prof/$1"; cp -r "$WL/seed/Taktloom" "$WL/prof/$1/"; }
 lxenv () { echo "LYNX_PROFILE_DIR=$W\\prof\\$1;LYNX_TEST_MODE=1;LYNX_TEST_MAXIMIZE=1;LYNX_TRACE_STARTUP=1"; }
 lxexe () { [ "$1" = lx2 ] && echo "$LX2" || echo "$LX"; }
 proj () { [ "$1" = patience ] && echo "$LIVESONG" || echo "$W\\proj\\$1.flp"; }
@@ -79,7 +79,7 @@ case $phase in
 startup)
   case $a in
   lx|lx2) newprof "su-$a-$r"
-    for pass in cold warm; do l=$(gate); j=$(run lx -exe "$(lxexe $a)" -envs "$(lxenv su-$a-$r)" -title "LYNX" -shot "$W\\shots\\$a-empty-$pass-$r.bmp"); rec $a "empty-$pass" $r $l "$j"; keep $a "empty-$pass" $r "su-$a-$r"; done ;;
+    for pass in cold warm; do l=$(gate); j=$(run lx -exe "$(lxexe $a)" -envs "$(lxenv su-$a-$r)" -title "Taktloom" -shot "$W\\shots\\$a-empty-$pass-$r.bmp"); rec $a "empty-$pass" $r $l "$j"; keep $a "empty-$pass" $r "su-$a-$r"; done ;;
   fl) for pass in cold warm; do l=$(gate); j=$(run fl -exe "$FL" -title "FL Studio" -closeTitles "$CLOSE" -shot "$W\\shots\\fl-empty-$pass-$r.bmp"); rec fl "empty-$pass" $r $l "$j"; done ;;
   live) for pass in cold warm; do l=$(gate); j=$(run live -exe "$LIVE" -title "Ableton Live" -keep 1 -shot "$W\\shots\\live-empty-$pass-$r.bmp"); rec live "empty-$pass" $r $l "$j"; done ;;
   esac ;;
@@ -111,15 +111,15 @@ playwarm) # round 190gn: play with a warm profile (its disk cache filled by a fi
     esac
   done ;;
 deep) # one run per app and project ("empty" = no project): per-thread CPU at idle (play mode without Space), then a
-      # VMMap snapshot and, for LYNX, a third run with the message thread sampled (LYNX_PROFILE_MAIN; its sampler thread
+      # VMMap snapshot and, for Taktloom, a third run with the message thread sampled (LYNX_PROFILE_MAIN; its sampler thread
       # costs most of a core and its own memory, so that run's CPU / memory numbers are not used)
   VM="$W\\tools\\vmmap\\vmmap64.exe"
   for p in empty $PROJS; do f=$(proj $p); argl=(); [ $p = empty ] || argl=(-argline "\"$f\"")
     case $a in
     lx|lx2) newprof "dp-$a-$p-$r"; l=$(gate)
-      j=$(run lx -mode play -space 0 -settleS 10 -exe "$(lxexe $a)" -envs "$(lxenv dp-$a-$p-$r)" "${argl[@]}" -title "$([ $p = empty ] && echo LYNX || ([ $p = patience ] && echo Patience || echo $p))" -timeoutS 240); rec $a "$p@idlethreads" $r $l "$j"
-      l=$(gate); j=$(run lx -exe "$(lxexe $a)" -envs "$(lxenv dp-$a-$p-$r);LYNX_PROFILE_MAIN=$W\\shots\\$a-prof-$p-$r.txt" "${argl[@]}" -title "$([ $p = empty ] && echo LYNX || ([ $p = patience ] && echo Patience || echo $p))" -timeoutS 240 -idleS 20); rec $a "$p@profiled" $r $l "$j"
-      l=$(gate); j=$(run lx -exe "$(lxexe $a)" -envs "$(lxenv dp-$a-$p-$r)" "${argl[@]}" -title "$([ $p = empty ] && echo LYNX || ([ $p = patience ] && echo Patience || echo $p))" -timeoutS 240 -vmmap "$VM" -vmmapOut "$W\\shots\\$a-vmmap-$p-$r.csv"); rec $a "$p@vmmap" $r $l "$j" ;;
+      j=$(run lx -mode play -space 0 -settleS 10 -exe "$(lxexe $a)" -envs "$(lxenv dp-$a-$p-$r)" "${argl[@]}" -title "$([ $p = empty ] && echo Taktloom || ([ $p = patience ] && echo Patience || echo $p))" -timeoutS 240); rec $a "$p@idlethreads" $r $l "$j"
+      l=$(gate); j=$(run lx -exe "$(lxexe $a)" -envs "$(lxenv dp-$a-$p-$r);LYNX_PROFILE_MAIN=$W\\shots\\$a-prof-$p-$r.txt" "${argl[@]}" -title "$([ $p = empty ] && echo Taktloom || ([ $p = patience ] && echo Patience || echo $p))" -timeoutS 240 -idleS 20); rec $a "$p@profiled" $r $l "$j"
+      l=$(gate); j=$(run lx -exe "$(lxexe $a)" -envs "$(lxenv dp-$a-$p-$r)" "${argl[@]}" -title "$([ $p = empty ] && echo Taktloom || ([ $p = patience ] && echo Patience || echo $p))" -timeoutS 240 -vmmap "$VM" -vmmapOut "$W\\shots\\$a-vmmap-$p-$r.csv"); rec $a "$p@vmmap" $r $l "$j" ;;
     fl) [ $p = patience ] && continue; l=$(gate)
       j=$(run fl -mode play -space 0 -settleS 10 -exe "$FL" "${argl[@]}" -title "FL Studio" -timeoutS 240 -closeTitles "$CLOSE"); rec fl "$p@idlethreads" $r $l "$j"
       l=$(gate); j=$(run fl -exe "$FL" "${argl[@]}" -title "FL Studio" -timeoutS 240 -closeTitles "$CLOSE" -vmmap "$VM" -vmmapOut "$W\\shots\\fl-vmmap-$p-$r.csv"); rec fl "$p@vmmap" $r $l "$j" ;;

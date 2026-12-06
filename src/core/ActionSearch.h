@@ -4,7 +4,7 @@
 // command palettes of code editors, interpreted; FL Studio 2026 has none — its Gopher assistant is a chat, Alt+F1). Type a
 // few letters of what it does, its panel or its key; Enter runs it.
 //
-// Round 190on (research190oe P2, the command palette): the same box finds the main menus' items, the LYNX extras' switches,
+// Round 190on (research190oe P2, the command palette): the same box finds the main menus' items, the Taktloom extras' switches,
 // the Settings pages and the recent projects too (`Kind`), and matches loosely:
 //   - case- and accent-insensitive ("edicao" finds "Edição", "ÜBER" finds "über"), in the UI language and in English;
 //   - every word of the query somewhere in the item (its name, English name, place, keys or id), or else the query's

@@ -97,13 +97,13 @@ struct SettingsHooks
     std::function<void (const GeneralOptions&)> setGeneral; // applies and saves
     std::function<void()> manageShortcuts, managePlugins;
     std::function<void()> midiChanged;                   // the MIDI settings were changed (the engine already has them)
-    // runs one of the main window's actions by id ("playlist.automationLanes"): the LYNX extras page switches a view
+    // runs one of the main window's actions by id ("playlist.automationLanes"): the Taktloom extras page switches a view
     // option exactly as its menu item does (round 190am)
     std::function<bool (const std::string&)> runAction;
     // Settings › Link's "Show Link Toggle" (round 190gl): the main toolbar's Link toggle shown, and showing / hiding it
     std::function<bool()> linkToggleShown;
     std::function<void (bool)> showLinkToggle;
-    std::function<bool()> toolbarGrouped;            // the toolbar's Grouped look (round 190qg; the LYNX extras page)
+    std::function<bool()> toolbarGrouped;            // the toolbar's Grouped look (round 190qg; the Taktloom extras page)
     std::function<void (bool)> setToolbarGrouped;
     std::function<bool()> toolbarWorkTime;           // round 190ss (#306): the Working time panel shown
     std::function<void (bool)> setToolbarWorkTime;
@@ -116,7 +116,7 @@ struct SettingsHooks
 std::unique_ptr<juce::Component> makeGeneralPage (AudioEngine& engine, const SettingsHooks& hooks, bool persistent);
 std::unique_ptr<juce::Component> makeAudioPage (AudioEngine& engine, bool persistent);
 std::unique_ptr<juce::Component> makeMidiPage (AudioEngine& engine, const SettingsHooks& hooks, bool persistent);
-// Settings › LYNX extras (round 190am, decision D7): LYNX's own improvements that are off by default, each with its
+// Settings › Taktloom extras (round 190am, decision D7): LYNX's own improvements that are off by default, each with its
 // switch and one line of explanation (core/LynxExtras.h). The switches mirror the preferences the features already
 // have: nothing is stored by the page itself.
 std::unique_ptr<juce::Component> makeExtrasPage (AudioEngine& engine, const SettingsHooks& hooks, bool persistent);
@@ -210,7 +210,7 @@ protected:
     juce::Component& page() noexcept { return content; }
 
     void add (juce::Component& c) { content.addAndMakeVisible (c); }
-    // round 190qx: a strip of this height along the page's top stays put while the rows scroll (the LYNX extras page's
+    // round 190qx: a strip of this height along the page's top stays put while the rows scroll (the Taktloom extras page's
     // intro and its FL-exact / Recommended buttons); the page places what it adds there with addFixed()
     void setFixedTop (int height) { fixedTop = juce::jmax (0, height); }
     int getFixedTop() const noexcept { return fixedTop; }

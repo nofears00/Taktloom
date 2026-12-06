@@ -1,10 +1,10 @@
-# LYNX SHARE for Linux on arm64 (aarch64: Raspberry Pi 4/5 with a 64-bit OS, Ubuntu / Debian / Fedora arm64, Asahi
+# Taktloom for Linux on arm64 (aarch64: Raspberry Pi 4/5 with a 64-bit OS, Ubuntu / Debian / Fedora arm64, Asahi
 # Linux...), round 190oy. Built natively on GitHub's arm64 runners (ubuntu-24.04-arm: free for public repositories).
 #
 #   version   the package label (input, or CMakeLists.txt's version + the commit)
 #   package   (ubuntu-24.04-arm, Ubuntu 22.04 container, glibc 2.35)  the same steps as release.yml's x86_64 Linux job:
-#             CMake + GCC 13, glibc check, self-test, open test, demo project, LYNX-<label>-aarch64.AppImage (+ .zsync)
-#             and LYNX-<label>-linux-aarch64.tar.gz (scripts/package-linux.sh, ARCH=aarch64), the AppImage start checks
+#             CMake + GCC 13, glibc check, self-test, open test, demo project, Taktloom-<label>-aarch64.AppImage (+ .zsync)
+#             and Taktloom-<label>-linux-aarch64.tar.gz (scripts/package-linux.sh, ARCH=aarch64), the AppImage start checks
 #   core      (ubuntu-24.04-arm)  the core test suite (scripts/build-local.sh) with clang++, as tests.yml's Core jobs, and
 #             core-release-gcc with the release's GCC 13.4 (toolchain PPA) in the Ubuntu 22.04 container
 #   perf      (ubuntu-24.04-arm and ubuntu-24.04)  tools/perfbench on the same scenarios on both runners: arm64 against
@@ -46,11 +46,11 @@ jobs:
         env:
           INPUT_LABEL: ${{ inputs.label }}
         run: |
-          version="$(sed -n 's/^project(LYNX VERSION \([0-9]*\.[0-9]*\.[0-9]*\(\.[0-9]*\)\{0,1\}\).*/\1/p' CMakeLists.txt)"
+          version="$(sed -n 's/^project(Taktloom VERSION \([0-9]*\.[0-9]*\.[0-9]*\(\.[0-9]*\)\{0,1\}\).*/\1/p' CMakeLists.txt)"
           [[ -n "$version" ]] || { echo "::error::no version in CMakeLists.txt"; exit 1; }
           label="${INPUT_LABEL:-$version-${GITHUB_SHA::7}}"
           echo "label=$label" >> "$GITHUB_OUTPUT"
-          echo "LYNX arm64 $label"
+          echo "Taktloom arm64 $label"
 
   package:
     name: Linux arm64 (AppImage, tar.gz)
@@ -95,16 +95,16 @@ jobs:
         run: |
           cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DFETCHCONTENT_SOURCE_DIR_JUCE="$RUNNER_TEMP/juce" \
             -DCMAKE_C_COMPILER=gcc-13 -DCMAKE_CXX_COMPILER=g++-13
-          cmake --build build --target LYNX -- -k 0 -j3
-          file build/LYNX_artefacts/Release/LYNX
-          sha256sum build/LYNX_artefacts/Release/LYNX
+          cmake --build build --target Taktloom -- -k 0 -j3
+          file build/Taktloom_artefacts/Release/Taktloom
+          sha256sum build/Taktloom_artefacts/Release/Taktloom
 
       - name: Runs on glibc ${{ env.MAX_GLIBC }} without the system's libstdc++
-        run: ./scripts/check-linux-compat.sh build/LYNX_artefacts/Release/LYNX "$MAX_GLIBC"
+        run: ./scripts/check-linux-compat.sh build/Taktloom_artefacts/Release/Taktloom "$MAX_GLIBC"
 
       - name: Self-test and demo project
         run: |
-          bin=build/LYNX_artefacts/Release/LYNX
+          bin=build/Taktloom_artefacts/Release/Taktloom
           xvfb-run -a "$bin" --selftest "$PWD/selftest.txt" "$PWD/selftest-demo.lynx" || true
           cat selftest.txt
           grep -q '^result=OK' selftest.txt
@@ -115,18 +115,18 @@ jobs:
           test -s Demo.lynx
 
       - name: Package
-        run: ./scripts/package-linux.sh build/LYNX_artefacts/Release/LYNX "$LABEL" dist Demo.lynx
+        run: ./scripts/package-linux.sh build/Taktloom_artefacts/Release/Taktloom "$LABEL" dist Demo.lynx
 
       - name: AppImage starts offline and shows its window
-        run: REQUIRE_OFFLINE=1 ./scripts/check-appimage-start.sh "dist/LYNX-$LABEL-aarch64.AppImage" 20
+        run: REQUIRE_OFFLINE=1 ./scripts/check-appimage-start.sh "dist/Taktloom-$LABEL-aarch64.AppImage" 20
 
       - name: AppImage starts on a system without fonts
-        run: FONTS=none ./scripts/check-appimage-start.sh "dist/LYNX-$LABEL-aarch64.AppImage" 20
+        run: FONTS=none ./scripts/check-appimage-start.sh "dist/Taktloom-$LABEL-aarch64.AppImage" 20
 
       - name: Upload package
         uses: actions/upload-artifact@v7
         with:
-          name: LYNX-${{ env.LABEL }}-linux-aarch64
+          name: Taktloom-${{ env.LABEL }}-linux-aarch64
           path: dist/*
           if-no-files-found: error
 

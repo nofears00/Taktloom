@@ -652,7 +652,7 @@ juce::PopupMenu PresetBar::buildPresetMenu (juce::Component& owner, const FlPres
             });
         }
         if (! flFirst)
-            menu.addSectionHeader (tr ("LYNX SHARE presets"));
+            menu.addSectionHeader (tr ("Taktloom presets"));
         else if (menu.getNumItems() > 0)
             menu.addSectionHeader ("LYNX"); // (the brand: not translated)
         for (const auto& f : order)

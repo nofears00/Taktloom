@@ -1127,7 +1127,7 @@
         menu.addSeparator();
         menu.addItem (tr ("Rename..."), [this] { gbRename(); });
         menu.addSubMenu (tr ("Factory slots"), gbFactorySlots());
-        menu.addItem (tr ("Load LYNX SHARE's factory slots (keeps the selected slots)"), [this] { gbWriteState (gbWithFactory()); });
+        menu.addItem (tr ("Load Taktloom's factory slots (keeps the selected slots)"), [this] { gbWriteState (gbWithFactory()); });
         // round 190jd: the playback locator in FL's colours (cream on the beat, fading to red) instead of LYNX's playhead
         menu.addItem (tr ("Playback locator in FL's colours"), true, gblocator::flStyle(), [this] {
             gblocator::setFlStyle (! gblocator::flStyle()); // (kept in ui-options "grossBeatFlLocator")
@@ -1389,7 +1389,7 @@
         return name.empty() ? tr ("Slot {0}", { juce::String (slot + 1) }) : juce::String::fromUTF8 (name.c_str());
     }
 
-    // the factory slot browser: LYNX SHARE's slots of the shown kind; the one picked replaces the selected slot
+    // the factory slot browser: Taktloom's slots of the shown kind; the one picked replaces the selected slot
     juce::PopupMenu gbFactorySlots()
     {
         static const auto factory = grossbeat::factoryState();
@@ -1595,7 +1595,7 @@
         {
             const auto part = gbToolAt (item, p);
             if (part == 0)
-                return tr ("Options: copy, paste, flip, reset or rename the slot; LYNX SHARE's factory slots");
+                return tr ("Options: copy, paste, flip, reset or rename the slot; Taktloom's factory slots");
             if (part >= 1 && part <= 7)
                 return tr ("Snap: {0} (Alt while editing: the other way)", { tr (gbSnapName (part - 1)) });
             if (part == 8 || part == 9)
@@ -1631,7 +1631,7 @@
         if (isGbItem (item, "gbtabs"))
         {
             const auto part = gbTabAt (item, p);
-            return part == 2 ? tr ("Factory slots: put one of LYNX SHARE's slots in the selected slot")
+            return part == 2 ? tr ("Factory slots: put one of Taktloom's slots in the selected slot")
                              : tr ("Envelope: {0}", { gbEditKind == 0 ? tr ("time travel") : tr ("volume") });
         }
         if (gbPointAt (item, p) >= 0)

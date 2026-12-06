@@ -1,4 +1,5 @@
 #include "platform/Paths.h"
+#include "platform/AppBrand.h"
 
 #include "core/FlatpakPlugins.h"
 #include "core/FlpImport.h"
@@ -88,19 +89,20 @@ juce::File settingsFolder()
 {
     if (const auto profile = profileOverride(); profile != juce::File())
     {
-        auto folder = profile.getChildFile ("LYNX");
+        auto folder = profile.getChildFile (brand::profileFolder);
         folder.createDirectory();
         return folder;
     }
    #if JUCE_WINDOWS
     // the Microsoft Store build: the real path of the package's redirected %APPDATA%\LYNX (platform/Package.h)
-    if (const auto packaged = packagedSettingsFolder(); packaged != juce::File())
-        return packaged;
-    auto folder = juce::File::getSpecialLocation (juce::File::userApplicationDataDirectory).getChildFile ("LYNX");
+    if (! brand::isTaktloom)
+        if (const auto packaged = packagedSettingsFolder(); packaged != juce::File())
+            return packaged;
+    auto folder = juce::File::getSpecialLocation (juce::File::userApplicationDataDirectory).getChildFile (brand::profileFolder);
    #elif JUCE_MAC
-    auto folder = home().getChildFile ("Library/Application Support/LYNX");
+    auto folder = home().getChildFile ("Library/Application Support").getChildFile (brand::profileFolder);
    #else
-    auto folder = xdgFolder ("XDG_CONFIG_HOME", ".config").getChildFile ("LYNX");
+    auto folder = xdgFolder ("XDG_CONFIG_HOME", ".config").getChildFile (brand::profileFolder);
    #endif
     folder.createDirectory();
     return folder;
@@ -118,9 +120,9 @@ juce::File cacheFolder (const juce::String& name)
    #if JUCE_WINDOWS
     return settingsFolder().getChildFile (name);
    #elif JUCE_MAC
-    return home().getChildFile ("Library/Caches/LYNX").getChildFile (name);
+    return home().getChildFile ("Library/Caches").getChildFile (brand::profileFolder).getChildFile (name);
    #else
-    return xdgFolder ("XDG_CACHE_HOME", ".cache").getChildFile ("LYNX").getChildFile (name);
+    return xdgFolder ("XDG_CACHE_HOME", ".cache").getChildFile (brand::profileFolder).getChildFile (name);
    #endif
 }
 

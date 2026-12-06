@@ -56,7 +56,7 @@ std::optional<int> settingValue (const std::vector<std::uint8_t>& state, int set
 // writes it (clamped to the control's range) and re-stores the state; false if the state cannot be read
 bool setSetting (std::vector<std::uint8_t>& state, int setting, int value);
 
-// FL's automation of Sytrus' own parameters (round 190pi): the ones LYNX takes — 0 master level, 1 master LFO, 2 master
+// FL's automation of Sytrus' own parameters (round 190pi): the ones Taktloom takes — 0 master level, 1 master LFO, 2 master
 // pitch, 18 Mod X, 19 Mod Y (FL's parameter numbers, the main page's controls)
 inline bool automatable (int param) noexcept { return (param >= 0 && param <= 2) || param == 18 || param == 19; }
 

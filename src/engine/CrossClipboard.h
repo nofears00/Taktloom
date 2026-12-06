@@ -9,7 +9,7 @@
 #include "core/RackOps.h"
 #include "core/Song.h"
 
-// Issue #232, stage 2 (round 190nz, docs/design/PROJECT_TABS.md): what one LYNX SHARE window copies, as text another
+// Issue #232, stage 2 (round 190nz, docs/design/PROJECT_TABS.md): what one Taktloom window copies, as text another
 // window (another process, or a later session) can paste. LYNX's own versioned JSON on the system clipboard, after a
 // first line that names it; a copy larger than `inlineLimit` (plugin states, many patterns) goes to a file and the
 // clipboard holds its path (the "side channel"). The project parts are written by the project's own JSON code

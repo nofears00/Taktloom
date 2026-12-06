@@ -1,7 +1,7 @@
 #pragma once
 
-// Online Sessions, phase 2 (docs/design/ONLINE_SESSIONS.md, round 169b): a live session of this LYNX SHARE — as the
-// host (the authority: core/LiveSession.h's Authority, and the room on the relay) or as a guest — over the LYNX SHARE
+// Online Sessions, phase 2 (docs/design/ONLINE_SESSIONS.md, round 169b): a live session of this Taktloom — as the
+// host (the authority: core/LiveSession.h's Authority, and the room on the relay) or as a guest — over the Taktloom
 // relay (engine/LiveLink.h, end-to-end encrypted with the invite code's key, core/LiveCrypto.h).
 //
 // The wire (inside the relay's [peer] frames): [1][sealed frame] or [2][u32 id][u16 index][u16 count][part of a
@@ -54,7 +54,7 @@ public:
         loading,    // guest: the project is arriving
         live,
         reconnecting, // this computer's connection dropped: it connects again by itself (edits wait, nothing is lost)
-        waitingHost,  // guest: the host's connection dropped (or its LYNX SHARE restarts): waiting for it to come back
+        waitingHost,  // guest: the host's connection dropped (or its Taktloom restarts): waiting for it to come back
         ended
     };
 
@@ -67,10 +67,10 @@ public:
         bool guestsKeepFull = false;          // host: a guest keeps a full copy at the end (the user's decision 1)
         juce::File projectFile;               // host: the open project (where guests' media go)
         juce::File folder;                    // where this session's received media go (default: the profile's cache)
-        // host: the journal a restarted LYNX SHARE resumes the session from (default: the profile's
+        // host: the journal a restarted Taktloom resumes the session from (default: the profile's
         // "Live session/journal.json"; tests: their own)
         juce::File journal;
-        // guest (round 190ah): the journal a restarted LYNX SHARE comes back into the session from, as the same guest
+        // guest (round 190ah): the journal a restarted Taktloom comes back into the session from, as the same guest
         // (default: the profile's "Live session/guest.json")
         juce::File guestJournal;
         // host: what one guest may send before the host is asked, and what the session may move in all (§8.4)
@@ -95,7 +95,7 @@ public:
     static std::optional<JournalInfo> readJournal (const juce::File& journal);
     static void discardJournal (const juce::File& journal, const juce::String& relay); // (and closes its room)
 
-    // A guest's journal (round 190ah): the session this LYNX SHARE was in when it closed or crashed.
+    // A guest's journal (round 190ah): the session this Taktloom was in when it closed or crashed.
     struct GuestJournalInfo
     {
         juce::String name, hostName;
@@ -135,10 +135,10 @@ public:
     void join (const juce::String& code, const Options& options);
     // The guest leaves (keeps his part, or a copy if the host allowed it); the host ends the session for everybody.
     void leave();
-    // The host's LYNX SHARE restarted: the session goes on from its journal (`onResumed` gets the song first); the
+    // The host's Taktloom restarted: the session goes on from its journal (`onResumed` gets the song first); the
     // guests, waiting, reconnect by themselves.
     bool resumeHost (const juce::File& journal, const Options& options);
-    // A guest's LYNX SHARE restarted (round 190ah): it goes back into the session as the same guest — same tag, area,
+    // A guest's Taktloom restarted (round 190ah): it goes back into the session as the same guest — same tag, area,
     // colour and permissions, no new question to the host — with the project as it had it (`onRejoined` gets that
     // song first); what it had changed and the host never confirmed is proposed again.
     bool resumeGuest (const juce::File& journal, const Options& options);
@@ -198,7 +198,7 @@ public:
     std::function<bool (juce::AudioPluginInstance&)> hostedEditorOpen;
 
     // tests: the connection drops as if the network went away (the manager reconnects by itself); abandon() stops
-    // everything without a word to anyone, keeping the journal (what a crash of LYNX SHARE does)
+    // everything without a word to anyone, keeping the journal (what a crash of Taktloom does)
     void dropConnection();
     void abandon();
 

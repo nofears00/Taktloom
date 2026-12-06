@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# flref-lynx.sh — renders the same projects as flref-fl.sh with LYNX (build-local/renderwav, whole song, float raw)
+# flref-lynx.sh — renders the same projects as flref-fl.sh with Taktloom (build-local/renderwav, whole song, float raw)
 # usage: flref-lynx.sh <list-of-flp-paths> <out-dir> [renderwav] [jobs]   (run from the repo root)
 #   writes <out-dir>/<group>/<name>.raw (float32 L block then R block) and <name>.log (renderwav's channel listing)
 # env: FL_ROOT as in flref-fl.sh; LYNX_SOLO etc. are passed through to renderwav.

@@ -15,13 +15,24 @@ env:
   JUCE_SHA256: 0effe9823a6fd8a4f98e5c08be7d308350e417b2d15dcf34011e778fefbbf005
 
 jobs:
+  mcp:
+    name: MCP bridge
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - run: python3 -m venv "$RUNNER_TEMP/lynx-mcp-venv"
+      - run: >-
+          "$RUNNER_TEMP/lynx-mcp-venv/bin/python" -m pip install -r examples/requirements-mcp.txt
+      - run: >-
+          "$RUNNER_TEMP/lynx-mcp-venv/bin/python" -m unittest discover -s tests/mcp -v
+
   server:
     name: Server limits
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v5
       # (the runners' package mirror sometimes fails to resolve for a minute: try again instead of failing the job)
-      # (python3-numpy: LYNX Model's timbre-score tests, tools/physmod; Ubuntu's system Python takes packages from apt, not pip)
+      # (python3-numpy: Taktloom Model's timbre-score tests, tools/physmod; Ubuntu's system Python takes packages from apt, not pip)
       - run: for i in 1 2 3 4 5 6; do sudo apt-get update -q && sudo apt-get install -y -q python3-aiohttp python3-numpy && break; [ $i = 6 ] && exit 1; sleep 30; done
       - run: /usr/bin/python3 -m unittest discover -s server/tests -p 'test_*.py' -v
       - run: /usr/bin/python3 -m unittest discover -s tools/physmod -p 'test_*.py' -v
@@ -139,7 +150,7 @@ jobs:
             -DLYNX_LTO=OFF
           # -j 2 on macOS only (rollup 0.1.32 step 12): the macos-15 runner has 3 cores and 7 GB; three UI objects at once (clang peaks
           # 1.1-1.9 GB each) made it swap: single files took 17-41 min (seconds on Linux). Runner RAM, as round 190ov's Windows JOBS=2.
-          cmake --build build --target LYNX lynx_remote_project_tests perfbench -- -k 0 ${{ runner.os == 'macOS' && '-j 2' || '' }}
+          cmake --build build --target Taktloom lynx_remote_project_tests perfbench -- -k 0 ${{ runner.os == 'macOS' && '-j 2' || '' }}
           ccache --show-stats || true
 
       - name: Remote project document regressions
@@ -155,9 +166,9 @@ jobs:
         shell: bash
         run: |
           if [[ "$RUNNER_OS" == Linux ]]; then
-            bin=build/LYNX_artefacts/Release/LYNX; run=(xvfb-run -a)
+            bin=build/Taktloom_artefacts/Release/Taktloom; run=(xvfb-run -a)
           else
-            bin=build/LYNX_artefacts/Release/LYNX.app/Contents/MacOS/LYNX; run=()
+            bin=build/Taktloom_artefacts/Release/Taktloom.app/Contents/MacOS/Taktloom; run=()
           fi
           "${run[@]}" "$bin" --selftest "$PWD/selftest.txt" "$PWD/selftest-demo.lynx" || true
           cat selftest.txt
@@ -173,7 +184,7 @@ jobs:
         run: |
           python3 -m unittest discover -s tests/perf -p 'test_*.py'
           sudo sysctl -w kernel.perf_event_paranoid=1 > /dev/null 2>&1 || true # (the CPU's instruction counter, where the VM has one)
-          PROFILE=ci-ubuntu PERFBENCH=build/perfbench LYNX_APP=build/LYNX_artefacts/Release/LYNX \
+          PROFILE=ci-ubuntu PERFBENCH=build/perfbench LYNX_APP=build/Taktloom_artefacts/Release/Taktloom \
             scripts/perf-gate.sh compare "$PWD/perfgate"
 
       - name: Upload the performance gate results
@@ -193,7 +204,7 @@ jobs:
         if: runner.os == 'Linux'
         shell: bash
         run: |
-          LYNX_PROFILE_DIR="$PWD/lv2-profile" xvfb-run -a build/LYNX_artefacts/Release/LYNX --lv2scantest "$PWD/lv2scan.txt" || true
+          LYNX_PROFILE_DIR="$PWD/lv2-profile" xvfb-run -a build/Taktloom_artefacts/Release/Taktloom --lv2scantest "$PWD/lv2scan.txt" || true
           cat lv2scan.txt
           grep -q '^result=OK' lv2scan.txt
 
@@ -204,9 +215,9 @@ jobs:
         shell: bash
         run: |
           if [[ "$RUNNER_OS" == Linux ]]; then
-            bin=build/LYNX_artefacts/Release/LYNX; run=(xvfb-run -a)
+            bin=build/Taktloom_artefacts/Release/Taktloom; run=(xvfb-run -a)
           else
-            bin=build/LYNX_artefacts/Release/LYNX.app/Contents/MacOS/LYNX; run=()
+            bin=build/Taktloom_artefacts/Release/Taktloom.app/Contents/MacOS/Taktloom; run=()
           fi
           mkdir -p editor-pictures
           "${run[@]}" "$bin" --gfxprobe "$PWD/editor-pictures/gfxprobe.txt" || true
@@ -231,12 +242,12 @@ jobs:
         run: |
           mkdir crash-plugin
           echo 'void __attribute__ ((constructor)) crash (void) { __builtin_trap(); }' | cc -shared -fPIC -x c - -o crash-plugin/crash.clap
-          LYNX_PROFILE_DIR="$PWD/crash-profile" xvfb-run -a build/LYNX_artefacts/Release/LYNX --scantest "$PWD/crash-plugin" "$PWD/crash.txt" || true
+          LYNX_PROFILE_DIR="$PWD/crash-profile" xvfb-run -a build/Taktloom_artefacts/Release/Taktloom --scantest "$PWD/crash-plugin" "$PWD/crash.txt" || true
           cat crash.txt
           grep -q 'blacklisted: .*crash.clap' crash.txt
 
-      # Issue #359 (round 190th): what a hosted plugin's child processes get from LYNX. Xfer Shrub's JUCE web view hung
-      # LYNX as its editor closed (JUCE's killChild loop spun once its helper died of SIGTERM). The test plugin starts
+      # Issue #359 (round 190th): what a hosted plugin's child processes get from Taktloom. Xfer Shrub's JUCE web view hung
+      # Taktloom as its editor closed (JUCE's killChild loop spun once its helper died of SIGTERM). The test plugin starts
       # children as its editor closes: their signals and descriptors, SIGTERM and end of input, a forked copy, JUCE's loop.
       # (descriptors 3+ of the runner closed first: the probe lists every one a child inherits)
       - name: Plugin child processes (CLAP)
@@ -246,12 +257,12 @@ jobs:
           mkdir -p child-plugin
           cc -shared -fPIC -O2 -Ithird_party/clap/include tools/testplugin/lynx_test_child.c -o "child-plugin/LYNX Test Child.clap"
           LYNX_TEST_CHILD_REPORT="$PWD/child.txt" LYNX_PROFILE_DIR="$PWD/child-profile" xvfb-run -a perl -e 'use POSIX (); POSIX::close($_) for 3..1023; alarm 120; exec @ARGV' \
-            build/LYNX_artefacts/Release/LYNX --editortest "$PWD/child-plugin/LYNX Test Child.clap" "$PWD/child-editor.txt" || true
+            build/Taktloom_artefacts/Release/Taktloom --editortest "$PWD/child-plugin/LYNX Test Child.clap" "$PWD/child-editor.txt" || true
           cat child-editor.txt child.txt || true
           grep -q '^result=OK' child-editor.txt && grep -q '^done=1' child.txt && ! grep -q '=FAIL' child.txt
 
-      # Issue #155: a VST3 that ignores bus activation (as every nih-plug plugin does) reads its sidechain bus while LYNX
-      # keeps that bus off; JUCE passed null sample pointers there (nih-plug: memcpy from null, LYNX crashed). The test
+      # Issue #155: a VST3 that ignores bus activation (as every nih-plug plugin does) reads its sidechain bus while Taktloom
+      # keeps that bus off; JUCE passed null sample pointers there (nih-plug: memcpy from null, Taktloom crashed). The test
       # plugin goes silent on a null pointer, so this fails (peak=0) unless the off bus holds silence (cmake fix 24).
       - name: Inactive sidechain bus (VST3)
         if: runner.os == 'Linux'
@@ -261,7 +272,7 @@ jobs:
           B="sc-plugin/LYNX Test Sidechain.vst3/Contents/x86_64-linux"
           mkdir -p "$B"
           c++ -shared -fPIC -O2 -std=c++17 -I"$V" tools/testplugin/lynx_test_sidechain_vst3.cpp "$V/pluginterfaces/base/funknown.cpp" -o "$B/LYNX Test Sidechain.so"
-          LYNX_PROFILE_DIR="$PWD/sc-profile" xvfb-run -a build/LYNX_artefacts/Release/LYNX --plugintest "$PWD/sc-plugin/LYNX Test Sidechain.vst3" "$PWD/sc.txt" || true
+          LYNX_PROFILE_DIR="$PWD/sc-profile" xvfb-run -a build/Taktloom_artefacts/Release/Taktloom --plugintest "$PWD/sc-plugin/LYNX Test Sidechain.vst3" "$PWD/sc.txt" || true
           cat sc.txt
           grep -q '^result=OK' sc.txt && grep -q '^plugin_crashes=0' sc.txt
 
@@ -275,7 +286,7 @@ jobs:
           B="boot-plugin/LYNX Test Synth.vst3/Contents/x86_64-linux"
           mkdir -p "$B"
           c++ -shared -fPIC -O2 -std=c++17 -I"$V" tools/testplugin/lynx_test_synth_vst3.cpp "$V/pluginterfaces/base/funknown.cpp" -o "$B/LYNX Test Synth.so"
-          LYNX_TEST_SYNTH_BOOT_MS=1500 LYNX_PROFILE_DIR="$PWD/boot-profile" xvfb-run -a build/LYNX_artefacts/Release/LYNX --shortexporttest "$PWD/boot.txt" 1 --quick --plugin "$PWD/boot-plugin/LYNX Test Synth.vst3" || true
+          LYNX_TEST_SYNTH_BOOT_MS=1500 LYNX_PROFILE_DIR="$PWD/boot-profile" xvfb-run -a build/Taktloom_artefacts/Release/Taktloom --shortexporttest "$PWD/boot.txt" 1 --quick --plugin "$PWD/boot-plugin/LYNX Test Synth.vst3" || true
           grep -E 'hosted|^short_export=|^result=' boot.txt
           grep -q '^result=OK' boot.txt
 
@@ -287,21 +298,21 @@ jobs:
         if: runner.os == 'Linux'
         shell: bash
         run: |
-          LYNX_TEST_SYNTH_SEED=1 LYNX_PROFILE_DIR="$PWD/live-profile" xvfb-run -a build/LYNX_artefacts/Release/LYNX --exportlivetest "$PWD/live.txt" --plugin "$PWD/boot-plugin/LYNX Test Synth.vst3" || true
+          LYNX_TEST_SYNTH_SEED=1 LYNX_PROFILE_DIR="$PWD/live-profile" xvfb-run -a build/Taktloom_artefacts/Release/Taktloom --exportlivetest "$PWD/live.txt" --plugin "$PWD/boot-plugin/LYNX Test Synth.vst3" || true
           cat live.txt
           grep -q '^result=OK' live.txt
 
       # Round 190dt: a hosted plugin that crashes in its audio processing (a null write, and a memcpy from null as in
-      # issue #155) is switched off and LYNX keeps playing, saves and reloads it; a plugin that crashes on its saved state
-      # is left out as the project opens; LYNX's own faults inside a plugin call still end in the crash handler.
+      # issue #155) is switched off and Taktloom keeps playing, saves and reloads it; a plugin that crashes on its saved state
+      # is left out as the project opens; Taktloom's own faults inside a plugin call still end in the crash handler.
       # Linux: CLAP + VST3; macOS: CLAP.
       - name: Crashing plugin guard
         shell: bash
         run: |
           if [[ "$RUNNER_OS" == Linux ]]; then
-            bin=build/LYNX_artefacts/Release/LYNX; run=(xvfb-run -a)
+            bin=build/Taktloom_artefacts/Release/Taktloom; run=(xvfb-run -a)
           else
-            bin=build/LYNX_artefacts/Release/LYNX.app/Contents/MacOS/LYNX; run=()
+            bin=build/Taktloom_artefacts/Release/Taktloom.app/Contents/MacOS/Taktloom; run=()
           fi
           mkdir -p cg-plugins
           cc -shared -fPIC -O2 -Ithird_party/clap/include tools/testplugin/lynx_test_crash.c -o "cg-plugins/LYNX Test Crash.clap"

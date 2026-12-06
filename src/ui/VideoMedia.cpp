@@ -798,7 +798,7 @@ juce::String soundFileMessage (const juce::File& file, bool noDecoder)
     const auto type = file.getFileExtension().trimCharactersAtStart (".").toUpperCase();
     if (noDecoder)
     {
-        juce::String s = tr ("LYNX SHARE reads {0} files on Linux with ffmpeg, which is not installed. Install it (free), then load the file again:",
+        juce::String s = tr ("Taktloom reads {0} files on Linux with ffmpeg, which is not installed. Install it (free), then load the file again:",
                              { type });
         s << "\n\n";
         s << "Ubuntu, Debian, Mint:  sudo apt install ffmpeg\n";

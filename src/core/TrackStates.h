@@ -1,6 +1,6 @@
 #pragma once
 
-// Round 190op (research190oe P4, LYNX extras): Hide tracks and Deactivate tracks. JUCE-free and header-only; every edit
+// Round 190op (research190oe P4, Taktloom extras): Hide tracks and Deactivate tracks. JUCE-free and header-only; every edit
 // runs inside AudioEngine::editSong (one undo step).
 //
 // Hide (PlaylistTrack::hidden): a view state. A hidden Playlist track has no row (and in the Clip-launch layout no
@@ -25,7 +25,7 @@
 
 namespace lynx::trackstates
 {
-// Settings › LYNX extras "Hide and deactivate tracks" (ui-options.txt "trackStates"): the Pattern layout's menus offer
+// Settings › Taktloom extras "Hide and deactivate tracks" (ui-options.txt "trackStates"): the Pattern layout's menus offer
 // Hide track / Deactivate only while it is on (FL's menus stay FL's); the Clip-launch and Simple layouts always do. A
 // project that holds hidden tracks always offers "Show hidden tracks", whatever the switch.
 inline bool& patternMenus() noexcept

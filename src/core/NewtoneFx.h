@@ -54,7 +54,7 @@ struct Note
     // the whole note), fOrigVelocity = its analysed level 0..1 (-1 = not known)
     std::int64_t validEnd = -1;
     double velocity = -1.0;
-    // round 190li (LYNX extras, as Melodyne's Pitch Modulation / Pitch Drift tools): the sung deviation from the note's
+    // round 190li (Taktloom extras, as Melodyne's Pitch Modulation / Pitch Drift tools): the sung deviation from the note's
     // centre split into its slow part (drift, under ~2.5 Hz) and its fast part (vibrato, modulation), each scaled on its
     // own on top of `drift` (FL's Variation, which scales both). 1 = as sung.
     double modulation = 1.0, pitchDrift = 1.0;
@@ -177,7 +177,7 @@ bool glueNote (Track& track, std::size_t k);
 void applyCentre (Track& track, double amount, const std::vector<int>& which = {});
 void applyVariation (Track& track, double amount, const std::vector<int>& which = {});
 void applyTransition (Track& track, double factor, const std::vector<int>& which = {});
-// Round 190li (LYNX extras): the chosen notes' pitch modulation (vibrato: the fast deviation) and pitch drift (the slow
+// Round 190li (Taktloom extras): the chosen notes' pitch modulation (vibrato: the fast deviation) and pitch drift (the slow
 // one), 0 = removed, 1 = as sung, 2 = doubled — Melodyne's Pitch Modulation / Pitch Drift tools; FL's Variation scales
 // both together. Correct pitch (Melodyne's macro): centre `centre` and drift `drift` amounts, 0..1, vibrato kept.
 void applyModulation (Track& track, double amount, const std::vector<int>& which = {});
