@@ -369,14 +369,15 @@ enum class Outcome
 
 Outcome post (const juce::MemoryBlock& body, juce::String& message)
 {
-    if (endpoint().isEmpty())
-    {
-        message = "no crash report endpoint configured";
-        return Outcome::retry;
-    }
-    if (offline::enabled()) // (the uploader never gets here in offline mode: the last line)
+    if (offline::enabled())
     {
         message = "offline mode";
+        return Outcome::retry;
+    }
+    const auto uploadUrl = endpoint();
+    if (uploadUrl.isEmpty())
+    {
+        message = "no crash report endpoint configured";
         return Outcome::retry;
     }
    #if JUCE_LINUX || JUCE_BSD
@@ -385,7 +386,7 @@ Outcome post (const juce::MemoryBlock& body, juce::String& message)
     safewrite::replaceWithData (file, body.getData(), body.getSize());
     juce::ChildProcess curl;
     juce::StringArray args { "curl", "-sS", "-m", "20", "-X", "POST", "-H", "Content-Type: application/json", "-H", "Content-Encoding: gzip",
-                             "--data-binary", "@" + file.getFullPathName(), "-w", "\n%{http_code}", endpoint() };
+                             "--data-binary", "@" + file.getFullPathName(), "-w", "\n%{http_code}", uploadUrl };
     if (! curl.start (args, juce::ChildProcess::wantStdOut))
     {
         file.deleteFile();
@@ -400,7 +401,7 @@ Outcome post (const juce::MemoryBlock& body, juce::String& message)
    #else
     int status = 0;
     juce::StringPairArray headers;
-    auto stream = juce::URL (endpoint())
+    auto stream = juce::URL (uploadUrl)
                       .withPOSTData (body)
                       .createInputStream (juce::URL::InputStreamOptions (juce::URL::ParameterHandling::inPostData)
                                               .withExtraHeaders ("Content-Type: application/json\r\nContent-Encoding: gzip")
