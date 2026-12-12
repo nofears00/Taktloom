@@ -3498,7 +3498,7 @@ class SettingsPanel final : public juce::Component,
 {
 public:
     // the page in FL's form units (FL's 561 x 399 sheet, then LYNX's extras below it)
-    static constexpr int designWidth = 558, designHeight = 524;
+    static constexpr int designWidth = 558, designHeight = 578;
     static constexpr int clipDesignHeight = 390; // an audio clip's page: FL's sheet without LYNX's extras under it
     static constexpr float defaultScale = 1.25f;
 
@@ -3557,12 +3557,14 @@ public:
         // ---- Playback (form LoopPanel) ----
         knob (startOffsetKnob, startOffsetLabel, TR_NOOP ("Start offset"), TR_NOOP ("Sample start offset"), 0.0, 1.0, 1.0 / 16384.0, 0.0);
         startOffsetKnob.textFromValueFunction = [] (double v) { return juce::String (v * 100.0, 1) + " %"; };
-        knob (loopStartKnob, loopStartLabel, TR_NOOP ("Start"), TR_NOOP ("Loop start position"), 0.0, 1.0, 1.0, 0.0);
-        knob (loopEndKnob, loopEndLabel, TR_NOOP ("End"), TR_NOOP ("Loop end position"), 0.0, 1.0, 1.0, 0.0);
+        knob (loopStartKnob, loopStartLabel, TR_NOOP ("Loop start"), TR_NOOP ("Loop start position"), 0.0, 1.0, 1.0, 0.0);
+        knob (loopEndKnob, loopEndLabel, TR_NOOP ("Loop end"), TR_NOOP ("Loop end position"), 0.0, 1.0, 1.0, 0.0);
         for (auto* k : { &loopStartKnob, &loopEndKnob })
             k->textFromValueFunction = [] (double v) { return juce::String ((juce::int64) std::llround (v)); }; // (frames)
         toggle (useLoops, TR_NOOP ("Use loop points"), TR_NOOP ("Use sample loop points"));
         toggle (pingPong, TR_NOOP ("Ping pong loop"), TR_NOOP ("Loop forward / backward"));
+        useLoops.setVisible (false);
+        pingPong.setVisible (false);
 
         // ---- Time stretching (form StretchPanel) ----
         knob (stretchPitchKnob, stretchPitchLabel, TR_NOOP ("Pitch"), TR_NOOP ("Pitch shift"), -1200.0, 1200.0, 1.0, 0.0);
@@ -3633,13 +3635,18 @@ public:
         toggle (clip, TR_NOOP ("Clip"), TR_NOOP ("Add clipping at 0dB"));
 
         // ---- the waveform ----
-        wave.setEmptyText (tr ("No sample loaded"));
+        wave.setComponentID ("sampler.waveform");
+        wave.setEmptyText (tr ("Drop a sample here from the Browser"));
         wave.setTooltip (tr ("Waveform") + " - " + tr ("click: preview the sample; mouse wheel: zoom"));
-        wave.setWatermark (clipChannel ? tr ("Audio clip") : tr ("Sampler")); // (FL's audio clip page: "Audio Clip")
+        if (clipChannel)
+            wave.setWatermark (tr ("Audio clip"));
         wave.setCaptionVisible (false);
         wave.setZoomable (true);
         wave.setFollowsSamplerViews (true); // (round 190gw: the waveform menu's Spectrum / Multichannel views)
-        wave.onViewChanged = [this] { waveScroll.setCurrentRange (wave.getViewStart(), wave.getViewEnd() - wave.getViewStart(), juce::dontSendNotification); };
+        wave.onViewChanged = [this] {
+            waveScroll.setCurrentRange (wave.getViewStart(), wave.getViewEnd() - wave.getViewStart(), juce::dontSendNotification);
+            layoutTrimGrips();
+        };
         // round 190w: FL 2026 previews the sample when its display is clicked (from the start offset, to its end) and shows
         // the playback locator over it (What's New 21138; [SHOT] flgap190w burst n2 / o3)
         wave.onClick = [this] { previewFromDisplay(); };
@@ -3661,6 +3668,22 @@ public:
             }
             if (shownFrames <= 1 || ! loopStartKnob.isEnabled())
                 return;
+            const auto* c = current();
+            if (c == nullptr)
+                return;
+            if (! clipChannel)
+            {
+                const auto [first, last] = trimFrames (c->sampler);
+                const auto [a, b] = samplerpage::shownLoop (c->sampler, shownFileLoop.first, shownFileLoop.second);
+                if (a >= first && b <= last && b > a)
+                {
+                    const auto frame = (std::int64_t) std::llround (v * (double) (shownFrames - 1));
+                    const auto moveStart = h == H::loopStart;
+                    const auto low = shift ? (moveStart ? first : first + b - a) : (moveStart ? first : a + 1);
+                    const auto high = shift ? (moveStart ? last - (b - a) : last) : (moveStart ? b - 1 : last);
+                    v = (double) juce::jlimit (low, high, frame) / (double) (shownFrames - 1);
+                }
+            }
             const juce::ScopedValueSetter<bool> shiftNow (shiftHeld, shift);
             auto& knob = h == H::loopStart ? loopStartKnob : loopEndKnob;
             knob.setValue (std::round (v * (double) (shownFrames - 1)), juce::sendNotificationSync);
@@ -3677,6 +3700,42 @@ public:
         waveScroll.setAutoHide (false);
         waveScroll.addListener (this);
         addAndMakeVisible (waveScroll);
+
+        if (! clipChannel)
+        {
+            previewButton.setComponentID ("sampler.preview");
+            previewButton.setTooltip (tr ("Play or stop the edited sample"));
+            previewButton.onClick = [this] { previewFromDisplay(); };
+            addAndMakeVisible (previewButton);
+
+            tuneLabel.setText (tr ("Pitch"), juce::dontSendNotification);
+            addAndMakeVisible (tuneLabel);
+            tune.setComponentID ("sampler.pitch");
+            tune.setSliderStyle (juce::Slider::LinearHorizontal);
+            tune.setTextBoxStyle (juce::Slider::TextBoxRight, false, 62, 18);
+            tune.setRange (-24.0, 24.0, 0.01);
+            tune.setTextValueSuffix (" st");
+            tune.setDoubleClickReturnValue (true, 0.0);
+            tune.setTooltip (tr ("Channel pitch in semitones"));
+            tune.onValueChange = [this] { apply (&tune); };
+            addAndMakeVisible (tune);
+
+            loopMode.setComponentID ("sampler.loopMode");
+            loopMode.addItem (tr ("Loop off"), 1);
+            loopMode.addItem (tr ("Forward loop"), 2);
+            loopMode.addItem (tr ("Ping pong loop"), 3);
+            loopMode.setTooltip (tr ("Loop while a note is held. Shift-drag a loop marker to move both points."));
+            loopMode.onChange = [this] { apply (&loopMode); };
+            addAndMakeVisible (loopMode);
+
+            resetTrim.setComponentID ("sampler.resetTrim");
+            resetTrim.setButtonText (tr ("Reset trim"));
+            resetTrim.setTooltip (tr ("Restore the full sample range"));
+            resetTrim.onClick = [this] { commitTrim (0.0f, 1.0f); };
+            addAndMakeVisible (resetTrim);
+            addChildComponent (trimStartGrip);
+            addChildComponent (trimEndGrip);
+        }
 
         // ---- Taktloom extras ----
         knob (gain, gainLabel, TR_NOOP ("Gain"), nullptr, -24.0, 24.0, 0.1, 0.0);
@@ -3762,7 +3821,7 @@ public:
     void previewFromDisplay()
     {
         const auto* c = current();
-        if (c == nullptr || ref.index < 0)
+        if (c == nullptr || ref.index < 0 || wavePath.isEmpty())
             return;
         if (previewKey >= 0)
         {
@@ -3772,6 +3831,8 @@ public:
         previewKey = juce::jlimit (0, 127, c->misc.rootNote);
         previewSeen = false;
         previewFrames = 0;
+        previewButton.setIcon (Icon::stop);
+        previewButton.setToggleState (true, juce::dontSendNotification);
         engine.sendLiveNote (ref.index, previewKey, 100.0f / 128.0f, true); // (FL's default velocity)
     }
 
@@ -3780,6 +3841,8 @@ public:
         if (previewKey >= 0 && ref.index >= 0)
             engine.sendLiveNote (ref.index, previewKey, 0.0f, false);
         previewKey = -1;
+        previewButton.setIcon (Icon::play);
+        previewButton.setToggleState (false, juce::dontSendNotification);
         wave.setLocator (-1.0f);
     }
 
@@ -3858,66 +3921,69 @@ public:
         groups.clear();
         const auto captionFont = theme::font (juce::jlimit (8.0f, 13.0f, scaled (8.6f)), true);
         const auto textFont = juce::jlimit (9.0f, 17.0f, scaled (12.0f));
-        auto place = [this, captionFont] (juce::Slider& k, juce::Label& label, int x, int y, int labelX, int labelW, int size = 34) {
-            k.setBounds (R (x, y, size, size));
+        int optionsOffset = 0;
+        const auto bounds = [this, &optionsOffset] (int x, int y, int w, int h) { return R (x, y + optionsOffset, w, h); };
+        auto place = [&bounds, captionFont] (juce::Slider& k, juce::Label& label, int x, int y, int labelX, int labelW, int size = 34) {
+            k.setBounds (bounds (x, y, size, size));
             label.setFont (captionFont);
-            label.setBounds (R (labelX, y + size - 1, labelW, 13));
+            label.setBounds (bounds (labelX, y + size - 1, labelW, 13));
         };
 
         // left column: File row, Content, Playback
-        groups.push_back ({ R (7, 7, 268, 35), juce::String(), 0 });
+        const auto fileExtraWidth = clipChannel ? 0 : 276;
+        groups.push_back ({ R (7, 7, 268 + fileExtraWidth, 35), juce::String(), 0 });
         {
-            removeButton.setBounds (R (243, 13, 19, 23));
-            locateButton.setBounds (R (224, 13, 19, 23));
-            loadButton.setBounds (R (192, 13, 32, 23));
+            removeButton.setBounds (R (243 + fileExtraWidth, 13, 19, 23));
+            locateButton.setBounds (R (224 + fileExtraWidth, 13, 19, 23));
+            loadButton.setBounds (R (192 + fileExtraWidth, 13, 32, 23));
             fileLabel.setFont (theme::font (textFont, true));
             // round 190oo (WG-13): the caption grows by what its translation needs over "File" (de "Datei" was "Da..." in
             // 24 units); the file name gives the room up. English keeps its 24 units.
             const auto fileExtra = juce::jmin (40, (int) std::ceil ((float) theme::translationExtra (fileLabel.getFont(), { "File" }) / scale));
             fileLabel.setBounds (R (11, 15, 24 + fileExtra, 15));
             fileName.setFont (theme::font (textFont));
-            fileName.setBounds (R (38 + fileExtra, 13, 152 - fileExtra, 21));
+            fileName.setBounds (R (38 + fileExtra, 13, 152 - fileExtra + fileExtraWidth, 21));
         }
-        groups.push_back ({ R (7, 50, 268, 110), tr ("Content"), 0 });
-        keepOnDisk.setBounds (R (12, 75, 126, 21));
-        resampleBox.setBounds (R (12, 96, 126, 21));
-        loadRegionsBox.setBounds (R (140, 75, 128, 21));
-        loadMarkersBox.setBounds (R (140, 96, 128, 21));
+        optionsOffset = clipChannel ? 0 : 152;
+        groups.push_back ({ bounds (7, 50, 268, 110), tr ("Content"), 0 });
+        keepOnDisk.setBounds (bounds (12, 75, 126, 21));
+        resampleBox.setBounds (bounds (12, 96, 126, 21));
+        loadRegionsBox.setBounds (bounds (140, 75, 128, 21));
+        loadMarkersBox.setBounds (bounds (140, 96, 128, 21));
         declickLabel.setFont (theme::font (textFont));
         {
             // round 190oo (WG-13): ru "Режим устранения щелчков" was squeezed into 100 units; the caption takes what its
             // translation adds (up to 40 units, the list keeps 112 for "Transient (generic)"), English stays as it was
             const auto extra = juce::jmin (40, (int) std::ceil ((float) theme::translationExtra (declickLabel.getFont(), { "Declicking mode" }) / scale));
-            declickLabel.setBounds (R (14, 126, 100 + extra, 23));
-            declick.setBounds (R (116 + extra, 126, 152 - extra, 23));
+            declickLabel.setBounds (bounds (14, 126, 100 + extra, 23));
+            declick.setBounds (bounds (116 + extra, 126, 152 - extra, 23));
         }
 
         if (! clipChannel)
-            groups.push_back ({ R (7, 168, 268, 79), tr ("Playback"), 0 });
-        place (startOffsetKnob, startOffsetLabel, 26, 194, 9, 68);
-        place (loopStartKnob, loopStartLabel, 80, 194, 66, 40);
-        place (loopEndKnob, loopEndLabel, 118, 194, 112, 30);
-        loopGlyph = clipChannel ? juce::Rectangle<int>() : R (105, 229, 10, 10);
-        useLoops.setBounds (R (150, 191, 122, 21));
-        pingPong.setBounds (R (150, 213, 122, 21));
+            groups.push_back ({ bounds (7, 168, 268, 79), tr ("Playback"), 0 });
+        place (startOffsetKnob, startOffsetLabel, 35, 194, 15, 74);
+        place (loopStartKnob, loopStartLabel, 119, 194, 100, 72);
+        place (loopEndKnob, loopEndLabel, 203, 194, 186, 68);
+        loopGlyph = clipChannel ? juce::Rectangle<int>() : bounds (173, 206, 12, 12);
 
         // right column: Time stretching, Precomputed effects
-        groups.push_back ({ R (283, 7, 268, 76), tr ("Time stretching"), 0 });
+        optionsOffset = clipChannel ? 0 : 195;
+        groups.push_back ({ bounds (283, 7, 268, 76), tr ("Time stretching"), 0 });
         place (stretchPitchKnob, stretchPitchLabel, 291, 33, 285, 44, 32);
         place (mulKnob, mulLabel, 333, 33, 327, 44, 32);
         place (stretch, stretchLabel, 373, 33, 367, 44, 32);
         modeLabel.setFont (theme::font (textFont, true));
-        modeLabel.setBounds (R (410, 31, 40, 23));
-        stretchMethod.setBounds (R (450, 31, 96, 23));
+        modeLabel.setBounds (bounds (410, 31, 40, 23));
+        stretchMethod.setBounds (bounds (450, 31, 96, 23));
 
-        groups.push_back ({ R (283, 91, 268, 156), tr ("Precomputed effects"), 49 });
-        effectsTarget.setBounds (R (284, 92, 46, 18));
-        removeDc.setBounds (R (288, 116, 126, 23));
-        normalize.setBounds (R (288, 138, 126, 23));
-        reverse.setBounds (R (288, 160, 126, 23));
-        polarity.setBounds (R (416, 116, 130, 23));
-        fadeStereo.setBounds (R (416, 138, 130, 23));
-        swapStereo.setBounds (R (416, 160, 130, 23));
+        groups.push_back ({ bounds (283, 91, 268, 156), tr ("Precomputed effects"), 49 });
+        effectsTarget.setBounds (bounds (284, 92, 46, 18));
+        removeDc.setBounds (bounds (288, 116, 126, 23));
+        normalize.setBounds (bounds (288, 138, 126, 23));
+        reverse.setBounds (bounds (288, 160, 126, 23));
+        polarity.setBounds (bounds (416, 116, 130, 23));
+        fadeStereo.setBounds (bounds (416, 138, 130, 23));
+        swapStereo.setBounds (bounds (416, 160, 130, 23));
         place (regionStart, regionStartLabel, 290, 195, 280, 54);
         place (lengthKnob, lengthLabel, 332, 195, 326, 46);
         place (fadeIn, fadeInLabel, 386, 195, 383, 40);
@@ -3931,19 +3997,35 @@ public:
         place (ringFreq, ringFreqLabel, 421, 118, 415, 46);
         place (legacyCut, legacyCutLabel, 472, 117, 466, 46);
         place (legacyRes, legacyResLabel, 511, 117, 505, 46);
-        clip.setBounds (R (287, 167, 52, 16));
-        reverbType.setBounds (R (288, 199, 44, 22));
+        clip.setBounds (bounds (287, 167, 52, 16));
+        reverbType.setBounds (bounds (288, 199, 44, 22));
         place (reverbAmount, reverbLabel, 333, 195, 324, 52);
         place (stereoDelay, stereoDelayLabel, 381, 195, 362, 72);
         place (pogo, pogoLabel, 511, 195, 505, 46);
 
-        // the waveform under both columns, with its scroll bar
-        wave.setBounds (R (7, 255, 544, 112));
-        waveScroll.setBounds (R (7, 368, 544, 14));
+        if (clipChannel)
+        {
+            wave.setBounds (R (7, 255, 544, 112));
+            waveScroll.setBounds (R (7, 368, 544, 14));
+        }
+        else
+        {
+            wave.setBounds (R (7, 48, 544, 106));
+            waveScroll.setBounds (R (7, 155, 544, 12));
+            groups.push_back ({ R (7, 172, 544, 27), {}, 0 });
+            previewButton.setBounds (R (11, 174, 28, 23));
+            tuneLabel.setFont (theme::font (textFont, true));
+            tuneLabel.setBounds (R (44, 174, 57, 23));
+            tune.setBounds (R (102, 175, 158, 21));
+            loopMode.setBounds (R (274, 174, 146, 23));
+            resetTrim.setBounds (R (428, 174, 113, 23));
+            layoutTrimGrips();
+        }
 
         // Taktloom extras (FL's page has no place for them)
+        optionsOffset = clipChannel ? 0 : 54;
         if (! clipChannel)
-            groups.push_back ({ R (7, 390, 544, 128), extrasLabel.getText(), 0 });
+            groups.push_back ({ bounds (7, 390, 544, 128), extrasLabel.getText(), 0 });
         {
             int x = 18;
             for (auto [k, label] : { std::pair { &gain, &gainLabel }, { &attack, &attackLabel }, { &decay, &decayLabel },
@@ -3953,10 +4035,10 @@ public:
                 place (*k, *label, x, 418, x - 12, 58, 36);
                 x += 58;
             }
-            filterType.setBounds (R (432, 420, 110, 22));
-            cut.setBounds (R (432, 446, 110, 21));
-            porta.setBounds (R (432, 468, 110, 21));
-            modulationButton.setBounds (R (18, 488, 260, 22));
+            filterType.setBounds (bounds (432, 420, 110, 22));
+            cut.setBounds (bounds (432, 446, 110, 21));
+            porta.setBounds (bounds (432, 468, 110, 21));
+            modulationButton.setBounds (bounds (18, 488, 260, 22));
         }
         for (auto* b : { &keepOnDisk, &resampleBox, &loadRegionsBox, &loadMarkersBox, &useLoops, &pingPong, &removeDc, &normalize, &reverse,
                          &polarity, &fadeStereo, &swapStereo, &clip, &cut, &porta })
@@ -3987,14 +4069,22 @@ public:
     void filesDropped (const juce::StringArray& files, int, int) override
     {
         setDropHighlight (false);
-        replaceSample (juce::File (files[0]));
+        if (isInterestedInFileDrag (files))
+            replaceSample (juce::File (files[0]));
     }
     void paintOverChildren (juce::Graphics& g) override
     {
         if (dropHighlight)
         {
+            const auto area = wave.getBounds();
+            const auto label = area.withSizeKeepingCentre (juce::jmin (area.getWidth(), 150), 26);
+            g.setColour (theme::colour::bg0);
+            g.fillRoundedRectangle (label.toFloat(), 4.0f);
+            g.setColour (theme::colour::textPrimary);
+            g.setFont (theme::font (theme::type::small, true));
+            g.drawFittedText (wavePath.isEmpty() ? tr ("Load sample") : tr ("Replace sample"), label, juce::Justification::centred, 1);
             g.setColour (theme::colour::accent);
-            g.drawRect (wave.getBounds().expanded (2), 2);
+            g.drawRect (area.expanded (2), 2);
         }
     }
 
@@ -4078,6 +4168,86 @@ private:
     }
     float scaled (float v) const noexcept { return v * scale; }
 
+    void layoutTrimGrips()
+    {
+        if (clipChannel || trimStartGrip.editing || trimEndGrip.editing)
+            return;
+
+        const auto area = wave.getBounds().reduced (1);
+        const auto left = wave.getViewStart(), right = wave.getViewEnd();
+        const auto width = juce::jmax (24, juce::roundToInt (scaled (30.0f)));
+        const auto height = juce::jmax (15, juce::roundToInt (scaled (16.0f)));
+        const auto* c = current();
+        const auto reversed = c != nullptr && c->sampler.reverse;
+        const auto put = [&] (TrimGrip& grip, float fraction, bool in, int y) {
+            const auto position = reversed ? 1.0 - (double) fraction : (double) fraction;
+            grip.setVisible (shownFrames > 1 && area.getWidth() > 2 * width && position >= left - 1.0e-6 && position <= right + 1.0e-6);
+            if (! grip.isVisible())
+                return;
+            const auto x = area.getX() + juce::roundToInt (area.getWidth() * (position - left) / (right - left));
+            const auto fitsAfter = in ? x + width <= area.getRight() : x - width < area.getX();
+            const auto gripX = juce::jlimit (area.getX(), area.getRight() - width, fitsAfter ? x : x - width);
+            grip.setBounds (gripX, area.getY() + y, width, height);
+            grip.label = in ? tr ("In") : tr ("Out");
+            grip.edgeX = x - gripX;
+            grip.repaint();
+        };
+        put (trimStartGrip, shownTrim.first, ! reversed, 1);
+        put (trimEndGrip, shownTrim.second, reversed, 1);
+        if (trimStartGrip.isVisible() && trimEndGrip.isVisible() && trimStartGrip.getBounds().intersects (trimEndGrip.getBounds()))
+            put (trimEndGrip, shownTrim.second, reversed, height + 1);
+    }
+
+    void showTrim (float start, float end)
+    {
+        shownTrim = { start, end };
+        wave.setRegion (start, end);
+        layoutTrimGrips();
+    }
+
+    std::pair<std::int64_t, std::int64_t> trimFrames (const SamplerSettings& s) const
+    {
+        const auto last = juce::jmax<std::int64_t> (0, shownFrames - 1);
+        const auto first = (std::int64_t) std::nearbyint (juce::jlimit (0.0f, 1.0f, s.regionStart) * (double) last);
+        const auto span = (std::int64_t) std::nearbyint (juce::jmax (0.0, (double) s.regionEnd - s.regionStart) * (double) last);
+        return { juce::jmin (first, juce::jmax<std::int64_t> (0, last - 1)), juce::jlimit (juce::jmin (first + 1, last), last, first + span) };
+    }
+
+    void fitLoopToTrim (SamplerSettings& s) const
+    {
+        if (! s.useLoopPoints || shownFrames < 2)
+            return;
+        const auto [first, last] = trimFrames (s);
+        const auto [a, b] = samplerpage::shownLoop (s, shownFileLoop.first, shownFileLoop.second);
+        if (a >= first && b <= last && b > a)
+            return;
+        if (a < 0 || b <= first || a >= last)
+        {
+            s.loopStart = first;
+            s.loopEnd = last;
+        }
+        else
+        {
+            s.loopStart = juce::jlimit (first, last - 1, a);
+            s.loopEnd = juce::jlimit (s.loopStart + 1, last, b);
+        }
+    }
+
+    void commitTrim (float start, float end)
+    {
+        const auto* c = current();
+        if (c == nullptr || (c->sampler.regionStart == start && c->sampler.regionEnd == end))
+            return;
+        auto s = c->sampler;
+        s.regionStart = start;
+        s.regionEnd = end;
+        const auto [a, b] = samplerpage::shownLoop (s, shownFileLoop.first, shownFileLoop.second);
+        if (a >= 0 && b > a)
+            fitLoopToTrim (s);
+        ref.edit (engine, [s] (ChannelDef& d) { d.sampler = s; });
+        refresh();
+    }
+
     void toggle (juce::ToggleButton& b, const char* text, const char* hint)
     {
         b.setButtonText (tr (text));
@@ -4147,6 +4317,7 @@ private:
             juce::AlertWindow::showMessageBoxAsync (juce::MessageBoxIconType::WarningIcon, tr ("Sample"), tr ("Could not read {0}", { file.getFileName() }));
             return;
         }
+        stopPreview();
         ref.edit (engine, [path = file.getFullPathName().toStdString(), name = file.getFileNameWithoutExtension().toStdString()] (ChannelDef& d) {
             d.samplePath = path;
             d.zones.clear();
@@ -4154,6 +4325,7 @@ private:
             d.sampler.loopStart = d.sampler.loopEnd = -1;
             d.name = name;
         });
+        refresh();
         samplehistory::add (file.getFullPathName().toStdString()); // (FL: every sample a sampler loads)
     }
 
@@ -4502,11 +4674,22 @@ private:
         fileName.setTooltip (path);
         locateButton.setEnabled (! c->samplePath.empty());
         removeButton.setEnabled (! c->samplePath.empty() || ! c->zones.empty());
+        if (path != wavePath)
+            wave.setView (0.0, 1.0);
         wave.setFile (path, [&e = engine, path] { return e.getSampleLibrary().load (path); });
         wavePath = path;
-        wave.setRegion (s.regionStart, s.regionEnd);
         wave.setReversed (s.reverse);
         wave.setStartOffset (s.startOffset); // round 190w (FL dims the region before it)
+        if (! trimStartGrip.editing && ! trimEndGrip.editing)
+            showTrim (s.regionStart, s.regionEnd);
+        tune.setValue (s.pitch, juce::dontSendNotification);
+        const auto [a, b] = samplerpage::shownLoop (s, shownFileLoop.first, shownFileLoop.second);
+        const auto [first, last] = trimFrames (s);
+        const auto looping = frames > 1 && s.useLoopPoints && a >= first && b <= last && b > a;
+        loopMode.setSelectedId (looping ? (s.precompute.pingPong ? 3 : 2) : 1, juce::dontSendNotification);
+        loopMode.setEnabled (frames > 1);
+        resetTrim.setEnabled (frames > 1 && (s.regionStart > 0.0f || s.regionEnd < 1.0f));
+        previewButton.setEnabled (ref.index >= 0 && path.isNotEmpty());
 
         if (auto* w = findParentComponentOfClass<juce::DocumentWindow>())
             w->setName (tr ("Sampler settings - {0}", { juce::String::fromUTF8 (c->name.c_str()) })
@@ -4551,7 +4734,8 @@ private:
                 slider->setValue (value (c->sampler), juce::dontSendNotification);
         }
         automatedShown = std::move (now);
-        wave.setRegion (shownSettings.regionStart, shownSettings.regionEnd);
+        if (! trimStartGrip.editing && ! trimEndGrip.editing)
+            showTrim (shownSettings.regionStart, shownSettings.regionEnd);
     }
 
     void timerCallback() override
@@ -4588,6 +4772,15 @@ private:
             else
                 samplerpage::setLoopEnd (s, (std::int64_t) std::llround (value (changed)), shownFrames, shownFileLoop.first, shownFileLoop.second, keep);
         }
+        else if (changed == &loopMode)
+        {
+            const auto mode = loopMode.getSelectedId();
+            s.useLoopPoints = mode > 1;
+            p.pingPong = mode == 3;
+            fitLoopToTrim (s);
+            if (s.useLoopPoints && ! cutOn && ref.index >= 0)
+                cutOn = cutChanged = true;
+        }
         else if (changed == &useLoops)
         {
             s.useLoopPoints = on (changed);
@@ -4596,6 +4789,11 @@ private:
                 cutOn = cutChanged = true;
         }
         else if (changed == &pingPong) p.pingPong = on (changed);
+        else if (changed == &tune)
+        {
+            s.moveBakedPitchToKnob();
+            s.pitch = (float) value (changed);
+        }
         else if (changed == &stretchPitchKnob) // (round 190ud: FL switches Resample to Auto when the drag ends)
             samplerpage::turnStretchPitch (s, juce::roundToInt (value (changed)), ! stretchPitchKnob.isMouseButtonDown());
         else if (changed == &stretchPitchRelease)
@@ -4793,6 +4991,78 @@ private:
     juce::ComboBox reverbType;
     // the waveform
     ui::WaveformDisplay wave;
+    struct TrimGrip final : juce::Component, juce::SettableTooltipClient
+    {
+        TrimGrip (SettingsPanel& p, bool first) : panel (p), start (first)
+        {
+            setComponentID (start ? "sampler.trim.start" : "sampler.trim.end");
+            setMouseCursor (juce::MouseCursor::LeftRightResizeCursor);
+            setTooltip (tr ("Drag to trim the sample"));
+        }
+
+        void paint (juce::Graphics& g) override
+        {
+            const auto ink = theme::colour::accent;
+            g.setColour (editing || isMouseOver() ? ink : theme::colour::bg3);
+            g.fillRoundedRectangle (getLocalBounds().toFloat(), 3.0f);
+            g.setColour (ink);
+            g.drawRoundedRectangle (getLocalBounds().toFloat().reduced (0.5f), 3.0f, 1.0f);
+            g.fillRect (juce::jlimit (0, getWidth() - 2, edgeX), 0, 2, getHeight());
+            g.setColour (editing || isMouseOver() ? theme::colour::bg0 : theme::colour::textPrimary);
+            g.setFont (theme::font (theme::type::caption, true));
+            g.drawText (label, getLocalBounds().reduced (3, 0), juce::Justification::centred, true);
+        }
+
+        void mouseDown (const juce::MouseEvent& e) override
+        {
+            if (! e.mods.isLeftButtonDown() || e.mods.isPopupMenu())
+                return;
+            downX = e.getScreenX();
+            initial = panel.shownTrim;
+            editing = true;
+            repaint();
+        }
+
+        void mouseDrag (const juce::MouseEvent& e) override
+        {
+            const auto* c = panel.current();
+            if (! editing || c == nullptr || panel.shownFrames < 2)
+                return;
+            const auto& view = panel.wave;
+            const auto delta = (float) ((e.getScreenX() - downX) * (view.getViewEnd() - view.getViewStart())
+                                        / juce::jmax (1, view.getWidth() - 2));
+            const auto change = c->sampler.reverse ? -delta : delta;
+            const auto minimum = juce::jmin (1.0f, 41.0f / (float) (panel.shownFrames - 1));
+            if (start)
+                panel.showTrim (juce::jlimit (0.0f, juce::jmax (0.0f, initial.second - minimum), initial.first + change), initial.second);
+            else
+                panel.showTrim (initial.first, juce::jlimit (juce::jmin (1.0f, initial.first + minimum), 1.0f, initial.second + change));
+        }
+
+        void mouseUp (const juce::MouseEvent&) override
+        {
+            if (! editing)
+                return;
+            editing = false;
+            if (initial != panel.shownTrim)
+                panel.commitTrim (panel.shownTrim.first, panel.shownTrim.second);
+            panel.layoutTrimGrips();
+            repaint();
+        }
+
+        SettingsPanel& panel;
+        bool start, editing = false;
+        int downX = 0, edgeX = 0;
+        juce::String label;
+        std::pair<float, float> initial { 0.0f, 1.0f };
+    };
+    TrimGrip trimStartGrip { *this, true }, trimEndGrip { *this, false };
+    std::pair<float, float> shownTrim { 0.0f, 1.0f };
+    IconButton previewButton { "sampler preview", Icon::play };
+    MenuSlider tune;
+    juce::Label tuneLabel;
+    juce::ComboBox loopMode;
+    juce::TextButton resetTrim;
     struct SampleDragOut final : juce::MouseListener // (round 190ih: drag the sample out)
     {
         std::function<juce::String()> path;
