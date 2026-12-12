@@ -1566,15 +1566,17 @@ void MainComponent::paint (juce::Graphics& g)
     // file, meters), so the groups read at a glance; with "Separators" off, only hairlines between them
     if (brand::isTaktloom && ! toolbarLayout.grouped && toolbarLayout.separators)
     {
-        for (const auto& bounds : panelBounds)
-            if (! bounds.isEmpty())
-            {
-                const auto well = bounds.toFloat().reduced (2.0f, 4.0f);
-                g.setColour (colour::bg2);
-                g.fillRoundedRectangle (well, radius::sm);
-                g.setColour (colour::borderStrong);
-                g.drawRoundedRectangle (well.reduced (0.5f), radius::sm, 1.0f);
-            }
+        const auto transport = panelBounds[(std::size_t) toolbarlayout::Group::transport].toFloat().reduced (2.0f, 4.0f);
+        if (! transport.isEmpty())
+        {
+            g.setColour (colour::bg1);
+            g.fillRoundedRectangle (transport, radius::md);
+            g.setColour (colour::borderStrong);
+            g.drawRoundedRectangle (transport.reduced (0.5f), radius::md, 1.0f);
+        }
+        g.setColour (colour::borderStrong.withAlpha (0.75f));
+        for (const auto x : dividers)
+            g.fillRect (x, bar.getY() + 11, 1, juce::jmax (0, bar.getHeight() - pinRowHeight - 22));
     }
     else if (toolbarLayout.grouped) // round 190qg: the Grouped look, each panel in a raised frame (LYNX's own)
     {
@@ -1646,11 +1648,10 @@ void MainComponent::paint (juce::Graphics& g)
         // the people of a live session first (round 169b), the project's name after them
         const auto people = live != nullptr ? liveui::paintPresence (g, titleArea, *live) : 0;
         const auto name = projectName.isNotEmpty() ? projectName : tr ("Untitled");
-        const auto label = brand::isTaktloom ? juce::String (brand::name) + "  /  " + name : name;
         g.setFont (font (type::small, true));
         g.setColour (colour::textSecondary);
         if (const auto rest = titleArea.withTrimmedLeft (people > 0 ? people + 10 : 0); rest.getWidth() >= 50)
-            g.drawFittedText ((engine.isModified() ? juce::String ("* ") : juce::String()) + label
+            g.drawFittedText ((engine.isModified() ? juce::String ("* ") : juce::String()) + name
                                   + (engine.pluginsOff() ? " " + tr ("(third-party plugins off)") : juce::String()), // round 190ap
                               rest, juce::Justification::centredRight, 1, 1.0f);
     }

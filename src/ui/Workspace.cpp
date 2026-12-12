@@ -230,7 +230,7 @@ public:
 
         if (! owner.isDetached (panel))
         {
-            g.setColour (focused ? colour::accent.withAlpha (0.44f) : colour::border);
+            g.setColour (focused ? colour::borderStrong : colour::border);
             g.drawRect (getLocalBounds(), 1);
         }
     }
@@ -504,7 +504,7 @@ private:
     juce::Colour titleColour() const
     {
         using namespace theme::colour;
-        return focused ? bg4.interpolatedWith (accent, 0.13f) : bg3;
+        return focused ? bg4.interpolatedWith (accent, 0.06f) : bg3;
     }
 
     // the title text (a child, so it stays visible over an editor sharing the title row)

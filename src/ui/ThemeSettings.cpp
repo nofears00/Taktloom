@@ -26,9 +26,9 @@ themes::Spec defaultTheme()
     if (brand::isTaktloom)
     {
         spec.name = brand::name;
-        spec.background = 0xff20262b;
+        spec.background = 0xff26282b;
         spec.accent = 0xff64dbbb;
-        spec.workspace = 0xff171f25;
+        spec.workspace = 0xff15171a;
         spec.soft = true;
     }
     return spec;

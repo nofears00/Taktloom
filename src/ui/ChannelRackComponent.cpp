@@ -254,7 +254,8 @@ int ChannelRackComponent::stepGroup() const
 
 juce::Colour ChannelRackComponent::stepOffAt (int step) const
 {
-    return theme::stepOff (step, stepGroup());
+    const auto fill = theme::stepOff (step, stepGroup());
+    return theme::soft() ? fill.interpolatedWith (theme::colour::bg1, 0.35f).withMultipliedSaturation (0.55f) : fill;
 }
 
 PreviewSpan ChannelRackComponent::previewSpan() const
@@ -1360,7 +1361,7 @@ void ChannelRackComponent::paint (juce::Graphics& g)
                     auto plate = hovered (Area::name) ? bg5 : bg4;
                     const auto own = channel.colour != 0 ? theme::tame (juce::Colour (channel.colour)) : bg6.brighter (0.2f);
                     if (channel.colour != 0)
-                        plate = plate.interpolatedWith (own, row == primary ? 0.42f : 0.32f);
+                        plate = plate.interpolatedWith (own, row == primary ? 0.27f : 0.13f);
                     if (channel.muted)
                         plate = plate.interpolatedWith (bg2, 0.5f);
                     theme::fillRoundRect (g, nameArea, theme::radius::sm, plate);
@@ -1379,8 +1380,8 @@ void ChannelRackComponent::paint (juce::Graphics& g)
 
                 if (row == primary) // the focused channel: a light outline (the selector beside it shows the selection)
                 {
-                    g.setColour (textPrimary);
-                    g.drawRoundedRectangle (nameArea.reduced (0.75f), theme::radius::sm, 1.5f);
+                    g.setColour (theme::soft() ? accent.withAlpha (0.8f) : textPrimary);
+                    g.drawRoundedRectangle (nameArea.reduced (0.5f), theme::radius::sm, 1.0f);
                 }
 
                 const auto locked = ! channel.receiveFrom.empty();

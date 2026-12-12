@@ -1754,10 +1754,10 @@ public:
 
             if (i == selected)
             {
-                g.setColour (accentMuted);
-                g.fillRect (r);
+                g.setColour (bg4.interpolatedWith (accent, 0.13f));
+                g.fillRoundedRectangle (r.toFloat().reduced (2.0f, 1.0f), 3.0f);
                 g.setColour (accent);
-                g.fillRect (r.withWidth (2));
+                g.fillRect (r.withTrimmedLeft (3).withWidth (2).reduced (0, 4));
             }
             else if (isMarked (n)) // (round 190qi: the multi-selection)
             {
@@ -1766,8 +1766,8 @@ public:
             }
             else if (i == hovered)
             {
-                g.setColour (bg4);
-                g.fillRect (r);
+                g.setColour (bg3);
+                g.fillRoundedRectangle (r.toFloat().reduced (2.0f, 1.0f), 3.0f);
             }
 
             const auto indent = flat ? 6 : 6 + n.depth * 14;
@@ -1789,7 +1789,7 @@ public:
 
             const auto playing = ! n.folder && n.file != juce::File() && n.file == previewing;
             const auto hasColour = ! n.colour.isTransparent();
-            auto iconColour = playing ? accent : hasColour ? readable (n.colour) : n.folder ? warning.withAlpha (0.85f) : textSecondary;
+            auto iconColour = playing || i == selected ? accent : hasColour ? readable (n.colour) : textSecondary;
             if (n.missing)
                 iconColour = meterClip;
             const auto icon = n.icon != Icon::none ? n.icon : iconFor (n.file, n.folder);
@@ -3987,7 +3987,7 @@ public:
         repaint();
     }
 
-    bool hasFile() const noexcept { return file != juce::File(); }
+    bool needsOwnPanel() const { return file != juce::File() && ! isAudio (file); }
 
     ui::Hint hintAt (juce::Point<int>) override
     {
@@ -6005,7 +6005,7 @@ void BrowserComponent::resized()
     strip->setBounds (getLocalBounds().removeFromBottom (juce::jmin (86, getHeight() / 3)));
     area.setBottom (strip->getY() - 2);
     // FL's details box (date, size / version, folder) just above the preview strip, while something is selected
-    details->setVisible (details->hasFile() && area.getHeight() > 120);
+    details->setVisible (details->needsOwnPanel() && area.getHeight() > 120);
     if (details->isVisible())
         details->setBounds (area.removeFromBottom (DetailsBox::preferredHeight).withX (0).withWidth (getWidth()));
 
@@ -6086,9 +6086,9 @@ void BrowserComponent::fileSelected (const juce::File& file, bool preview)
 
     if (details != nullptr && file != juce::File())
     {
-        const auto wasVisible = details->hasFile();
+        const auto hadDetails = details->needsOwnPanel();
         details->show (file);
-        if (! wasVisible)
+        if (hadDetails != details->needsOwnPanel())
             resized();
     }
 

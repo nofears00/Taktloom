@@ -2422,7 +2422,7 @@ void PlaylistComponent::paintBody (juce::Graphics& g)
                         merged.push_back (sp);
                 spans.swap (merged);
             }
-            const auto groupShade = [] (juce::Colour c) { return c.overlaidWith (colour::bg0.withAlpha (0.30f)); };
+            const auto groupShade = [] (juce::Colour c) { return c.overlaidWith (colour::bg0.withAlpha (theme::soft() ? 0.16f : 0.30f)); };
             const auto fillLane = [&] (juce::Colour c, int y, int h) {
                 if (spans.empty())
                 {
@@ -2499,14 +2499,17 @@ void PlaylistComponent::paintBody (juce::Graphics& g)
             {
                 if (barEvery > 1 && (b.number - 1) % barEvery != 0)
                     continue;
-                g.setColour (ink (colour::gridBar));
+                const auto phrase = (b.number - 1) % 4 == 0;
+                const auto barColour = theme::soft() && phrase ? colour::gridBar.interpolatedWith (colour::textSecondary, 0.27f)
+                                                               : colour::gridBar;
+                g.setColour (ink (barColour));
                 vline (fl ? tickToX ((double) b.tick) : (double) (int) tickToX ((double) b.tick));
 
                 // zoomed far out: bar lines only (FL: no beat lines yet at 10 px a beat, fl-playlist-zoom-audioclips.png)
                 if (beatPixels < (fl ? flBeatLinesFrom : 8.0))
                     continue;
 
-                g.setColour (ink (colour::gridBeat));
+                g.setColour (ink (colour::gridBeat.withMultipliedAlpha (theme::soft() ? 0.64f : 1.0f)));
                 for (auto tick = b.tick + ppq; tick < b.tick + b.length; tick += ppq)
                     vline (fl ? tickToX ((double) tick) : (double) (int) tickToX ((double) tick));
 
@@ -3122,6 +3125,12 @@ void PlaylistComponent::paintBody (juce::Graphics& g)
                     }
                     else
                         g.fillRect (plateArea);
+                    if (theme::soft() && (trackColour != 0 || isTrackSelected (t)))
+                    {
+                        g.setColour (isTrackSelected (t) ? colour::accent
+                                                        : tame (juce::Colour (trackColour)).withAlpha (muted ? 0.4f : 0.85f));
+                        g.fillRect (plateArea.withWidth (2.0f).reduced (0.0f, 3.0f));
+                    }
                 }
                 else
                 {
