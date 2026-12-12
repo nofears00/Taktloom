@@ -1,6 +1,6 @@
 # Taktloom
 
-Taktloom is a standalone DAW based on LYNX SHARE for pattern-based music production. A new workspace starts with the Browser on the left and the Playlist above a full-width Channel Rack. The Piano Roll and Mixer open as movable panels. Use **View › Arrange windows** to switch between the split and floating layouts.
+Taktloom is a standalone DAW based on LYNX SHARE for pattern-based music production. A new workspace starts with the Browser on the left and the Playlist behind a floating Channel Rack. The Piano Roll and Mixer open as movable panels. Use **View › Arrange windows** to switch between the split and floating layouts.
 
 Taktloom opens in the Pattern workspace. Profiles previously using Simple or Clip-launch return to their saved Pattern panel positions when available. Importing an Ableton Live set places Session View clips on the Playlist.
 

@@ -1361,10 +1361,14 @@ void ChannelRackComponent::paint (juce::Graphics& g)
                     auto plate = hovered (Area::name) ? bg5 : bg4;
                     const auto own = channel.colour != 0 ? theme::tame (juce::Colour (channel.colour)) : bg6.brighter (0.2f);
                     if (channel.colour != 0)
-                        plate = plate.interpolatedWith (own, row == primary ? 0.27f : 0.13f);
+                        plate = plate.interpolatedWith (own, row == primary ? 0.43f : 0.25f);
                     if (channel.muted)
                         plate = plate.interpolatedWith (bg2, 0.5f);
-                    theme::fillRoundRect (g, nameArea, theme::radius::sm, plate);
+                    g.setColour (bg0);
+                    g.fillRoundedRectangle (nameArea.expanded (1.0f), theme::radius::sm);
+                    g.setGradientFill (juce::ColourGradient (plate.brighter (0.10f), nameArea.getX(), nameArea.getY(),
+                                                             plate.darker (0.12f), nameArea.getX(), nameArea.getBottom(), false));
+                    g.fillRoundedRectangle (nameArea, theme::radius::sm);
                     theme::fillRoundRect (g, nameArea.withWidth (3.0f).reduced (0.0f, 3.0f).translated (3.0f, 0.0f), 1.5f,
                                           channel.muted ? own.withMultipliedAlpha (0.5f) : own);
                 }
@@ -1494,16 +1498,12 @@ void ChannelRackComponent::paint (juce::Graphics& g)
             const auto addArea = juce::Rectangle<float> ((float) box.x, (float) box.y, (float) box.width, (float) box.height);
             if (g.clipRegionIntersects (addArea.getSmallestIntegerContainer().expanded (1)) || ! ui::paintSavings()) // (round 190ge: a playhead frame repaints the steps only)
             {
-                const float dash[] = { 3.0f, 3.0f };
-                juce::Path outline, dashed;
-                outline.addRoundedRectangle (addArea.reduced (0.5f), theme::radius::md);
-                juce::PathStrokeType (1.0f).createDashedStroke (dashed, outline, dash, 2);
                 const auto addHovered = hoverArea == Area::addRow;
-                g.setColour (addHovered ? textSecondary : borderStrong);
-                g.fillPath (dashed);
-                g.setColour (addHovered ? textPrimary : textSecondary);
-                g.setFont (theme::font (theme::type::small));
-                textcache::drawText (g, tr ("+ add channel"), addArea.toNearestInt(), juce::Justification::centred);
+                theme::fillRoundRect (g, addArea.reduced (0.0f, 2.0f), theme::radius::sm, addHovered ? bg5 : bg1);
+                g.setColour (addHovered ? accent : textSecondary);
+                const auto centre = addArea.getCentre();
+                g.fillRect (centre.x - 5.0f, centre.y - 0.75f, 10.0f, 1.5f);
+                g.fillRect (centre.x - 0.75f, centre.y - 5.0f, 1.5f, 10.0f);
             }
         }
 

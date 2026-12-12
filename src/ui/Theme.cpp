@@ -556,16 +556,19 @@ void fillLaunchTriangle (juce::Graphics& g, juce::Rectangle<float> a, juce::Colo
 // bitmaps there now (Linux unchanged: both switches are the same there).
 static void drawTaktloomStep (juce::Graphics& g, juce::Rectangle<float> box, juce::Colour fill, bool lit)
 {
-    g.setColour (colour::bg0);
-    g.fillRoundedRectangle (box, 1.5f);
+    // The recess, face and light pipe share one tile for cached and live steps.
+    g.setColour (colour::bg0.darker (0.45f));
+    g.fillRoundedRectangle (box, 2.5f);
     const auto face = box.reduced (1.0f);
-    g.setColour (lit ? colour::bg3.interpolatedWith (fill, 0.82f) : fill);
-    g.fillRoundedRectangle (face, 1.0f);
-    if (lit)
-    {
-        g.setColour (fill.brighter (0.26f));
-        g.fillRect (face.reduced (1.0f, 0.0f).withHeight (1.0f));
-    }
+    const auto base = lit ? fill : fill.interpolatedWith (colour::textSecondary, 0.13f);
+    g.setGradientFill (juce::ColourGradient (base.brighter (0.14f), face.getX(), face.getY(),
+                                             base.darker (0.14f), face.getX(), face.getBottom(), false));
+    g.fillRoundedRectangle (face, 1.8f);
+    const auto strip = face.reduced (2.0f, 0.0f).withHeight (1.0f);
+    g.setColour (juce::Colours::white.withAlpha (lit ? 0.52f : 0.16f));
+    g.fillRect (strip);
+    g.setColour (lit ? juce::Colours::white.withAlpha (0.78f) : colour::bg0.withAlpha (0.68f));
+    g.fillRect (strip.translated (0.0f, std::round (face.getHeight() * 0.28f)));
 }
 
 void drawKeycap (juce::Graphics& g, juce::Rectangle<int> r, juce::Colour fill, bool lit)
@@ -984,14 +987,18 @@ void drawKnobDirect (juce::Graphics& g, juce::Rectangle<float> bounds, float val
         g.strokePath (arc, juce::PathStrokeType (thickness, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
     }
 
-    // body: a flat cap with a hairline rim, and a short pointer near the edge
+    // A raised cap with a recessed rim and a radial pointer.
     const auto bodyRadius = juce::jmin (arcRadius - thickness * 0.5f - juce::jmax (1.5f, size * 0.07f), 22.0f);
     if (bodyRadius > 2.0f)
     {
         const auto body = juce::Rectangle<float> (bodyRadius * 2.0f, bodyRadius * 2.0f).withCentre (centre);
-        g.setColour (hover ? bg5 : bg4);
+        const auto cap = hover ? bg5 : bg4;
+        g.setColour (bg0);
+        g.fillEllipse (body.expanded (0.75f));
+        g.setGradientFill (juce::ColourGradient (cap.brighter (0.32f), centre.x, body.getY(),
+                                                 cap.darker (0.26f), centre.x, body.getBottom(), false));
         g.fillEllipse (body);
-        g.setColour (bg6.withAlpha (0.7f));
+        g.setColour (bg6.withAlpha (0.8f));
         g.drawEllipse (body.reduced (0.5f), 1.0f);
 
         const auto inner = bodyRadius * (bodyRadius > 8.0f ? 0.42f : 0.15f);

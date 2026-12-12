@@ -851,7 +851,7 @@ struct Workspace::PanelKeyRouter final : juce::KeyListener
     }
 };
 
-Workspace::Workspace() : splitPatternLayout (brand::isTaktloom)
+Workspace::Workspace()
 {
     for (int i = 0; i < workspace::panelCount; ++i)
     {

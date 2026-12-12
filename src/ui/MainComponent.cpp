@@ -529,8 +529,8 @@ MainComponent::MainComponent (AudioEngine& e, bool restoreUserSettings)
 
     // Pattern / Song: a two-segment switch (L toggles); right-click shows the matching panel
     // as in FL, a two-line switch in front of the transport buttons: pattern on top, song below
-    patternModeButton.setText (tr ("Pattern"));
-    songModeButton.setText (tr ("Song"));
+    patternModeButton.setText ("PAT");
+    songModeButton.setText ("SONG");
     for (auto* b : { &patternModeButton, &songModeButton })
     {
         b->setOnColour (theme::colour::bg6);
@@ -1564,21 +1564,7 @@ void MainComponent::paint (juce::Graphics& g)
 
     // round 170e3: each panel sits in its own quiet well (transport, master, recording, snap and pattern, windows,
     // file, meters), so the groups read at a glance; with "Separators" off, only hairlines between them
-    if (brand::isTaktloom && ! toolbarLayout.grouped && toolbarLayout.separators)
-    {
-        const auto transport = panelBounds[(std::size_t) toolbarlayout::Group::transport].toFloat().reduced (2.0f, 4.0f);
-        if (! transport.isEmpty())
-        {
-            g.setColour (colour::bg1);
-            g.fillRoundedRectangle (transport, radius::md);
-            g.setColour (colour::borderStrong);
-            g.drawRoundedRectangle (transport.reduced (0.5f), radius::md, 1.0f);
-        }
-        g.setColour (colour::borderStrong.withAlpha (0.75f));
-        for (const auto x : dividers)
-            g.fillRect (x, bar.getY() + 11, 1, juce::jmax (0, bar.getHeight() - pinRowHeight - 22));
-    }
-    else if (toolbarLayout.grouped) // round 190qg: the Grouped look, each panel in a raised frame (LYNX's own)
+    if (toolbarLayout.grouped) // round 190qg: the Grouped look, each panel in a raised frame (LYNX's own)
     {
         for (const auto& r : panelBounds)
             if (! r.isEmpty())
@@ -1956,22 +1942,14 @@ void MainComponent::resized()
             gap = 11;
             visible = toolbarlayout::fit (toolbarLayout, widths, gap, room, minHint);
         }
-        // and still (1280 px, measured: the switches missed it by a few px): a narrower snap box, tight gaps; then
-        // the window buttons go before the recording switches (F5-F9 and the View menu open the same windows)
+        // Keep the editor bank within reach on laptop screens. Recording
+        // switches remain accessible from overflow when space runs out.
         if (! visible[(std::size_t) Group::record])
         {
             widths[(std::size_t) Group::snap] -= 24;
             narrowSnap = true;
             gap = 8;
             visible = toolbarlayout::fit (toolbarLayout, widths, gap, room, minHint);
-        }
-        if (! visible[(std::size_t) Group::record])
-        {
-            auto narrow = toolbarLayout;
-            for (auto& e : narrow.entries)
-                if (e.group == Group::windows)
-                    e.shown = false;
-            visible = toolbarlayout::fit (narrow, widths, gap, room, minHint);
         }
     }
     // round 190nr: a panel that 0.1.29 kept still dropped (1280 px: the window buttons) while the menu bar sets the hint
@@ -2009,6 +1987,10 @@ void MainComponent::resized()
             u += visible[(std::size_t) i] ? widths[(std::size_t) i] + gap : 0;
         return u;
     };
+    // The compact snap group can survive a resize with only 68 px left
+    // for the pattern name. Reuse its narrow layout before collecting overflow.
+    if (compactRecord && visible[(std::size_t) Group::snap] && widths[(std::size_t) Group::snap] < 3 * h + 6 + 96)
+        narrowSnap = true;
     const auto listOverflow = [&] {
         std::vector<toolbarlayout::Item> inside;
         if (noTap)
@@ -2036,7 +2018,7 @@ void MainComponent::resized()
             // as FL 2026 does), down to 88 px; only then does a panel go
             if (const auto short_ = usedNow() + menuMin - layoutRoom; short_ > 0 && visible[(std::size_t) Group::output])
                 widths[(std::size_t) Group::output] -= juce::jlimit (0, juce::jmax (0, widths[(std::size_t) Group::output] - 88), short_);
-            toolbarlayout::dropUntilFits (visible, widths, gap, layoutRoom, menuMin, compactRecord);
+            toolbarlayout::dropUntilFits (visible, widths, gap, layoutRoom, menuMin, false);
         }
         if (visible[(std::size_t) Group::transport] && usedNow() + menuMin > layoutRoom)
         {
@@ -8929,7 +8911,7 @@ juce::String MainComponent::idleHint() const
         return tr ("Scanning for plugins in the background: {0}% {1}", { juce::String (juce::roundToInt (scan.progress * 100.0f)), scan.file });
 
     // round 170e3: one line at 1920 (the typing piano's state shows on its own button)
-    return tr ("Point at anything for help  [F1] shortcuts  [F5]-[F9] windows  [Space] play/stop");
+    return tr ("[F5] Playlist   [F6] Rack   [F7] Piano roll   [F9] Mixer   [L] PAT/SONG");
 }
 
 juce::String MainComponent::keyMarkup (const char* actionId) const

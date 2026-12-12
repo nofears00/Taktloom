@@ -415,7 +415,7 @@ void MainComponent::applyFlTiles()
 {
     using BL = IconButton::Look;
     const auto fl = toolbarLook == Look::fl;
-    const auto tiled = fl && ! brand::isTaktloom;
+    const auto tiled = fl;
     const auto box = tiled ? flTileIconBox() : 0.0f;
     for (auto* b : { &newButton, &openButton, &saveButton, &exportButton, &undoButton, &redoButton, &audioEditorButton, &recordMenuButton, &countInButton, &waitInputButton,
                      &loopRecordButton, &stepEditButton, &newPatternButton, &patternMenuButton, &pluginPickerButton, &snapToggleButton, &multilinkButton })

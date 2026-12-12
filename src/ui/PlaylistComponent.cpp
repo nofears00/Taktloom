@@ -3117,7 +3117,11 @@ void PlaylistComponent::paintBody (juce::Graphics& g)
                         if (hovered)
                             plate = plate.brighter (0.12f);
                     }
-                    g.setColour (plate);
+                    if (theme::soft())
+                        g.setGradientFill (juce::ColourGradient (plate.brighter (0.075f), left, plateArea.getY(),
+                                                                 plate.darker (0.065f), left, plateArea.getBottom(), false));
+                    else
+                        g.setColour (plate);
                     if (groupHead)
                     {
                         g.fillRoundedRectangle (plateArea, 6.0f);
