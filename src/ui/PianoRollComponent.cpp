@@ -1183,9 +1183,13 @@ void PianoRollComponent::resized()
         bar.removeFromLeft (juce::jmin (6, bar.getWidth()));
     };
 
+    const auto toolsWidth = tools.getIdealWidth (h);
+    const auto groupSnapWithChannel = theme::soft() && ! liveGridOn()
+        && bar.getWidth() >= 150 + 128 + toolsWidth + 4 * h + 7 * 6;
     place (playButton, h);
     place (channelBox, 150);
-    place (tools, tools.getIdealWidth (h));
+    if (! groupSnapWithChannel)
+        place (tools, toolsWidth);
     if (liveGridOn()) // round 190hr: the reference's grid value in place of FL's snap box
     {
         snapBox.setVisible (false);
@@ -1198,6 +1202,8 @@ void PianoRollComponent::resized()
         liveGridButton.setVisible (false);
         place (snapBox, 128);
     }
+    if (groupSnapWithChannel)
+        place (tools, toolsWidth);
     place (ghostButton, h);
     place (followButton, h);
     // the scale comes before the groups left of it in a narrow window (nynsai, Discord 11-25; FL keeps its scale button at the
@@ -1731,7 +1737,11 @@ void PianoRollComponent::paint (juce::Graphics& g)
     // round 190jo (design190ia FM-18): the grid a step clearer (rows 1.07:1 and beat lines 1.15:1 before; FL's and Live's
     // users ask for a readable grid), derived from the theme's tokens so a theme still applies; the Playlist keeps its own
     const auto lift = [] (juce::Colour c, float amount) { return c.interpolatedWith (textPrimary, amount); };
-    const auto prBar = lift (gridBar, 0.06f), prBeat = lift (gridBeat, 0.05f), prStep = lift (gridStep, 0.035f);
+    const auto softGrid = theme::soft() && ! liveNotes();
+    const auto prBar = softGrid ? gridBar : lift (gridBar, 0.06f);
+    const auto phraseLine = gridBar.interpolatedWith (textSecondary, 0.27f);
+    const auto prBeat = softGrid ? gridBeat.withMultipliedAlpha (0.64f) : lift (gridBeat, 0.05f);
+    const auto prStep = softGrid ? gridStep.withMultipliedAlpha (0.52f) : lift (gridStep, 0.035f);
     const auto prRowBlack = rowBlack.interpolatedWith (juce::Colours::black, 0.1f);
     // rollup 0.1.31 step 3 (owner: key regions looked much fainter than FL's, pair-01 of round 190nu): a row in the scale
     // (key regions, a chosen scale, Automatic) is the white-key row lifted above the 1 px row line, as FL's in-scale rows
@@ -1742,8 +1752,28 @@ void PianoRollComponent::paint (juce::Graphics& g)
     const auto rowBand = [] (juce::Colour row, bool live) { return row.interpolatedWith (textPrimary, live ? 0.10f : 0.10f); };
 
     auto drawVerticalGrid = [&] (juce::Rectangle<int> area) {
-        // grid lines: bar > beat > snap (unless too dense)
+        // Draw the snap grid independently so triplet or dotted snap cannot hide a beat or bar.
         const auto step = snapGrid * pixelsPerTick >= 6.0 ? snapGrid : (std::int64_t) ppq;
+        if (softGrid)
+        {
+            const auto left = xToTick (juce::jmax (area.getX(), g.getClipBounds().getX() - 1));
+            const auto right = xToTick (juce::jmin (area.getRight(), g.getClipBounds().getRight() + 1));
+            const auto lines = [&] (std::int64_t spacing, juce::Colour ink, auto skip) {
+                g.setColour (ink);
+                for (auto tick = (std::int64_t) std::ceil (left / spacing) * spacing; tick <= right; tick += spacing)
+                    if (! skip (tick))
+                        g.drawVerticalLine ((int) tickToX ((double) tick), (float) area.getY(), (float) area.getBottom());
+            };
+            const auto barSpacing = bar * pixelsPerTick < 12.0 ? 4 * bar : bar;
+            if (step < ppq)
+                lines (step, prStep, [bar] (auto tick) { return tick % ppq == 0 || tick % bar == 0; });
+            if (ppq * pixelsPerTick >= 8.0)
+                lines (ppq, prBeat, [bar] (auto tick) { return tick % bar == 0; });
+            if (barSpacing == bar)
+                lines (bar, prBar, [bar] (auto tick) { return tick % (4 * bar) == 0; });
+            lines (4 * bar, phraseLine, [] (auto) { return false; });
+            return;
+        }
         const auto first = (std::int64_t) std::floor (scrollTicks / (double) step);
         const auto last = (std::int64_t) std::ceil (xToTick (area.getRight()) / (double) step);
 
@@ -2192,17 +2222,25 @@ void PianoRollComponent::paint (juce::Graphics& g)
         const LaneScope laneScope (*this, laneIndex < (int) stacked.size() ? laneIndex : -1);
         {
             const auto lane = velocityArea();
-            g.setColour (rowWhite); // (round 190jo FM-19: FL's lane is the roll's field with its beat lines, not a darker well)
+            g.setColour (softGrid ? bg1 : rowWhite);
             g.fillRect (lane);
             juce::Graphics::ScopedSaveState state (g);
             g.reduceClipRegion (lane);
             drawVerticalGrid (lane);
-            g.setColour (border);
+            g.setColour (softGrid ? borderStrong : border);
             g.drawHorizontalLine (lane.getY(), (float) lane.getX(), (float) lane.getRight());
 
             const auto usable = (float) lane.getHeight() - 8.0f;
             const auto bipolar = laneIsBipolar();
             const auto base = bipolar ? (float) lane.getBottom() - 2.0f - usable * 0.5f : (float) lane.getBottom();
+
+            if (softGrid && usable >= 32.0f)
+            {
+                g.setColour (border.withMultipliedAlpha (0.55f));
+                for (const auto fraction : { 0.25f, 0.5f, 0.75f })
+                    if (! bipolar || fraction != 0.5f)
+                        g.drawHorizontalLine (lane.getBottom() - 2 - (int) (usable * fraction), (float) lane.getX(), (float) lane.getRight());
+            }
 
             if (bipolar)
             {
@@ -2372,8 +2410,10 @@ void PianoRollComponent::paint (juce::Graphics& g)
         const auto songOrigin = songBarsRuler ? polish::patternSongOrigin (song, song.currentPattern) : std::nullopt;
         for (auto b = firstBar; b <= lastBar; ++b)
         {
+            if (softGrid && bar * pixelsPerTick < 12.0 && b % 4 != 0)
+                continue;
             const auto x = (int) tickToX ((double) (b * bar));
-            g.setColour (textSecondary);
+            g.setColour (softGrid && b % 4 == 0 ? textPrimary : textSecondary);
             g.drawVerticalLine (x, (float) rulerTop + 10.0f, (float) headerHeight);
             const std::int64_t number = songOrigin.has_value() ? polish::songBarNumber (*songOrigin, b, bar) : (std::int64_t) b + 1;
             if (number > 0) // (round 190oj: in the ruler's top row, as FL draws them: centred in the whole ruler, "1" sat under the 4/4 flag)

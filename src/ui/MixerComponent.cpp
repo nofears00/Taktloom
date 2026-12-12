@@ -2146,6 +2146,7 @@ void MixerStrips::paint (juce::Graphics& g)
     using namespace theme;
     const auto& song = engine.getSong();
     const auto tracks = (int) song.mixer.size();
+    const auto soft = theme::soft();
     const auto clip = g.getClipBounds();
     // round 173f: a frame of the meters' timer repaints only the meter rectangles, but the clip's bounds span every strip
     // between them, so each strip's parts are drawn only where the frame's region (not its bounds) reaches them
@@ -2222,22 +2223,32 @@ void MixerStrips::paint (juce::Graphics& g)
         const auto hovered = [this, t] (Part p) { return hoverTrack == t && hoverPart == p; };
         const auto dragging = [this, t] (Part p) { return dragTrack == t && dragPart == p; };
 
-        // the strip is tinted with the insert's colour (FL tints whole strips, so groups read at a glance);
-        // kept dark so meters, knobs and text keep their contrast
         auto plate = isSelected || inSelection ? colour::bg4 : (t == 0 ? colour::bg3 : stripHovered ? colour::bg3 : colour::bg2);
-        if (track.colour != 0)
+        if (! soft && track.colour != 0)
             plate = plate.interpolatedWith (tame (juce::Colour (track.colour)), isSelected ? 0.26f : 0.2f);
         theme::fillRoundRect (g, strip.toFloat(), radius::md, plate);
 
         // FL's header band (round 190io, design190ia FM-30): the top 36 px filled with the insert's colour (FL: #8C1F1C on
         // insert 1), held at a brightness where its marks read; FL's grey for an insert without a colour. Rounded on top.
-        const auto band = colourFill (track.colour != 0 ? juce::Colour (track.colour) : theme::colour::defaultTrack, 0.45f, 0.6f)
+        const auto trackInk = track.colour != 0 ? tame (juce::Colour (track.colour)) : colour::defaultTrack;
+        const auto band = (soft ? plate.interpolatedWith (trackInk, track.colour != 0 ? 0.2f : 0.08f)
+                                : colourFill (track.colour != 0 ? juce::Colour (track.colour) : colour::defaultTrack, 0.45f, 0.6f))
                               .withMultipliedAlpha (track.muted ? 0.55f : 1.0f);
         const auto bandArea = juce::Rectangle<float> ((float) x, 2.0f, (float) plateWidth, (float) rows().header - 2.0f);
         if (needs (bandArea.getSmallestIntegerContainer()))
+        {
             fillPlate (g, bandArea, radius::md, band, band, true);
+            if (soft)
+            {
+                g.setColour (colour::border);
+                g.fillRect (bandArea.withY (bandArea.getBottom() - 1.0f).withHeight (1.0f));
+                if (track.colour != 0 && ! isSelected)
+                    theme::fillRoundRect (g, bandArea.withWidth (2.0f).reduced (0.0f, 4.0f), 1.0f,
+                                          trackInk.withAlpha (track.muted ? 0.4f : 0.85f));
+            }
+        }
         // the band's marks: FL's dark number (the colour × 0.3) where it reads, else white; the icon in a light tint
-        const auto bandInk = [&band] {
+        const auto bandInk = soft ? (isSelected ? colour::accent : colour::textPrimary) : [&band] {
             const auto dark = juce::Colour ((juce::uint8) (band.getRed() * 0.3f), (juce::uint8) (band.getGreen() * 0.3f), (juce::uint8) (band.getBlue() * 0.3f));
             return contrast (dark, band) >= 3.0f ? dark : juce::Colours::white.withAlpha (0.92f);
         }();
@@ -2568,9 +2579,11 @@ void MixerStrips::paint (juce::Graphics& g)
             const auto volume = shownVolume (t); // (its automation's value while it plays: the fader moves, issue #12)
             const auto capY = (float) fader.getBottom() - volume * (float) fader.getHeight();
             theme::fillRoundRect (g, { railX - 2.0f, (float) fader.getY(), 4.0f, (float) fader.getHeight() }, 2.0f, colour::bg0);
-            theme::fillRoundRect (g, { railX - 2.0f, capY, 4.0f, juce::jmax (0.0f, (float) fader.getBottom() - capY) }, 2.0f, colour::bg6.brighter (0.15f).withAlpha (track.muted ? 0.4f : 1.0f));
+            const auto railFill = soft && isSelected ? colour::accent.withAlpha (track.muted ? 0.18f : 0.42f)
+                                                     : colour::bg6.brighter (0.15f).withAlpha (track.muted ? 0.4f : 1.0f);
+            theme::fillRoundRect (g, { railX - 2.0f, capY, 4.0f, juce::jmax (0.0f, (float) fader.getBottom() - capY) }, 2.0f, railFill);
             const auto unityY = (float) fader.getBottom() - unityFader * (float) fader.getHeight();
-            g.setColour (colour::textDisabled);
+            g.setColour (soft && isSelected ? colour::accent.withAlpha (0.7f) : colour::textDisabled);
             g.drawHorizontalLine ((int) unityY, (float) fader.getX(), railX - 5.0f);
             g.drawHorizontalLine ((int) unityY, railX + 5.0f, (float) fader.getRight());
 
@@ -2583,8 +2596,9 @@ void MixerStrips::paint (juce::Graphics& g)
             // recording)"; details190if fl-fader-selected-green.png): LYNX's green LED colour and its warning orange
             {
                 const auto armedCap = t > 0 && engine.isInsertArmed (t);
-                auto capColour = armedCap ? colour::warning : isSelected ? colour::ledOn : juce::Colour (0xffd4d7dd);
-                theme::fillRoundRect (g, cap, radius::sm, capActive ? (armedCap || isSelected ? capColour.brighter (0.25f) : juce::Colour (0xffffffff)) : capColour);
+                const auto capColour = armedCap ? colour::warning : isSelected ? (soft ? colour::accent : colour::ledOn)
+                                                                              : (soft ? colour::textSecondary : juce::Colour (0xffd4d7dd));
+                theme::fillRoundRect (g, cap, radius::sm, capActive ? (armedCap || isSelected ? capColour.brighter (0.25f) : colour::textPrimary) : capColour);
             }
             g.setColour ((dragging (Part::fader) ? colour::accent : colour::bg0).withAlpha (0.8f));
             g.fillRect (cap.withSizeKeepingCentre (capWidth - 8.0f, 1.5f));
@@ -2632,9 +2646,17 @@ void MixerStrips::paint (juce::Graphics& g)
             else
                 arrow.addTriangle (c.x - w * 0.5f, top + h, c.x + w * 0.5f, top + h, c.x, top);
             const auto hot = hovered (Part::route);
+            if (soft && state != routearrow::State::none)
+            {
+                const auto socket = foot.toFloat().reduced (4.0f, 1.0f);
+                const auto connected = state == routearrow::State::out || state == routearrow::State::routed;
+                theme::fillRoundRect (g, socket, radius::sm, connected ? colour::accentMuted : hot ? colour::bg4 : colour::bg1);
+                g.setColour (connected ? colour::accent.withAlpha (0.4f) : hot ? colour::borderStrong : colour::border);
+                g.drawRoundedRectangle (socket.reduced (0.5f), radius::sm, 1.0f);
+            }
             switch (state)
             {
-                case routearrow::State::out: g.setColour (colour::ledOn); g.fillPath (arrow); break;
+                case routearrow::State::out: g.setColour (soft ? colour::accent : colour::ledOn); g.fillPath (arrow); break;
                 case routearrow::State::routed: g.setColour (hot ? colour::accentHover : colour::accent); g.fillPath (arrow); break;
                 case routearrow::State::available:
                     g.setColour (hot ? colour::textPrimary : colour::textSecondary.withAlpha (0.75f));
@@ -3725,17 +3747,20 @@ juce::PopupMenu MixerStrips::buildSendMenu (int t)
 
 void MixerStrips::mouseWheelMove (const juce::MouseEvent& e, const juce::MouseWheelDetails& wheel)
 {
+    const auto scrollStrips = [this] (int notches) {
+        if (auto* view = findParentComponentOfClass<juce::Viewport>())
+        {
+            const auto room = juce::jmax (0, getWidth() - view->getViewWidth());
+            view->setViewPosition (juce::jlimit (0, room, view->getViewPositionX() + notches * spec().stripWidth), view->getViewPositionY());
+        }
+    };
+    const auto w = flmods::normalisedWheel (wheel);
     // issue #254 (round 190ou): a notch of the horizontal wheel (a tilt wheel, a second wheel) scrolls the strips one
     // insert sideways, as in FL 2026 (Thief: three notches, three inserts), wherever the mouse is over them
     if (! flmods::ctrl (e.mods) && ! e.mods.isAltDown())
-        if (const auto w = flmods::normalisedWheel (wheel); gesture::horizontalWheelNotch (w.deltaX, w.deltaY, w.isSmooth, e.mods.isShiftDown()) != 0)
+        if (const auto notch = gesture::horizontalWheelNotch (w.deltaX, w.deltaY, w.isSmooth, e.mods.isShiftDown()); notch != 0)
         {
-            const auto notch = gesture::horizontalWheelNotch (w.deltaX, w.deltaY, w.isSmooth, false);
-            if (auto* view = findParentComponentOfClass<juce::Viewport>())
-            {
-                const auto room = juce::jmax (0, getWidth() - view->getViewWidth());
-                view->setViewPosition (juce::jlimit (0, room, view->getViewPositionX() + notch * spec().stripWidth), view->getViewPositionY());
-            }
+            scrollStrips (notch);
             return;
         }
 
@@ -3760,6 +3785,16 @@ void MixerStrips::mouseWheelMove (const juce::MouseEvent& e, const juce::MouseWh
             if (! std::binary_search (selection.begin(), selection.end(), t))
                 setSelection ({ t }, t);
             moveSelected ((wheel.deltaY != 0.0f ? wheel.deltaY : -wheel.deltaX) > 0.0f ? -1 : 1);
+            return;
+        }
+
+    // The meter and track name navigate the bank with a standard mouse wheel.
+    if (t >= 0 && t < (int) engine.getSong().mixer.size() && w.deltaY != 0.0f && ! w.isSmooth
+        && ! flmods::ctrl (e.mods) && ! e.mods.isAltDown() && ! e.mods.isShiftDown())
+        if (const auto part = partAt (t, e.getPosition()); part == Part::meter || part == Part::header)
+        {
+            ui::noteWheelScroll();
+            scrollStrips (w.deltaY > 0.0f ? -1 : 1);
             return;
         }
 
@@ -7477,6 +7512,14 @@ void EffectsPanel::paint (juce::Graphics& g)
         return;
 
     const auto& song = engine.getSong();
+    if (theme::soft())
+    {
+        g.setColour (colour::bg3);
+        g.fillRect (1, 0, getWidth() - 1, panelHeader);
+        g.setColour (colour::border);
+        g.fillRect (1, panelHeader - 1, getWidth() - 1, 1);
+        theme::fillRoundRect (g, { 4.0f, 9.0f, 2.0f, (float) panelHeader - 18.0f }, 1.0f, colour::accent);
+    }
     g.setColour (colour::textPrimary);
     g.setFont (font (type::title, true));
     textcache::drawText (g, tr ("Effects: {0}", { juce::String::fromUTF8 (song.mixer[(std::size_t) track].name.c_str()) }), 10, 4,
