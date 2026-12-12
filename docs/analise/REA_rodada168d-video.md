@@ -1,7 +1,7 @@
 # Round 168d — a YouTuber tests LYNX SHARE: every problem in the video, checked on current main
 
 Video: **"NEW Open Source FL Studio!"** — channel **Busy Works Beats** (host "Game", busyworksbeats.com), uploaded
-2026-11-01, 16:50 long, ~18 k views when fetched. Description: links to lynx-share.com, the GitHub repo and releases, and
+2026-11-01, 16:50 long, ~18 k views when fetched. Description: links to example.invalid, the GitHub repo and releases, and
 his own plugin bundle. Captions: manual English (en-US). He found LYNX through another YouTuber and compares it all the
 time with **FL Studio** and with **"Lemon Studio"** (another open-source FL-like project).
 

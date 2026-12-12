@@ -2,7 +2,7 @@
 
 // Round 190qx (the owner's "make the options easy"): "How to use this..." at the end of each main window's menu — a small
 // guide card next to the window with four lines on how it is used (the gestures FL Studio, Live or BandLab users know,
-// said plainly) and a button to the matching Learn tutorial on lynx-share.com (in the app's language). The card is a
+// said plainly) and a link to the Taktloom guide. The card is a
 // call-out: a click anywhere else or Esc closes it, nothing waits for it. No JUCE in the texts' table (core-style lists).
 
 #include <functional>
@@ -18,9 +18,9 @@ const char* windowId (Window w) noexcept;     // "playlist" (the card's componen
 const char* title (Window w) noexcept;        // English key: "How to use the Playlist"
 int stepCount (Window w) noexcept;
 const char* step (Window w, int index) noexcept; // English keys, plain sentences
-const char* tutorialSlug (Window w) noexcept; // the Learn page: https://lynx-share.com/learn/<slug>/
-juce::String tutorialUrl (Window w);          // with ?lang= for the app's language
-// Round 190rs (G-20): any page of lynx-share.com ("learn/", "wiki/", "faq/"), with ?lang= for the app's language
+const char* tutorialSlug (Window w) noexcept; // identifies the guide
+juce::String tutorialUrl (Window w);
+// Documentation checked into the Taktloom repository.
 juce::String siteUrl (const juce::String& path);
 
 // The menu item ("How to use this..."), at the end of a window's menu: a separator, then the item

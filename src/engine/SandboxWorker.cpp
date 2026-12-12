@@ -21,7 +21,7 @@
 #endif
 
 // The child side of the plugin sandbox (split out of PluginSandbox.cpp in round 176a): the process that hosts plugins
-// for LYNX — LYNX.exe --plugin-host, or the 32-bit bridge LYNX-bridge32.exe for 32-bit plugins. One plugin per process,
+// for LYNX — LYNX.exe --plugin-host, or the 32-bit bridge Taktloom-bridge32.exe for 32-bit plugins. One plugin per process,
 // or (round 190jg) a group of them: every message names its plugin's slot.
 
 namespace lynx

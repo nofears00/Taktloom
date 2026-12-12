@@ -4,7 +4,7 @@
 
 ## Title
 
-LYNX SHARE
+Taktloom
 
 ## Short description
 
@@ -12,7 +12,7 @@ Gratis, opensource DAW met drie lay-outs in één programma: patterns in FL Stud
 
 ## Description
 
-LYNX SHARE is een gratis, opensource digital audio workstation om beats en nummers te maken. Hij heeft drie lay-outs
+Taktloom is een gratis, opensource digital audio workstation om beats en nummers te maken. Hij heeft drie lay-outs
 in één programma, en je kunt er op elk moment tussen wisselen zonder het project te veranderen:
 
 • Patterns in FL Studio-stijl (de standaard): een Channel Rack met stepsequencer, patterns, een Piano Roll, een Playlist
@@ -28,30 +28,30 @@ Hij is gebouwd om licht en snel te blijven.
 • Licht: een lock-free audio-engine die kanalen en mixertracks over je processorkernen verdeelt, inactieve kanalen overslaat en lange audiobestanden rechtstreeks van schijf streamt.
 • Compleet: meer dan 100 ingebouwde instrumenten en effecten — synths (wavetable, FM en de fysieke modellen van mallet-instrumenten van LYNX Model), drumcomputers, samplers, EQ's, compressors, limiters, reverbs, delays, toonhoogtecorrectie, visualizers en meer — plus modulatoren (LFO's, envelopevolgers, stepsequencers en meer) voor elke knop.
 • Je eigen plugins: host VST3-, CLAP- en VST2-instrumenten en -effecten, elk optioneel in een eigen sandboxproces, zodat een crashende plugin je sessie niet onderuit haalt.
-• Je projecten: opent FL Studio-projecten (.flp, ook gezipt) met patterns, noten, mixer, automatisering en samples; opent en bewaart Ableton Live 11/12-sets (.als), inclusief Session-clips; opent en bewaart DAWproject-bestanden (.dawproject) voor Bitwig, Studio One, Cubase en andere apps; exporteert .flp terug naar FL Studio, bewaart kopieën als .flm voor FL Studio Mobile en exporteert MIDI-bestanden; importeert FL Studio Mobile-projecten (.flm, gedeeltelijk), GarageBand-projecten (.band, gedeeltelijk), BandLab-projecten (.blx, gedeeltelijk) en MIDI-bestanden. Instrumenten van DirectWave, SoundFont, GigaStudio (.gig) en onbeveiligd Kontakt (.nki) openen als DirectWave-kanalen, en een videobestand kan op de Playlist worden gezet en met de mix worden geëxporteerd. LYNX SHARE opent de eigen .bwproject-bestanden van Bitwig niet: exporteer een DAWproject vanuit Bitwig.
+• Je projecten: opent FL Studio-projecten (.flp, ook gezipt) met patterns, noten, mixer, automatisering en samples; opent en bewaart Ableton Live 11/12-sets (.als), inclusief Session-clips; opent en bewaart DAWproject-bestanden (.dawproject) voor Bitwig, Studio One, Cubase en andere apps; exporteert .flp terug naar FL Studio, bewaart kopieën als .flm voor FL Studio Mobile en exporteert MIDI-bestanden; importeert FL Studio Mobile-projecten (.flm, gedeeltelijk), GarageBand-projecten (.band, gedeeltelijk), BandLab-projecten (.blx, gedeeltelijk) en MIDI-bestanden. Instrumenten van DirectWave, SoundFont, GigaStudio (.gig) en onbeveiligd Kontakt (.nki) openen als DirectWave-kanalen, en een videobestand kan op de Playlist worden gezet en met de mix worden geëxporteerd. Taktloom opent de eigen .bwproject-bestanden van Bitwig niet: exporteer een DAWproject vanuit Bitwig.
 • Trackermodules: .mod-, .xm-, .s3m- en .it-bestanden gaan open met hun samples, patterns en tempo, en een ingebouwde
 tracker bewerkt de noten.
 • Sneller arrangeren: een sectiebaan voor hele nummerdelen, trackclips met hun eigen noten, tracks verbergen of deactiveren om cpu te besparen, een zoekfunctie voor elke actie en twee projecten naast elkaar open, met kopiëren en plakken ertussen.
 • Samen muziek maken: stuur een project als één bestand, of bewerk het live met maximaal drie vrienden, end-to-end versleuteld.
 • Audiobewerking: ARA 2-plugins zoals Melodyne werken direct op audioclips, een polyfone noteneditor verplaatst en stemt losse noten binnen akkoorden opnieuw af, en audio wordt omgezet naar MIDI.
-• Lage latency: ASIO (inclusief de eigen ASIO-driver van LYNX SHARE voor elk apparaat), WASAPI in gedeelde en exclusieve modus.
+• Lage latency: ASIO (inclusief de eigen ASIO-driver van Taktloom voor elk apparaat), WASAPI in gedeelde en exclusieve modus.
 • Neem audio en MIDI op (ook MPE), bewerk audio, automatiseer alles en exporteer naar WAV, FLAC, MP3, OGG, AIFF, M4A of stems.
 • Werkt offline: geen account, en niets gaat online voordat jij het zegt.
 • Interface in 15 talen, waaronder Nederlands, Engels, Portugees, Spaans, Frans, Duits, Italiaans, Pools, Russisch, Turks, Japans, Koreaans en Chinees.
 
-Geen account, geen abonnement, geen advertenties en geen telemetrie. LYNX SHARE is vrije software (GNU AGPL-3.0); de broncode staat op GitHub.
+Geen account, geen abonnement, geen advertenties en geen telemetrie. Taktloom is vrije software (GNU AGPL-3.0); de broncode staat op GitHub.
 
-LYNX SHARE is een onafhankelijk project, niet verbonden aan of goedgekeurd door Image-Line of Ableton. FL Studio en FL
+Taktloom is een onafhankelijk project, niet verbonden aan of goedgekeurd door Image-Line of Ableton. FL Studio en FL
 Studio Mobile zijn handelsmerken van Image-Line Software; Ableton en Live zijn handelsmerken van Ableton AG. Andere
 productnamen zijn handelsmerken van hun respectieve eigenaars.
 
-LYNX SHARE is in alfa: verwacht nog wat ruwe randjes en meld problemen alsjeblieft op GitHub.
+Taktloom is in alfa: verwacht nog wat ruwe randjes en meld problemen alsjeblieft op GitHub.
 
 ## What's new
 
-LYNX SHARE 0.1.33 is een feature-release. De ingebouwde FL Studio-plugins die de eigen gegevens van FL Studio nodig hadden, spelen nu zonder geïnstalleerd FL Studio, en de ingebouwde effecten krijgen fabriekspresets. Nieuw: vastgezette Playlist-sporen, Master- en returnrijen, stretchmarkers op audioclips, M4A- en AAC-samples, SoundFont-, .gig- en onbeveiligde Kontakt-.nki-instrumenten in DirectWave, het Save as-venster van FL Studio en de effectenschakelaar op elk mixerkanaal, effecten die je van de ene insert naar de andere sleept, ingeschakelde inserts die zonder ingang opnemen en een menu-editor. Opslaan en tempowijzigingen bij gewarpte audio bevriezen het venster niet meer en gestopte projecten gebruiken minder CPU. Geïmporteerde FL Studio-projecten spelen hun automatisering op de timing van FL Studio. Het eerste project dat na de update wordt geopend, bouwt zijn gecachte audio één keer opnieuw op. Online sessies melden nu wanneer de andere kant 0.1.32 gebruikt, en het venster van Helix openen overschrijft geen geheugen meer. Exports met EQUO klinken nu precies zoals het afspelen.
+Taktloom 0.1.33 is een feature-release. De ingebouwde FL Studio-plugins die de eigen gegevens van FL Studio nodig hadden, spelen nu zonder geïnstalleerd FL Studio, en de ingebouwde effecten krijgen fabriekspresets. Nieuw: vastgezette Playlist-sporen, Master- en returnrijen, stretchmarkers op audioclips, M4A- en AAC-samples, SoundFont-, .gig- en onbeveiligde Kontakt-.nki-instrumenten in DirectWave, het Save as-venster van FL Studio en de effectenschakelaar op elk mixerkanaal, effecten die je van de ene insert naar de andere sleept, ingeschakelde inserts die zonder ingang opnemen en een menu-editor. Opslaan en tempowijzigingen bij gewarpte audio bevriezen het venster niet meer en gestopte projecten gebruiken minder CPU. Geïmporteerde FL Studio-projecten spelen hun automatisering op de timing van FL Studio. Het eerste project dat na de update wordt geopend, bouwt zijn gecachte audio één keer opnieuw op. Online sessies melden nu wanneer de andere kant 0.1.32 gebruikt, en het venster van Helix openen overschrijft geen geheugen meer. Exports met EQUO klinken nu precies zoals het afspelen.
 
-LYNX SHARE 0.1.32 is een kwaliteitsrelease. Opslaan op een volle schijf vernietigt het project niet meer; geëxporteerde .flp-bestanden spelen in FL Studio niet meer als DC (exporteer .flp-bestanden uit 0.1.31, 0.1.31.1 of 0.1.31.2 opnieuw); .als-exports laten Live niet meer crashen; tempogesynchroniseerde CLAP-plugins volgen nu het nummer. Iedereen in een Online-sessie moet updaten.
+Taktloom 0.1.32 is een kwaliteitsrelease. Opslaan op een volle schijf vernietigt het project niet meer; geëxporteerde .flp-bestanden spelen in FL Studio niet meer als DC (exporteer .flp-bestanden uit 0.1.31, 0.1.31.1 of 0.1.31.2 opnieuw); .als-exports laten Live niet meer crashen; tempogesynchroniseerde CLAP-plugins volgen nu het nummer. Iedereen in een Online-sessie moet updaten.
 
 ## Features
 

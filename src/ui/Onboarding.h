@@ -42,6 +42,7 @@ struct WelcomeHost
     bool updatesShown = false;
     bool updatesOn = true;
     std::function<void (bool)> updates;
+    bool patternOnly = false;
 };
 
 // The card over a dimmed window (the caller adds it over its whole area); Esc = Skip

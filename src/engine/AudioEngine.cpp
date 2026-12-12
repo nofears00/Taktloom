@@ -793,11 +793,13 @@ void AudioEngine::openAudioDevice()
         return;
     const auto mark = [] (const char* step) { if (startupMark != nullptr) startupMark (step); };
 
-    // LYNX ASIO without installation: lynx-asio.dll next to LYNX.exe, when it is not registered (REA round 106)
+    // The portable ASIO driver is loaded from the DLL beside Taktloom.
     deviceManager.getAvailableDeviceTypes(); // the standard types first (round 190hd: its own trace line)
     mark ("  engine: standard device types (the prewarmed ASIO device handed over)");
-    if (auto lynxAsio = makeBuiltInLynxAsioType())
-        deviceManager.addAudioDeviceType (deviceguard::wrap (std::move (lynxAsio))); // (round 190rp: bounded opens)
+    auto portableAsio = makeBuiltInLynxAsioType();
+    const auto hasPortableAsio = portableAsio != nullptr;
+    if (hasPortableAsio)
+        deviceManager.addAudioDeviceType (deviceguard::wrap (std::move (portableAsio)));
     // LYNX's own PipeWire client on Linux (round 161), listed when a PipeWire daemon answers
     if (auto pipeWire = makePipeWireDeviceType())
     {
@@ -813,6 +815,10 @@ void AudioEngine::openAudioDevice()
     // settings decide which inputs are open anyway), not on the audio device's way: JUCE opened them here (~0.1-0.2 s)
     if (saved != nullptr)
     {
+        if (hasPortableAsio && saved->getStringAttribute ("deviceType") == "LYNX ASIO")
+            for (const auto* key : { "deviceType", "audioInputDeviceName", "audioOutputDeviceName" })
+                if (saved->getStringAttribute (key) == "LYNX ASIO")
+                    saved->setAttribute (key, lynxAsioTypeName);
         savedMidiOutput = { saved->getStringAttribute ("defaultMidiOutput"), saved->getStringAttribute ("defaultMidiOutputDevice") };
         saved->removeAttribute ("defaultMidiOutput");
         saved->removeAttribute ("defaultMidiOutputDevice");

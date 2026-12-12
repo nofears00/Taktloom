@@ -4,7 +4,7 @@
 
 ## Title
 
-LYNX SHARE
+Taktloom
 
 ## Short description
 
@@ -12,7 +12,7 @@ Darmowy DAW o otwartym kodzie z trzema układami w jednym programie: patterny w 
 
 ## Description
 
-LYNX SHARE to darmowa cyfrowa stacja robocza audio o otwartym kodzie do tworzenia bitów i utworów. Ma trzy układy
+Taktloom to darmowa cyfrowa stacja robocza audio o otwartym kodzie do tworzenia bitów i utworów. Ma trzy układy
 w jednym programie i możesz przełączać się między nimi w dowolnej chwili, bez zmiany projektu:
 
 • Patterny w stylu FL Studio (domyślnie): Channel Rack z sekwencerem krokowym, patterny, Piano Roll, Playlist z
@@ -28,30 +28,30 @@ Został zbudowany tak, by pozostać lekki i szybki.
 • Lekki: silnik audio bez blokad (lock-free), który rozkłada kanały i ścieżki miksera na rdzenie procesora, pomija nieaktywne kanały i strumieniuje długie pliki audio prosto z dysku.
 • Kompletny: ponad 100 wbudowanych instrumentów i efektów – syntezatory (wavetable, FM i fizyczne modele instrumentów perkusyjnych melodycznych w LYNX Model), automaty perkusyjne, samplery, korektory EQ, kompresory, limitery, pogłosy, delaye, korekcja wysokości dźwięku, wizualizery i wiele więcej – plus modulatory (LFO, followery obwiedni, sekwencery krokowe i inne) dla każdego pokrętła.
 • Twoje wtyczki: obsługuje instrumenty i efekty VST3, CLAP i VST2, opcjonalnie każdy we własnym procesie (sandbox), więc crash wtyczki nie położy całej sesji.
-• Twoje projekty: otwiera projekty FL Studio (.flp, także spakowane) z patternami, nutami, mikserem, automatyką i samplami; otwiera i zapisuje sety Ableton Live 11/12 (.als) razem z klipami z Session; otwiera i zapisuje pliki DAWproject (.dawproject) dla Bitwiga, Studio One, Cubase i innych aplikacji; eksportuje .flp z powrotem do FL Studio, zapisuje kopie jako .flm dla FL Studio Mobile i eksportuje pliki MIDI; importuje projekty FL Studio Mobile (.flm, częściowo), GarageBand (.band, częściowo), BandLab (.blx, częściowo) i pliki MIDI. Instrumenty DirectWave, SoundFont, GigaStudio (.gig) i niezabezpieczone Kontakt (.nki) otwierają się jako kanały DirectWave, a plik wideo można umieścić na Playliście i wyeksportować razem z miksem. LYNX SHARE nie otwiera własnych plików .bwproject z Bitwiga: wyeksportuj z Bitwiga DAWproject.
+• Twoje projekty: otwiera projekty FL Studio (.flp, także spakowane) z patternami, nutami, mikserem, automatyką i samplami; otwiera i zapisuje sety Ableton Live 11/12 (.als) razem z klipami z Session; otwiera i zapisuje pliki DAWproject (.dawproject) dla Bitwiga, Studio One, Cubase i innych aplikacji; eksportuje .flp z powrotem do FL Studio, zapisuje kopie jako .flm dla FL Studio Mobile i eksportuje pliki MIDI; importuje projekty FL Studio Mobile (.flm, częściowo), GarageBand (.band, częściowo), BandLab (.blx, częściowo) i pliki MIDI. Instrumenty DirectWave, SoundFont, GigaStudio (.gig) i niezabezpieczone Kontakt (.nki) otwierają się jako kanały DirectWave, a plik wideo można umieścić na Playliście i wyeksportować razem z miksem. Taktloom nie otwiera własnych plików .bwproject z Bitwiga: wyeksportuj z Bitwiga DAWproject.
 • Moduły trackerowe: pliki .mod, .xm, .s3m i .it otwierają się z samplami, patternami i tempem, a wbudowany tracker
 edytuje nuty.
 • Szybsza aranżacja: ścieżka sekcji dla całych części utworu, klipy ścieżek z własnymi nutami, ukrywanie lub dezaktywacja ścieżek, by oszczędzić CPU, wyszukiwarka poleceń dla każdej akcji i dwa projekty otwarte obok siebie z kopiowaniem i wklejaniem między nimi.
 • Wspólne tworzenie muzyki: wyślij projekt jako jeden plik albo edytuj go na żywo z maksymalnie trzema znajomymi, z szyfrowaniem end-to-end.
 • Edycja audio: pluginy ARA 2, takie jak Melodyne, pracują bezpośrednio na klipach audio, polifoniczny edytor nut przesuwa i na nowo stroi pojedyncze nuty wewnątrz akordów, a audio można zamienić na MIDI.
-• Niskie opóźnienia: ASIO (w tym własny sterownik ASIO LYNX SHARE dla dowolnego urządzenia), WASAPI w trybie współdzielonym i wyłącznym.
+• Niskie opóźnienia: ASIO (w tym własny sterownik ASIO Taktloom dla dowolnego urządzenia), WASAPI w trybie współdzielonym i wyłącznym.
 • Nagrywaj audio i MIDI (także MPE), edytuj audio, automatyzuj wszystko, renderuj do WAV, FLAC, MP3, OGG, AIFF, M4A lub stemów.
 • Działa offline: bez konta i nic nie łączy się z siecią, dopóki na to nie pozwolisz.
 • Interfejs w 15 językach, w tym po polsku, angielsku, portugalsku, hiszpańsku, francusku, niemiecku, włosku, niderlandzku, rosyjsku, turecku, japońsku, koreańsku i chińsku.
 
-Bez konta, bez subskrypcji, bez reklam i bez telemetrii. LYNX SHARE to wolne oprogramowanie (GNU AGPL-3.0); kod źródłowy jest dostępny na GitHubie.
+Bez konta, bez subskrypcji, bez reklam i bez telemetrii. Taktloom to wolne oprogramowanie (GNU AGPL-3.0); kod źródłowy jest dostępny na GitHubie.
 
-LYNX SHARE to niezależny projekt, niepowiązany z Image-Line ani Ableton i przez nie niepopierany. FL Studio i FL
+Taktloom to niezależny projekt, niepowiązany z Image-Line ani Ableton i przez nie niepopierany. FL Studio i FL
 Studio Mobile to znaki towarowe Image-Line Software; Ableton i Live to znaki towarowe Ableton AG. Inne nazwy produktów
 są znakami towarowymi ich właścicieli.
 
-LYNX SHARE jest w fazie alfa: możesz trafić na niedoróbki – zgłaszaj problemy na GitHubie.
+Taktloom jest w fazie alfa: możesz trafić na niedoróbki – zgłaszaj problemy na GitHubie.
 
 ## What's new
 
-LYNX SHARE 0.1.33 to wydanie z nowymi funkcjami. Natywne wtyczki FL Studio, które potrzebowały danych samego FL Studio, grają teraz bez zainstalowanego FL Studio, a natywne efekty dostają presety fabryczne. Nowości: przypięte ścieżki w Playliście, wiersze Mastera i powrotów, znaczniki stretch na klipach audio, sample M4A i AAC, instrumenty SoundFont, .gig i niezabezpieczone Kontakt .nki w DirectWave, okno Save as z FL Studio i jego przełącznik efektów na każdym kanale miksera, efekty przeciągane z jednego insertu na inny, uzbrojone inserty nagrywające bez wejścia oraz edytor menu. Zapis i zmiana tempa przy audio z warpem nie zamrażają już okna, a zatrzymane projekty zużywają mniej CPU. Zaimportowane projekty FL Studio odtwarzają automatyzację w czasie FL Studio. Pierwszy projekt otwarty po aktualizacji raz odbudowuje swoje audio w pamięci podręcznej. Sesje online informują teraz, gdy druga strona używa 0.1.32, a otwarcie okna Helix nie nadpisuje już pamięci. Eksporty z EQUO brzmią teraz dokładnie jak odtwarzanie.
+Taktloom 0.1.33 to wydanie z nowymi funkcjami. Natywne wtyczki FL Studio, które potrzebowały danych samego FL Studio, grają teraz bez zainstalowanego FL Studio, a natywne efekty dostają presety fabryczne. Nowości: przypięte ścieżki w Playliście, wiersze Mastera i powrotów, znaczniki stretch na klipach audio, sample M4A i AAC, instrumenty SoundFont, .gig i niezabezpieczone Kontakt .nki w DirectWave, okno Save as z FL Studio i jego przełącznik efektów na każdym kanale miksera, efekty przeciągane z jednego insertu na inny, uzbrojone inserty nagrywające bez wejścia oraz edytor menu. Zapis i zmiana tempa przy audio z warpem nie zamrażają już okna, a zatrzymane projekty zużywają mniej CPU. Zaimportowane projekty FL Studio odtwarzają automatyzację w czasie FL Studio. Pierwszy projekt otwarty po aktualizacji raz odbudowuje swoje audio w pamięci podręcznej. Sesje online informują teraz, gdy druga strona używa 0.1.32, a otwarcie okna Helix nie nadpisuje już pamięci. Eksporty z EQUO brzmią teraz dokładnie jak odtwarzanie.
 
-LYNX SHARE 0.1.32 to wydanie jakościowe. Zapis na pełnym dysku nie niszczy już projektu; wyeksportowane pliki .flp nie grają już w FL Studio jako DC (wyeksportuj ponownie pliki .flp z 0.1.31, 0.1.31.1 lub 0.1.31.2); eksporty .als nie powodują już awarii Live; wtyczki CLAP zsynchronizowane z tempem podążają teraz za utworem. Wszyscy w sesji Online powinni zaktualizować.
+Taktloom 0.1.32 to wydanie jakościowe. Zapis na pełnym dysku nie niszczy już projektu; wyeksportowane pliki .flp nie grają już w FL Studio jako DC (wyeksportuj ponownie pliki .flp z 0.1.31, 0.1.31.1 lub 0.1.31.2); eksporty .als nie powodują już awarii Live; wtyczki CLAP zsynchronizowane z tempem podążają teraz za utworem. Wszyscy w sesji Online powinni zaktualizować.
 
 ## Features
 
@@ -85,7 +85,7 @@ LYNX SHARE 0.1.32 to wydanie jakościowe. Zapis na pełnym dysku nie niszczy ju�
 
 ## Screenshot captions
 
-- 01-workspace.png — Obszar roboczy LYNX SHARE: przeglądarka, Playlist, Piano Roll, Channel Rack i Mixer
+- 01-workspace.png — Obszar roboczy Taktloom: przeglądarka, Playlist, Piano Roll, Channel Rack i Mixer
 - 02-playlist.png — Aranżuj patterny, audio i automatykę w Playlist
 - 03-piano-roll.png — Pisz melodie i akordy w Piano Roll
 - 04-mixer.png — Miksuj z insertami, sendami, sidechainem i wbudowanymi efektami

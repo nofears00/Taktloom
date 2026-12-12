@@ -238,13 +238,13 @@ TEST (update166b_release_notes_as_text)
     using namespace lynx::update;
     const auto lines = releaseNotes ("# LYNX SHARE 0.1.22\r\n\r\nThe **update**\nbutton: see [the docs](https://x).\n\n\n"
                                      "## New\n- A `bar` ![shot](a.png)\n  continues here\n  - nested <b>bold</b>\n1. first\n\n"
-                                     "| Item | Where |\n|---|:---:|\n| Bar | Main window |\n\n---\n```\ncode **stays**\n```\n> quote <https://lynx-share.com>\n\\*not bold\\*\n");
+                                     "| Item | Where |\n|---|:---:|\n| Bar | Main window |\n\n---\n```\ncode **stays**\n```\n> quote <https://example.invalid>\n\\*not bold\\*\n");
     using K = NoteLine::Kind;
     std::vector<std::pair<K, std::string>> want {
         { K::heading, "LYNX SHARE 0.1.22" }, { K::blank, "" }, { K::text, "The update button: see the docs." }, { K::blank, "" },
         { K::heading, "New" }, { K::bullet, "A bar continues here" }, { K::bullet, "nested bold" }, { K::bullet, "1. first" }, { K::blank, "" },
         { K::text, "Item  \xC2\xB7  Where" }, { K::blank, "" }, { K::text, "Bar  \xC2\xB7  Main window" }, { K::blank, "" },
-        { K::text, "code **stays**" }, { K::text, "quote https://lynx-share.com *not bold*" } };
+        { K::text, "code **stays**" }, { K::text, "quote https://example.invalid *not bold*" } };
     CHECK (lines.size() == want.size());
     for (std::size_t i = 0; i < lines.size() && i < want.size(); ++i)
     {

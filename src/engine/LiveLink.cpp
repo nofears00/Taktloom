@@ -455,7 +455,7 @@ void Connection::run (std::string url, std::string token, std::string userAgent)
                 // round 190oh: a frame curl took only part of (the socket's buffer is full: a message over ~64 KiB over
                 // TLS to a far relay) goes on with the rest, the same frame and flags. Leaving it half-sent made the
                 // next message fail (curl error 43), the link closed and a guest's upload started again from its
-                // first piece, for ever (seen from this PC on relay.lynx-share.com; never from a relay close by)
+                // first piece, for ever (seen from this PC on relay.example.invalid; never from a relay close by)
                 if (off >= m.second.size())
                     break;
                 pollfd p { fd, POLLOUT, 0 };

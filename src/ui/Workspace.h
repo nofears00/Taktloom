@@ -80,7 +80,7 @@ public:
     bool loadLayout (const juce::File& file);
 
     // Persistence of the current layout in the user settings (off for --snapshot).
-    void setPersistent (bool shouldPersist);
+    void setPersistent (bool shouldPersist, bool restoreState = true);
     void saveState();
 
     // True while one of the detached windows is the active window.

@@ -38,7 +38,7 @@ No app → **Iniciar envio**:
 | Seção | O que pôr |
 |---|---|
 | Preços e disponibilidade | **Gratuito**; mercados: todos; visibilidade: pública |
-| Propriedades | Categoria **Música**; política de privacidade: `https://github.com/Ka1-S/LYNX-SHARE/blob/main/PRIVACY.md`; site `https://lynx-share.com`; suporte `https://github.com/Ka1-S/LYNX-SHARE/issues`. "Acessa, coleta ou transmite informações pessoais?" **Sim** — por segurança: o relatório de falha (só com consentimento) pode levar um e-mail se o usuário digitar; a política de privacidade cobre isso |
+| Propriedades | Categoria **Música**; política de privacidade: `https://github.com/Ka1-S/LYNX-SHARE/blob/main/PRIVACY.md`; site `https://example.invalid`; suporte `https://github.com/Ka1-S/LYNX-SHARE/issues`. "Acessa, coleta ou transmite informações pessoais?" **Sim** — por segurança: o relatório de falha (só com consentimento) pode levar um e-mail se o usuário digitar; a política de privacidade cobre isso |
 | Classificação etária | Questionário IARC: categoria **App (não jogo)**; violência, sexo, linguagem, drogas, apostas: **não**; os usuários interagem/compartilham conteúdo entre si: **não**; compartilha localização: **não**; compras digitais: **não**; navegador sem restrição: **não**. Resultado esperado: Livre / 3+ |
 | Pacotes | Envie `LYNX-<versão>-store.msix` (baixado do release). Família: Windows 10/11 Desktop |
 | Recursos restritos (runFullTrust) | Cole: *"LYNX SHARE is a desktop digital audio workstation (Win32/JUCE). It needs full trust to host the user's VST3/CLAP audio plugins, open ASIO/WASAPI audio drivers with low latency and read and write the user's project and sample files anywhere on disk."* |

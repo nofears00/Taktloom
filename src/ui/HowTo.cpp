@@ -90,7 +90,7 @@ public:
     explicit Card (Window w) : window (w)
     {
         setComponentID (juce::String ("howto.") + windowId (w));
-        watch.setButtonText (tr ("Watch the tutorial"));
+        watch.setButtonText (tr ("Open the Taktloom guide"));
         watch.setComponentID ("howto.watch");
         watch.setTooltip (tutorialUrl (w));
         watch.setColour (juce::TextButton::buttonColourId, theme::colour::accent);
@@ -203,14 +203,10 @@ const char* step (Window w, int index) noexcept { return juce::isPositiveAndBelo
 
 juce::String siteUrl (const juce::String& path)
 {
-    auto url = "https://lynx-share.com/" + path;
-    const auto language = i18n::current();
-    if (language.isNotEmpty() && language != "en")
-        url << "?lang=" << (language == "pt-BR" ? juce::String ("pt") : language);
-    return url;
+    return "https://github.com/nofears00/Taktloom/blob/main/" + path;
 }
 
-juce::String tutorialUrl (Window w) { return siteUrl (juce::String ("learn/") + tutorialSlug (w) + "/"); }
+juce::String tutorialUrl (Window) { return siteUrl ("docs/TAKTLOOM.md"); }
 
 void addMenuItem (juce::PopupMenu& menu, Window w, juce::Component* anchor)
 {

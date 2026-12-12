@@ -31,12 +31,12 @@ cp "$EXE" "$STAGE/Taktloom.exe"
 cp LICENSE THIRD_PARTY.md "$STAGE/"
 ./scripts/collect-licenses.sh "$STAGE/licenses" > /dev/null   # third-party licence texts (round 190nk)
 # Taktloom ASIO driver (built next to Taktloom.exe by build-windows-zig.sh) and its registration helpers
-if [[ -f "$(dirname "$EXE")/lynx-asio.dll" ]]; then
-    cp "$(dirname "$EXE")/lynx-asio.dll" "asio/Register Taktloom ASIO.bat" "asio/Unregister Taktloom ASIO.bat" "$STAGE/"
-    [[ -f "$(dirname "$EXE")/lynx-asio32.dll" ]] && cp "$(dirname "$EXE")/lynx-asio32.dll" "$STAGE/"
+if [[ -f "$(dirname "$EXE")/taktloom-asio.dll" ]]; then
+    cp "$(dirname "$EXE")/taktloom-asio.dll" "asio/Register Taktloom ASIO.bat" "asio/Unregister Taktloom ASIO.bat" "$STAGE/"
+    [[ -f "$(dirname "$EXE")/taktloom-asio32.dll" ]] && cp "$(dirname "$EXE")/taktloom-asio32.dll" "$STAGE/"
 fi
 # the 32-bit plugin bridge (round 176a)
-[[ -f "$(dirname "$EXE")/LYNX-bridge32.exe" ]] && cp "$(dirname "$EXE")/LYNX-bridge32.exe" "$STAGE/"
+[[ -f "$(dirname "$EXE")/Taktloom-bridge32.exe" ]] && cp "$(dirname "$EXE")/Taktloom-bridge32.exe" "$STAGE/"
 [[ -f PRIVACY.md ]] && cp PRIVACY.md "$STAGE/"
 
 if [[ -n "$DEMO" ]]; then

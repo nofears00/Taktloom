@@ -116,7 +116,7 @@ x86_64 runner side by side.
   (`scripts/fetch-onnxruntime.sh linux-aarch64`, pinned hash).
 - **Plugins**: VST3 (`Contents/aarch64-linux`), CLAP and LV2 plugins built for arm64; x86_64 plugins can't load.
 - **Updates**: an arm64 build only takes the arm64 files (`update::assetFor`, `buildLinuxArch()`); the AppImage asks
-  `https://lynx-share.com/update/Taktloom-aarch64.AppImage.zsync`, which `scripts/publish-appimage-update.sh` points at a
+  `https://example.invalid/update/Taktloom-aarch64.AppImage.zsync`, which `scripts/publish-appimage-update.sh` points at a
   release that has an arm64 AppImage.
 
 Cross build from x86_64 (no root): GCC 13's aarch64 cross compiler from Ubuntu's packages

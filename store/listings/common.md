@@ -10,23 +10,23 @@ KA1WARE
 
 ## CopyrightTrademarkInfo
 
-© 2026 LYNX SHARE contributors. LYNX SHARE is free software under the GNU AGPL-3.0. FL Studio is a trademark of Image-Line Software; LYNX SHARE is not affiliated with Image-Line.
+© 2026 Taktloom contributors. Taktloom is free software under the GNU AGPL-3.0. FL Studio is a trademark of Image-Line Software; Taktloom is not affiliated with Image-Line.
 
 ## AdditionalLicenseTerms
 
-GNU Affero General Public License v3.0 or later: https://github.com/Ka1-S/LYNX-SHARE/blob/main/LICENSE — third-party components: https://github.com/Ka1-S/LYNX-SHARE/blob/main/THIRD_PARTY.md
+GNU Affero General Public License v3.0 or later: https://github.com/nofears00/Taktloom/blob/main/LICENSE — third-party components: https://github.com/nofears00/Taktloom/blob/main/THIRD_PARTY.md
 
 ## PrivacyPolicy
 
-https://github.com/Ka1-S/LYNX-SHARE/blob/main/PRIVACY.md
+https://github.com/nofears00/Taktloom/blob/main/PRIVACY.md
 
 ## WebsiteURL
 
-https://lynx-share.com
+https://github.com/nofears00/Taktloom
 
 ## SupportContactInfo
 
-https://github.com/Ka1-S/LYNX-SHARE/issues
+https://github.com/nofears00/Taktloom/issues
 
 ## MinimumHardwareReq1
 

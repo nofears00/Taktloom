@@ -1,13 +1,13 @@
 # Round 159 (report159): opt-in crash / freeze reports (A) and a prefilled GitHub bug report (C)
 
 2026-10-25. The user chose "A + C" for crash reporting: an opt-in automatic upload of crash / freeze reports to our
-own server (lynx-share.com, Hostinger shared hosting with PHP) and a "Report on GitHub" button that opens the bug
+own server (example.invalid, Hostinger shared hosting with PHP) and a "Report on GitHub" button that opens the bug
 form prefilled. It builds on round 157a (crash files with module+offset frames, hang watchdog files, the session
 breadcrumb and crash-history.log, `--symbolize`, the LYNX-symbols PDB artifact, the "run X in a separate process?"
 start-up offer).
 
 Evidence markers: [CODE] in the source (file named); [TEST] core test (tests/CrashReport159Tests.inc); [RUN] done
-with the Windows build / the live server; [SRV] checked on lynx-share.com.
+with the Windows build / the live server; [SRV] checked on example.invalid.
 
 ## 1. What the user sees
 
@@ -66,7 +66,7 @@ user {text, email} (manual reports only), notes [what the size cap shortened]
 ## 3. Sending
 
 - `crashreporter::send` writes `%APPDATA%\LYNX\crash-reports\pending\<id>.json.gz` and wakes one background thread
-  (never the message thread) that POSTs it to `https://lynx-share.com/api/crash.php` (`Content-Encoding: gzip`, 20 s
+  (never the message thread) that POSTs it to `https://example.invalid/api/crash.php` (`Content-Encoding: gzip`, 20 s
   timeout; Windows / macOS: `juce::URL`; Linux: the `curl` program, since LYNX is built with `JUCE_USE_CURL=0`).
   Success → removed, id logged in `crash-reports\sent.log`. Offline / timeout / 429 / 5xx → kept with a `.tries`
   mark and tried **once** more at the next start, then dropped; any other 4xx → dropped. Shutdown gives an upload in

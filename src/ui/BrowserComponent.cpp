@@ -3549,7 +3549,23 @@ class BrowserComponent::PreviewStrip final : public juce::Component,
                                              private juce::ChangeListener
 {
 public:
-    explicit PreviewStrip (BrowserComponent& b) : browser (b) { ui::WaveformCache::getInstance()->addChangeListener (this); }
+    explicit PreviewStrip (BrowserComponent& b) : browser (b)
+    {
+        setComponentID ("browser.preview");
+        ui::WaveformCache::getInstance()->addChangeListener (this);
+        addToPlaylist.setComponentID ("browser.preview.addToPlaylist");
+        addToPlaylist.setFlat (true);
+        addToPlaylist.setWantsKeyboardFocus (false);
+        addToPlaylist.setMouseClickGrabsKeyboardFocus (false);
+        const auto label = tr ("Add sample to Playlist at playhead");
+        addToPlaylist.setTooltip (label);
+        ui::setHint (addToPlaylist, label, true);
+        addToPlaylist.onClick = [this] {
+            if (browser.onSendToPlaylist && file.existsAsFile())
+                browser.onSendToPlaylist (file);
+        };
+        addChildComponent (addToPlaylist);
+    }
 
     ~PreviewStrip() override
     {
@@ -3559,8 +3575,6 @@ public:
 
     void changeListenerCallback (juce::ChangeBroadcaster*) override { repaint(); } // the spectral waveform is ready
 
-    // FL 2026's preview strip (audit round 165z-a): over the waveform, bottom left, a Play / Stop toggle and the preview
-    // volume slider; they show while the mouse is over the strip or a sample plays
     void adoptControls()
     {
         addChildComponent (browser.stopButton);
@@ -3571,56 +3585,48 @@ public:
     void updateControls()
     {
         const auto playing = isPlaying();
-        const auto show = (isAudio (file) || isMidiFile190qi (file)) && (playing || isMouseOver (true));
-        if (playing != shownPlaying) // (only on a change: this runs on every timer tick)
+        const auto midi = isMidiFile190qi (file);
+        const auto show = isAudio (file) || midi;
+        if (playing != shownPlaying || midi != shownMidi)
         {
             shownPlaying = playing;
+            shownMidi = midi;
             browser.stopButton.setIcon (playing ? Icon::stop : Icon::play);
-            browser.stopButton.setPrimary (playing);
-            const auto midi = isMidiFile190qi (file);
+            browser.stopButton.setToggleState (playing, juce::dontSendNotification);
             const auto text = playing ? (midi ? tr ("Stop the MIDI preview") : tr ("Stop the sample preview"))
                                       : (midi ? tr ("Play the MIDI file on the selected channel") : tr ("Play the sample preview"));
             browser.stopButton.setTooltip (text);
             ui::setHint (browser.stopButton, text, true);
         }
-        if (browser.stopButton.isVisible() != show)
-        {
-            browser.stopButton.setVisible (show);
-            browser.previewVolume.setVisible (show);
-        }
-        if (show && ! isTimerRunning())
-            startTimerHz (30); // (hides them again when the mouse leaves)
+        browser.stopButton.setVisible (show);
+        browser.previewVolume.setVisible (show);
+        addToPlaylist.setVisible (isAudio (file) && browser.onSendToPlaylist != nullptr);
     }
 
     void resized() override
     {
-        auto row = getLocalBounds().reduced (8, 6).removeFromBottom (14);
-        browser.stopButton.setBounds (row.removeFromLeft (20));
-        row.removeFromLeft (6);
-        browser.previewVolume.setBounds (row.removeFromLeft (juce::jmin (90, juce::jmax (40, row.getWidth() / 2))));
+        auto row = getLocalBounds().reduced (6, 4).removeFromBottom (footerHeight);
+        browser.stopButton.setBounds (row.removeFromLeft (24));
+        addToPlaylist.setBounds (row.removeFromRight (26));
+        browser.previewVolume.setBounds (row.reduced (6, 0).removeFromLeft (104));
     }
-
-    void mouseEnter (const juce::MouseEvent&) override { updateControls(); }
-    void mouseExit (const juce::MouseEvent&) override { updateControls(); }
 
     void togglePlay()
     {
         if (isPlaying())
             browser.stopPreview();
-        else if (isMidiFile190qi (file)) // (round 190qi)
-            browser.fileSelected (file, true);
-        else if (isAudio (file))
-        {
-            browser.askPreview (0.0, true); // (FL's Preview Player: Play plays the whole sample)
-            browser.fileSelected (file, true);
-        }
+        else if (isAudio (file) || isMidiFile190qi (file))
+            play (0.0, true);
     }
 
     // round 190iz: what the preview plays (FL's 5 s from the start or from a Shift+Click, or all of it)
     void show (const juce::File& f, bool playing, double fromFraction, bool full)
     {
-        startFraction = juce::jlimit (0.0, 1.0, fromFraction);
-        playFull = full;
+        if (playing || f != file)
+        {
+            startFraction = juce::jlimit (0.0, 1.0, fromFraction);
+            playFull = full;
+        }
         show (f, playing);
     }
 
@@ -3628,6 +3634,7 @@ public:
     {
         if (f != file)
         {
+            startedAt = 0.0;
             file = f;
             peaks.clear();
             seconds = 0.0;
@@ -3696,30 +3703,37 @@ public:
         g.fillRect (0, 0, getWidth(), 1);
         auto area = getLocalBounds().reduced (6, 4).withTrimmedTop (1);
 
-        if (isMidiFile190qi (file)) // round 190qi
+        const auto midi = isMidiFile190qi (file);
+        if (! midi && ! isAudio (file))
+        {
+            g.setColour (textDisabled);
+            g.setFont (theme::font (theme::type::small));
+            g.drawFittedText (tr ("Select a sample to preview"), area, juce::Justification::centred, 2);
+            return;
+        }
+
+        auto top = area.removeFromTop (nameHeight);
+        const auto duration = seconds > 0.0 ? juce::String (seconds, seconds < 10.0 ? 2 : 1) + " s" : juce::String();
+        if (duration.isNotEmpty())
+        {
+            g.setFont (theme::font (theme::type::caption));
+            g.setColour (textSecondary);
+            g.drawText (duration, top.removeFromRight (juce::jmin (60, top.getWidth() / 3)), juce::Justification::centredRight, true);
+            top.removeFromRight (6);
+        }
+        g.setFont (theme::font (theme::type::caption, true));
+        g.setColour (textPrimary);
+        g.drawText (file.getFileNameWithoutExtension(), top, juce::Justification::centredLeft, true);
+
+        area = waveformArea();
+        g.setColour (bg0);
+        g.fillRoundedRectangle (area.toFloat(), theme::radius::sm);
+
+        if (midi)
         {
             paintMidi (g, area);
             return;
         }
-        if (file == juce::File() || ! isAudio (file))
-        {
-            g.setColour (textDisabled);
-            g.setFont (theme::font (theme::type::small));
-            g.drawFittedText (tr ("Click a sample to hear it; its waveform shows here"), area, juce::Justification::centred, 2);
-            return;
-        }
-
-        auto top = area.removeFromTop (14);
-        g.setFont (theme::font (theme::type::caption, true));
-        g.setColour (textPrimary);
-        g.drawText (file.getFileNameWithoutExtension(), top, juce::Justification::centredLeft, true);
-        g.setFont (theme::font (theme::type::caption));
-        g.setColour (textSecondary);
-        g.drawText (info + tempoText(), top, juce::Justification::centredRight, true);
-        area.removeFromTop (2);
-
-        g.setColour (bg0);
-        g.fillRoundedRectangle (area.toFloat(), theme::radius::sm);
 
         if (peaks.empty())
             return;
@@ -3766,16 +3780,6 @@ public:
     void paintMidi (juce::Graphics& g, juce::Rectangle<int> area)
     {
         using namespace theme::colour;
-        auto top = area.removeFromTop (14);
-        g.setFont (theme::font (theme::type::caption, true));
-        g.setColour (textPrimary);
-        g.drawText (file.getFileNameWithoutExtension(), top, juce::Justification::centredLeft, true);
-        g.setFont (theme::font (theme::type::caption));
-        g.setColour (textSecondary);
-        g.drawText (info, top, juce::Justification::centredRight, true);
-        area.removeFromTop (2);
-        g.setColour (bg0);
-        g.fillRoundedRectangle (area.toFloat(), theme::radius::sm);
         if (midiNotes.empty())
             return;
         const auto box = area.toFloat().reduced (3.0f, 3.0f);
@@ -3810,19 +3814,20 @@ public:
 
     void mouseDown (const juce::MouseEvent& e) override
     {
-        if (isMidiFile190qi (file) && e.mods.isLeftButtonDown()) // (round 190qi: a click plays it again from the start)
+        if (! e.mods.isLeftButtonDown() || ! waveformArea().contains (e.getPosition()))
+            return;
+        if (isMidiFile190qi (file))
         {
-            browser.fileSelected (file, true);
+            play (0.0, true);
             return;
         }
-        if (! isAudio (file) || ! e.mods.isLeftButtonDown())
+        if (! isAudio (file))
             return;
         // round 190iz: FL's Shift+Click (and a click in the Clip-launch layout, Live's scrub area) plays from the mouse
         // position; Alt+Click plays to the end; a plain click hears it again from the start
-        const auto wave = getLocalBounds().reduced (6, 4).withTrimmedTop (17).toFloat().reduced (2.0f, 2.0f);
+        const auto wave = waveformArea().toFloat().reduced (2.0f, 2.0f);
         const auto at = wave.getWidth() > 1.0f ? juce::jlimit (0.0, 1.0, (double) ((float) e.x - wave.getX()) / (double) wave.getWidth()) : 0.0;
-        browser.askPreview (e.mods.isShiftDown() || browser.isLiveLayout() ? at : 0.0, e.mods.isAltDown());
-        browser.fileSelected (file, true);
+        play (e.mods.isShiftDown() || browser.isLiveLayout() ? at : 0.0, e.mods.isAltDown());
     }
 
     void mouseDrag (const juce::MouseEvent& e) override
@@ -3850,11 +3855,13 @@ public:
         h.text = isAudio (file) ? (browser.isLiveLayout() ? tr ("Sample preview: [LMB] play from there  [Alt+LMB] to the end  drag it like a file in the list")
                                                           : tr ("Sample preview: [LMB] hear it again  [Shift+LMB] from there  [Alt+LMB] to the end  drag it like a file in the list"))
                                 : tr ("Sample preview");
-        h.value = info;
+        h.value = info + tempoText();
         return h;
     }
 
-    bool isPlaying() const { return position() > 0.0 && position() < 1.0; }
+    bool isPlaying() const { return startedAt > 0.0 && position() < 1.0; }
+
+    bool shows (const juce::File& selected) const { return file == selected; }
 
     // "Preview in time" (round 190aq): the tempo found in the file and the project's, after the file's details
     juce::String tempoText() const
@@ -3871,13 +3878,26 @@ public:
     void stop()
     {
         startedAt = 0.0;
-        if (! isMouseOver (true))
-            stopTimer();
+        stopTimer();
         updateControls();
         repaint();
     }
 
 private:
+    static constexpr int nameHeight = 16, footerHeight = 22;
+
+    juce::Rectangle<int> waveformArea() const
+    {
+        return getLocalBounds().reduced (6, 4).withTrimmedTop (1 + nameHeight + 2).withTrimmedBottom (footerHeight + 3);
+    }
+
+    void play (double fraction, bool full)
+    {
+        const juce::ScopedValueSetter<bool> force (browser.forcePreview, true);
+        browser.askPreview (fraction, full);
+        browser.fileSelected (file, true);
+    }
+
     double position() const
     {
         if (isMidiFile190qi (file)) // (round 190qi: the MIDI preview says where it is; 0 when it isn't playing this file)
@@ -3908,12 +3928,13 @@ private:
             browser.results->repaint();
         }
         updateControls();
-        if (startedAt <= 0.0 && ! browser.stopButton.isVisible())
+        if (startedAt <= 0.0)
             stopTimer();
         repaint();
     }
 
     BrowserComponent& browser;
+    IconButton addToPlaylist { "add sample to playlist", Icon::playlist };
     juce::File file;
     std::vector<float> peaks;
     double seconds = 0.0, startedAt = 0.0;
@@ -3922,6 +3943,7 @@ private:
     juce::String info;
     bool dragging = false;
     std::optional<bool> shownPlaying; // the Play / Stop state the button shows
+    bool shownMidi = false;
     std::vector<Note> midiNotes;      // round 190qi: a MIDI file's notes (its preview)
 };
 
@@ -4125,6 +4147,7 @@ BrowserComponent::BrowserComponent (AudioEngine& e, Role r)
     // FL's Browser has a way to silence the preview too (issue #9): a Play / Stop toggle on the preview strip, beside
     // the preview volume, as in FL 2026 (audit round 165z-a); the strip adopts both below
     stopButton.setFlat (true);
+    stopButton.setComponentID ("browser.preview.play");
     stopButton.setWantsKeyboardFocus (false);
     stopButton.setMouseClickGrabsKeyboardFocus (false);
     stopButton.onClick = [this] {
@@ -4142,6 +4165,7 @@ BrowserComponent::BrowserComponent (AudioEngine& e, Role r)
 
     // the sample preview volume (FL's Browser has one too): a slider on the preview strip, as in FL 2026
     previewVolume.setSliderStyle (juce::Slider::LinearHorizontal);
+    previewVolume.setComponentID ("browser.preview.volume");
     previewVolume.setRange (0.0, controls::maxUtilityVolume, 0.01);
     previewVolume.setDoubleClickReturnValue (true, 1.0);
     previewVolume.textFromValueFunction = [] (double v) { return ui::utilityVolumeText (v); };
@@ -5978,7 +6002,7 @@ void BrowserComponent::resized()
     // indexing progress / what the search found (round 162)
     statusArea = statusLine.isNotEmpty() ? area.removeFromTop (16).withTrimmedLeft (2) : juce::Rectangle<int>();
     area.removeFromTop (4);
-    strip->setBounds (getLocalBounds().removeFromBottom (juce::jmin (64, getHeight() / 4)));
+    strip->setBounds (getLocalBounds().removeFromBottom (juce::jmin (86, getHeight() / 3)));
     area.setBottom (strip->getY() - 2);
     // FL's details box (date, size / version, folder) just above the preview strip, while something is selected
     details->setVisible (details->hasFile() && area.getHeight() > 120);
@@ -6057,6 +6081,9 @@ void BrowserComponent::fileSelected (const juce::File& file, bool preview)
     const auto startFraction = std::exchange (previewStartAsked, 0.0);
     const auto full = std::exchange (previewFullAsked, false);
     preview = previewWanted (preview); // (round 190ce: the automatic preview can be switched off)
+    if (! preview && (isAudio (file) || isMidiFile190qi (file)) && ! strip->shows (file) && strip->isPlaying())
+        stopPreview();
+
     if (details != nullptr && file != juce::File())
     {
         const auto wasVisible = details->hasFile();

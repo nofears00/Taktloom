@@ -344,7 +344,8 @@ juce::String githubUrl (const cr::ReportInput& in)
 // ================================================================================================================
 juce::String endpoint()
 {
-    return juce::SystemStats::getEnvironmentVariable ("LYNX_CRASH_ENDPOINT", {});
+    return juce::SystemStats::getEnvironmentVariable ("TAKTLOOM_CRASH_ENDPOINT",
+            juce::SystemStats::getEnvironmentVariable ("LYNX_CRASH_ENDPOINT", {})).trim();
 }
 
 namespace

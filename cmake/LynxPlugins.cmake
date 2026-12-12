@@ -158,6 +158,7 @@ foreach(line IN LISTS LYNX_PLUGIN_LINES)
         # round 190ov: on Linux the same short list as LV2 bundles (JUCE's LV2 wrapper, plugin/Lv2Entry.cpp):
         # <name with dashes>.lv2/{<name>.so, manifest.ttl, dsp.ttl, ui.ttl}, the .ttl files written by JUCE's juce_lv2_helper
         if(UNIX AND NOT APPLE AND LYNX_PLUGINS_LV2)
+            # Hosts use the legacy URI as the plug-in ID in saved projects. It is never fetched.
             set(lv2_defs LYNX_EXPORT_INDEX=${index} JucePlugin_Name="${name}" JucePlugin_IsSynth=${CMAKE_MATCH_2}
                 JucePlugin_PluginCode=${CMAKE_MATCH_3} JucePlugin_Vst3Category="${CMAKE_MATCH_4}"
                 JucePlugin_LV2URI="https://lynx-share.com/plugins/lv2/${lv2_id}")

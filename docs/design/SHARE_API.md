@@ -6,8 +6,8 @@ friend…* (ONLINE_SESSIONS.md §9 P1) and later the relay link builds on this c
 
 | Service | Base URL | Runs as |
 |---|---|---|
-| API (health, share links) | `https://api.lynx-share.com` | `lynx-api.service`, 127.0.0.1:8081 behind Caddy |
-| Relay (WebSocket rooms) | `https://relay.lynx-share.com` / `wss://relay.lynx-share.com` | `lynx-relay.service`, 127.0.0.1:8082 behind Caddy |
+| API (health, share links) | `https://api.example.invalid` | `lynx-api.service`, 127.0.0.1:8081 behind Caddy |
+| Relay (WebSocket rooms) | `https://relay.example.invalid` / `wss://relay.example.invalid` | `lynx-relay.service`, 127.0.0.1:8082 behind Caddy |
 
 Conventions: JSON bodies and answers (`Content-Type: application/json`), errors are `{"ok": false, "error": "<text
 for a human>"}` with a meaningful status code. Tokens always travel in `Authorization: Bearer <token>`, never in a
@@ -70,8 +70,8 @@ DELETE /v1/shares/<id>             delete now                                   
 ```json
 {"ok":true,"id":"ohqg5s…","name":"My song.lynxpack","size":81234567,"received":0,"complete":false,
  "created":1793645658,"expires":1794250458,
- "url":"https://api.lynx-share.com/s/ohqg5s…","downloadUrl":"https://api.lynx-share.com/v1/shares/ohqg5s…/download",
- "token":"<keep secret>","uploadUrl":"https://api.lynx-share.com/v1/shares/ohqg5s…","offset":0,"chunkSize":8388608}
+ "url":"https://api.example.invalid/s/ohqg5s…","downloadUrl":"https://api.example.invalid/v1/shares/ohqg5s…/download",
+ "token":"<keep secret>","uploadUrl":"https://api.example.invalid/v1/shares/ohqg5s…","offset":0,"chunkSize":8388608}
 ```
 
 Errors: `400` bad field · `413` over 2 GiB · `429` limits (`Retry-After`): 20 creates per hour and 8 GiB declared per
@@ -113,7 +113,7 @@ and "Open it with LYNX SHARE". Later (P3) it can also offer a `lynx://open?share
    error, retry with back-off from `received`. Show the `url` with *Copy link* and the expiry date.
 2. Keep `{id, token, name, expires}` in the profile (`shares.json`); *Manage shared projects…* lists them with
    *Copy link* / *Stop sharing*.
-3. *File › Open a friend's project…* accepts a link `https://api.lynx-share.com/s/<id>` (or the bare id), reads
+3. *File › Open a friend's project…* accepts a link `https://api.example.invalid/s/<id>` (or the bare id), reads
    the metadata, downloads with resume (`Range`), checks `sha256`, then opens the package as a local `.lynxpack`.
 4. Use JUCE `URL` / `WebInputStream` (already used by the crash reporter) — no new dependency. Test against a local
    `python3 server/app/lynx_api.py` (env `LYNX_DATA_DIR`, `LYNX_PUBLIC_URL`, `LYNX_API_PORT`), never the live server.
@@ -136,7 +136,7 @@ room). Today it only forwards/echoes; the session protocol on top is the app's (
 
 ```json
 {"ok":true,"room":"2syq75e66t","token":"<room token>","hostToken":"<host token>","maxPeers":4,
- "expires":1793688858,"ws":"wss://relay.lynx-share.com/v1/rooms/2syq75e66t/ws","subprotocol":"lynx-relay.v1"}
+ "expires":1793688858,"ws":"wss://relay.example.invalid/v1/rooms/2syq75e66t/ws","subprotocol":"lynx-relay.v1"}
 ```
 
 - **A token the host chose** (round 169b, how LYNX SHARE's live sessions use it): the body's `token` becomes the room
@@ -164,7 +164,7 @@ room). Today it only forwards/echoes; the session protocol on top is the app's (
 
 ### 3.2 Connect
 
-`GET wss://relay.lynx-share.com/v1/rooms/<room>/ws`, subprotocol `lynx-relay.v1`, room token as
+`GET wss://relay.example.invalid/v1/rooms/<room>/ws`, subprotocol `lynx-relay.v1`, room token as
 `Authorization: Bearer <token>` (native clients) or, for browsers that cannot set headers, as a second subprotocol
 `token.<token>`. Refusals before the upgrade: `401` wrong token, `404` unknown room, `409` room full, `429` too many
 connection attempts (60 per minute per client).

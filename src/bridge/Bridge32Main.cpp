@@ -1,10 +1,10 @@
-// LYNX-bridge32.exe (round 176a): the 32-bit plugin bridge. LYNX is a 64-bit program, and a 64-bit process cannot load
+// Taktloom-bridge32.exe (round 176a): the 32-bit plugin bridge. LYNX is a 64-bit program, and a 64-bit process cannot load
 // a 32-bit DLL, so LYNX runs each 32-bit VST2 / VST3 plugin in one of these processes — the same child side as "Make
 // bridged" (engine/SandboxWorker.cpp: shared-memory audio, MIDI, parameters and transport every block; state and the
 // editor window through messages), compiled for x86. FL Studio does the same with System\Tools\Bridge\32bit\ilbridge.exe.
 //
-//   LYNX-bridge32.exe --plugin-host ...                      (started by LYNX: engine/PluginSandbox.cpp)
-//   LYNX-bridge32.exe --scan-one <format> <file> <result.xml>  (the plugin scan, PluginHost::scanOne)
+//   Taktloom-bridge32.exe --plugin-host ...                      (started by LYNX: engine/PluginSandbox.cpp)
+//   Taktloom-bridge32.exe --scan-one <format> <file> <result.xml>  (the plugin scan, PluginHost::scanOne)
 //
 // It has no window, audio device or settings of its own, and ends when LYNX goes away. A plugin that crashes takes only
 // this process down: LYNX mutes the plugin and says so.

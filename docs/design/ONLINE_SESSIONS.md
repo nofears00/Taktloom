@@ -380,7 +380,7 @@ starts / stops / locates this peer's playback when the host's does (±network de
 ### 6.1 Transport layers
 
 > **As built (round 169b): the relay first.** Live sessions go through the LYNX SHARE relay
-> (`wss://relay.lynx-share.com`, SHARE_API.md §3) over one WebSocket per computer; LAN-TCP and ICE (below) are not
+> (`wss://relay.example.invalid`, SHARE_API.md §3) over one WebSocket per computer; LAN-TCP and ICE (below) are not
 > built. Why, in this order:
 >
 > 1. **It works for everyone on day one.** A WebSocket to port 443 passes every home router, carrier-grade NAT,
@@ -439,9 +439,9 @@ above 4 KiB; media chunks binary.
 | Plugins | `PLUGIN_QUERY` · `PLUGIN_ANSWER` · `STANDIN_READY {entity, pattern?, media, sourceHash}` · `STANDIN_REQUEST {entity}` |
 | Presence | `PRESENCE {playhead, playing, recording {insert, from}, focus {window, entity}, selection}` (5 Hz, unreliable) · `CHAT {text}` · `TRANSPORT {play/stop/locate}` (follow mode) |
 
-### 6.3 Rendezvous on lynx-share.com (P3)
+### 6.3 Rendezvous on example.invalid (P3)
 
-lynx-share.com is Hostinger **Single Web Hosting**: static files plus PHP (the crash-report API
+example.invalid is Hostinger **Single Web Hosting**: static files plus PHP (the crash-report API
 `website/api/crash.php` / `_common.php` already runs there, storing files outside `public_html`, rate-limiting by a
 salted daily hash of the address). Shared hosting has **no long-lived processes or WebSockets**, and PHP requests are
 time-limited, so the rendezvous is a tiny **mailbox over HTTPS with long polling**, which is all ICE needs (a few
@@ -508,7 +508,7 @@ messages per join):
   party plugin identities the project uses (not the plugin list), display name and colour, presence and chat. To the
   rendezvous: encrypted mailbox blobs. To STUN: a binding request.
 - **`PRIVACY.md`** changes from "exactly two things" to three: *Online sessions (only when you start or join one)* —
-  what is sent, to whom (the participants you accept, the lynx-share.com rendezvous, STUN servers), the IP visibility,
+  what is sent, to whom (the participants you accept, the example.invalid rendezvous, STUN servers), the IP visibility,
   that nothing is stored on the server, and how files are kept/removed. The "only uses of a network API" list gains the
   session sources.
 - **Microsoft Store** (for the user in Partner Center, at the release that ships P2/P3):
@@ -531,7 +531,7 @@ messages per join):
   *End session* · separator · *Send project to a friend…* · *Open a friend's part…* (P1).
 - **Start dialog**: session name (the project's), mode (*Internet* (P3) / *This network only* / *Direct IP*), "Only
   invite people you trust" note, *Start*. Then the **Invite dialog**: the code in large monospace, *Copy code*, *Copy
-  link* (`https://lynx-share.com/join#7F3K-Q9WM`: the fragment never reaches the server; the page opens
+  link* (`https://example.invalid/join#7F3K-Q9WM`: the fragment never reaches the server; the page opens
   `lynx://join/…` or shows the code to paste), "Ends when you end the session".
 - **Join dialog**: code field that formats itself (`LYNX-____-____`), the sessions found on this network listed
   below it, name + colour (remembered), *Join* → "Waiting for Ana to accept…" (cancel).
@@ -596,7 +596,7 @@ Effort in LYNX rounds (one agent round ≈ one focused day), including tests, th
 |---|---|---|---|
 | **P1 — Send project / my part** (no network) | *Send project to a friend…*: a `.lynxpack` (zip) with the project, every sample and **stand-ins of the third-party plugin parts**, plus the list of plugins used — the friend can open and play it even without those plugins. He records his part and uses *Send my part back*: a small package with only what he created (his channels, notes slices, rows, inserts, takes, his plugin states and stand-ins). *Open a friend's part…* merges it into the host's project, in his colour. Useful alone, over WhatsApp / Drive. | uids + `normalize` + saved; `forEachIndexRef`; owners `session` block; wire/entity diff + merge (the same code P2 uses); stand-in render (per pattern, per insert) via an `ExportJob` engine; `InstrumentKind::standIn`; extends `ProjectPackage::exportZip` | **2–3** |
 | **P2 — Live session on LAN / direct IP** | Start/Join on the same network or by IP (+ UPnP), live edits, areas, permissions, presence, chat, background media, live stand-ins, per-user undo, reconnect, host journal | `SessionReplica`, `SessionHistory`, `applyRemote`, host ordering & checks, media store & chunk transfer, TcpLink + Noise/CPace (Monocypher), plugin query, UI (menu, dialogs, presence bar, badges) | **5–6** |
-| **P3 — Invite code over the internet** | The `LYNX-7F3K-Q9WM` flow from anywhere, no router setup for most connections | libjuice + KCP `IceLink`, rendezvous PHP on lynx-share.com (deploy only when the user OKs), link page, `lynx://` handler, PRIVACY.md / Store changes, FLAC transfer | **3** |
+| **P3 — Invite code over the internet** | The `LYNX-7F3K-Q9WM` flow from anywhere, no router setup for most connections | libjuice + KCP `IceLink`, rendezvous PHP on example.invalid (deploy only when the user OKs), link page, `lynx://` handler, PRIVACY.md / Store changes, FLAC transfer | **3** |
 | **P4 — Optional extras** | Relay for the connections that fail; voice chat; host hand-over; mixed-version sessions | TURN (`RelayLink`, libjuice already speaks TURN), Opus voice (BSD-3), hand-over protocol | **3+**, and the relay **may cost money** (§9.1) |
 
 ### P1 as built (round 168a)
@@ -888,7 +888,7 @@ Review: `/mnt/e/lynx-work/online_host_190oh/ONLINE.md` (round folder). Built:
 - **Linux / macOS link (P0):** `curl_ws_send` may take only part of a frame (`CURLE_OK`, fewer bytes) when the socket's
   buffer is full; the loop stopped there and left the frame half sent, the next message failed (curl error 43), the
   link closed and a guest's upload began again from its first piece, for ever. Seen on every Linux run from a home
-  connection to relay.lynx-share.com (27 reconnects in one `--livetest`); never from the VPS next to the relay. The
+  connection to relay.example.invalid (27 reconnects in one `--livetest`); never from the VPS next to the relay. The
   loop now goes on with the rest of the frame.
 - **Relay without head-of-line blocking:** per-peer outboxes (SHARE_API.md §3.1), close code 4002 for a peer that
   reads too slowly. Needs a deploy (`server/deploy.sh`).

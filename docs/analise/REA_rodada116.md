@@ -148,7 +148,7 @@ LYNX runs were 256 again; FL's 128 runs gave the same 70 / 86 % as at 256.
 | | LYNX 0.1.7 | FL Studio 2026 |
 |---|---|---|
 | installer download | 6.9 MB (setup) / 9.6 MB (zip) | — (not measured) |
-| program files | `LYNX.exe` 20.4 MB (+ `lynx-asio.dll` 0.5 MB) | 2.15 GB (`FL64.exe` 0.6 MB + `FLEngine_x64.dll` 22 MB + 44 MB root DLLs, Plugins 910 MB, Data 823 MB, Shared 216 MB, System 135 MB) |
+| program files | `LYNX.exe` 20.4 MB (+ `taktloom-asio.dll` 0.5 MB) | 2.15 GB (`FL64.exe` 0.6 MB + `FLEngine_x64.dll` 22 MB + 44 MB root DLLs, Plugins 910 MB, Data 823 MB, Shared 216 MB, System 135 MB) |
 
 ## 3. Bottlenecks found and fixes
 

@@ -539,7 +539,7 @@ const clap_plugin_descriptor_t* descriptorOf (std::size_t index)
             d.id = e.clapId;
             d.name = e.name;
             d.vendor = "Ka1-S";
-            d.url = "https://lynx-share.com";
+            d.url = "https://github.com/nofears00/Taktloom";
             d.manual_url = "";
             d.support_url = "";
             d.version = LYNX_EXPORT_VERSION;

@@ -72,7 +72,7 @@ TEST (uxtracks190tp_uri_lists)
     CHECK (pathsOfText ("/tmp/a.wav\nsome words").empty());
     CHECK (pathsOfText ("copy").empty());
     CHECK (pathsOfText ("").empty());
-    CHECK (pathsOfText ("https://lynx-share.com/x.wav").empty());
+    CHECK (pathsOfText ("https://example.invalid/x.wav").empty());
 }
 
 TEST (uxtracks190tp_keys)

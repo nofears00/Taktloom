@@ -1,6 +1,6 @@
 """LYNX SHARE relay service: Online Sessions P2/P4 WebSocket relay skeleton (rooms of up to 4 peers).
 
-Runs on 127.0.0.1:8082 behind Caddy (relay.lynx-share.com). The relay only forwards frames: it never reads them.
+Runs on 127.0.0.1:8082 behind Caddy (relay.example.invalid). The relay only forwards frames: it never reads them.
 LYNX encrypts every session frame end to end (docs/design/ONLINE_SESSIONS.md §6.4), so the relay sees opaque bytes.
 Protocol reference: docs/design/SHARE_API.md ("Relay").
 LYNX SHARE (AGPL-3.0-or-later).
@@ -224,7 +224,7 @@ async def create_room(request: web.Request) -> web.Response:
     room = Room(rid, token, host_token, creator)
     rooms[rid] = room
     log.info("room created %s… (%d rooms)", rid[:4], len(rooms))
-    base = env_str("LYNX_RELAY_PUBLIC_URL", "wss://relay.lynx-share.com").rstrip("/")
+    base = env_str("LYNX_RELAY_PUBLIC_URL", "wss://relay.example.invalid").rstrip("/")
     return json_response(201, {"ok": True, "room": rid, "token": "" if chosen else token, "hostToken": host_token,
                                "maxPeers": MAX_PEERS, "expires": int(room.expires()),
                                "ws": f"{base}/v1/rooms/{rid}/ws", "subprotocol": SUBPROTOCOL})

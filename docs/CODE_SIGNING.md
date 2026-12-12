@@ -12,7 +12,7 @@ the repository already does for that and what the maintainer has to do by hand.
 | OSI-approved licence for Taktloom and every component, no proprietary code | [`LICENSE`](../LICENSE) (AGPL-3.0), [`THIRD_PARTY.md`](../THIRD_PARTY.md) |
 | Binaries built automatically from the public source | [`.github/workflows/release.yml`](../.github/workflows/release.yml): tag push `v*` or manual run |
 | Product name and version in the exe | `VERSIONINFO` in [`resources/Taktloom.rc`](../resources/Taktloom.rc); version from `project(Taktloom VERSION ...)` in `CMakeLists.txt` |
-| Code signing policy on the README and website | [README](../README.md#code-signing-policy), lynx-share.com (section *Code signing & privacy*) |
+| Code signing policy | [README](../README.md#code-signing-policy) |
 | Privacy statement | [`PRIVACY.md`](../PRIVACY.md) |
 | SignPath step in CI, off until approved | job `sign` in `release.yml`, switched on by the repository variable `SIGNPATH_ENABLED` |
 
@@ -36,7 +36,7 @@ SignPath requires MFA for everyone with commit or approval rights.
 1. Open <https://signpath.org/apply> (linked from <https://signpath.org>) and fill in the form. Suggested answers:
    - **Project name:** Taktloom
    - **Repository:** https://github.com/Ka1-S/LYNX-SHARE
-   - **Homepage / download page:** https://lynx-share.com and https://github.com/nofears00/Taktloom/releases
+   - **Homepage / download page:** https://github.com/nofears00/Taktloom/releases
    - **Licence:** GNU AGPL-3.0 (OSI approved); components listed in `THIRD_PARTY.md`
    - **Description:** a free, open-source digital audio workstation for Windows (C++/JUCE) with a pattern-based
      workflow; it opens `.flp` project files.
@@ -67,7 +67,7 @@ SignPath creates an organization for Taktloom and invites you to <https://app.si
          <authenticode-sign/>
        </pe-file>
        <!-- the 32-bit plugin bridge (round 176a), started by Taktloom.exe for 32-bit plugins -->
-       <pe-file path="LYNX-bridge32.exe">
+       <pe-file path="Taktloom-bridge32.exe">
          <authenticode-sign/>
        </pe-file>
      </zip-file>
@@ -115,7 +115,7 @@ files of the tag's draft or published release, so it is also the way to sign a r
 Inputs: `tag` (e.g. `v0.1.30-alpha`), `signing_request_id` (optional), `dry_run` (optional).
 
 1. **Run it with the tag.** Job `prepare` downloads `Taktloom-<label>-windows-x64.zip` from the release and takes the unsigned
-   `Taktloom.exe` and `LYNX-bridge32.exe` out of it. Job `sign` submits them to SignPath with the same project
+   `Taktloom.exe` and `Taktloom-bridge32.exe` out of it. Job `sign` submits them to SignPath with the same project
    (`SIGNPATH_PROJECT_SLUG`, default `Taktloom`), policy (`SIGNPATH_POLICY_SLUG`, default `release-signing`),
    organization and token as `release.yml`, and prints the **request id and its SignPath link in the job summary**.
    Running the workflow is the switch: `SIGNPATH_ENABLED` is not consulted.
@@ -137,7 +137,7 @@ Inputs: `tag` (e.g. `v0.1.30-alpha`), `signing_request_id` (optional), `dry_run`
 
 `release.yml`'s own `sign` job keeps working as before (test signing, and release signing while the approval arrives within
 5 h 45 min); the two paths are independent. The installer file itself is not Authenticode-signed (SignPath's artifact
-configuration lists `Taktloom.exe` and `LYNX-bridge32.exe`); it contains the signed ones.
+configuration lists `Taktloom.exe` and `Taktloom-bridge32.exe`); it contains the signed ones.
 
 ## Things to keep in mind
 

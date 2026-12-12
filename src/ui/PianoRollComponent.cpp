@@ -1882,6 +1882,25 @@ void PianoRollComponent::paint (juce::Graphics& g)
         g.setColour (bg0.withAlpha (0.55f));
         g.fillRect (juce::Rectangle<float> (endX, (float) grid.getY(), (float) grid.getRight() - endX, (float) grid.getHeight()));
 
+        if (drag == Drag::none && hover.key >= 0 && hover.note < 0 && grid.contains (lastMouse)
+            && tools.getTool() == EditTool::pencil && chordBox.getSelectedId() <= 1)
+        {
+            const auto mods = juce::ModifierKeys::getCurrentModifiers();
+            const auto key = snapKey (hover.key);
+            if (rows.shown (key) && leftActionFor (hover, mods) == gesture::Action::create)
+            {
+                Note preview;
+                preview.key = key;
+                preview.start = std::max<std::int64_t> (0, snap (xToTick (lastMouse.x), ! mods.isAltDown()));
+                preview.length = newNoteLength();
+                const auto bounds = noteRect (preview);
+                g.setColour (accent.withAlpha (0.16f));
+                g.fillRoundedRectangle (bounds, 2.0f);
+                g.setColour (accentHover.withAlpha (0.8f));
+                g.drawRoundedRectangle (bounds.reduced (0.5f), 2.0f, 1.0f);
+            }
+        }
+
         // ghost notes (Alt+V). This channel's notes in the other clips that play at the same time in the
         // Playlist: hollow outlines. The other channels of this pattern: solid grey (a bit brighter, with
         // their channel colour on the edge, when Ctrl+Alt+V makes them editable)
@@ -1980,12 +1999,17 @@ void PianoRollComponent::paint (juce::Graphics& g)
                 g.fillRect (r.withWidth (2.5f).reduced (0.0f, 1.5f).translated (1.0f, 0.0f));
             }
 
-            // the edge under the mouse shows its grip
-            if (hovered && (hover.zone == gesture::Zone::rightEdge || hover.zone == gesture::Zone::leftEdge))
+            // Show where a note can be resized, with a brighter grip under the pointer.
+            if (r.getWidth() >= 14.0f && r.getHeight() >= 8.0f)
             {
-                const auto gripX = hover.zone == gesture::Zone::rightEdge ? r.getRight() - 3.0f : r.getX() + 1.0f;
-                g.setColour (textPrimary);
-                g.fillRoundedRectangle (gripX, r.getY() + 2.0f, 2.0f, juce::jmax (2.0f, r.getHeight() - 4.0f), 1.0f);
+                const auto ink = noteLabelColour (fill);
+                const auto grip = [&] (float x, bool hot) {
+                    g.setColour (hot ? ink : ink.withAlpha (selected ? 0.6f : 0.28f));
+                    g.fillRoundedRectangle (x, r.getCentreY() - 2.5f, 1.5f, 5.0f, 0.75f);
+                };
+                grip (r.getRight() - 3.0f, hovered && hover.zone == gesture::Zone::rightEdge);
+                if (hovered && hover.zone == gesture::Zone::leftEdge)
+                    grip (r.getX() + 1.5f, true);
             }
 
             if (n.group != 0 && r.getWidth() > 10.0f) // grouped: a small link mark at the top right
@@ -3103,6 +3127,7 @@ void PianoRollComponent::mouseDown (const juce::MouseEvent& e)
     }
 
     downMods = e.mods;
+    lastMouse = e.getPosition();
     startedOnEmpty = erasedSomething = holdExpired = false;
 
     // FL's middle + right click (round 190mp, DE-62; capture 190mp A3.2): the second button's press opens the main menu at
@@ -4021,14 +4046,27 @@ void PianoRollComponent::mouseDrag (const juce::MouseEvent& e)
                     holdExpired = true; // moved right away: it is an erase stroke
             }
 
-            bool edge = false;
-            const auto hit = noteAt (e.x, e.y, edge);
-
-            if (hit >= 0)
+            const auto previous = std::exchange (lastMouse, e.getPosition());
+            const auto grid = gridArea().toFloat();
+            const auto stroke = juce::Line<float> (previous.x < 0 ? e.position : previous.toFloat(), e.position);
+            if (! grid.intersects (stroke))
+                return;
+            const auto& notes = currentPattern (engine.getSong()).notes;
+            std::vector<int> hits;
+            for (int i = 0; i < (int) notes.size(); ++i)
+            {
+                const auto& note = notes[(std::size_t) i];
+                if (! edits (note) || ! rows.shown (note.key))
+                    continue;
+                const auto visible = noteRect (note).getIntersection (grid);
+                if (! visible.isEmpty() && visible.intersects (stroke))
+                    hits.push_back (i);
+            }
+            if (! hits.empty())
             {
                 erasedSomething = true;
-                fadeOut ({ hit }); // (issue #250)
-                editNotes ([hit] (Pattern& p) { noteedit::remove (p, { hit }); });
+                fadeOut (hits);
+                editNotes ([&hits] (Pattern& p) { noteedit::remove (p, hits); });
             }
             return;
         }
@@ -4593,6 +4631,11 @@ void PianoRollComponent::updateHover (juce::Point<int> p, juce::ModifierKeys mod
     const LaneScope laneScope (*this, heldLane >= 0 ? heldLane : stackedLaneAt (p)); // (round 190on: the stacked lane under the mouse)
     lastMouse = p;
     const auto h = hoverAt (p);
+
+    if (drag == Drag::none && tools.getTool() == EditTool::pencil && chordBox.getSelectedId() <= 1)
+        for (const auto key : { hover.key, h.key })
+            if (key >= 0 && rows.shown (snapKey (key)))
+                repaint (0, keyToY (snapKey (key)) - 1, getWidth(), rowHeight + 2);
 
     if (! (h == hover))
     {

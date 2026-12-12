@@ -5,7 +5,7 @@
 #include <cstring>
 
 // The CPU a Windows module (DLL / EXE, a PE file) was built for, from its first bytes (round 176a: 32-bit plugins run
-// in LYNX-bridge32.exe). Pure, so the core tests cover it.
+// in Taktloom-bridge32.exe). Pure, so the core tests cover it.
 namespace lynx::pearch
 {
 enum class Arch

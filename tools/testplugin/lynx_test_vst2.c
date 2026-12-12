@@ -2,7 +2,7 @@
  * plugins. Written against the VST 2.4 binary interface as LYNX declares it (no Steinberg headers):
  *   zig cc -shared -O2 -target x86_64-windows-gnu tools/testplugin/lynx_test_vst2.c -o "LYNX Test Synth.dll"
  *   LYNX.exe --vst2test "LYNX Test Synth.dll" report.txt
- * 32-bit build (round 176a, the 32-bit bridge LYNX-bridge32.exe):
+ * 32-bit build (round 176a, the 32-bit bridge Taktloom-bridge32.exe):
  *   zig cc -shared -O2 -target x86-windows-gnu tools/testplugin/lynx_test_vst2.c -luser32 -o "LYNX Test Synth 32.dll"
  *   LYNX.exe --bridge32test "LYNX Test Synth 32.dll" report.txt
  * The wrapper's MIDI options on a running plugin (round 181c):

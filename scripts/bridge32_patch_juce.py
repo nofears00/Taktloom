@@ -1,4 +1,4 @@
-"""LYNX-bridge32.exe (round 176a): JUCE 8 passes lambdas where Win32 wants a __stdcall callback. MSVC converts a lambda to
+"""Taktloom-bridge32.exe (round 176a): JUCE 8 passes lambdas where Win32 wants a __stdcall callback. MSVC converts a lambda to
 any calling convention; clang, on 32-bit x86, only to the default (cdecl) one, so those calls don't compile. This makes
 copies of the affected modules under <out> with each such lambda turned into a static CALLBACK function. 64-bit builds
 are unaffected (one calling convention). Copies are only rewritten when their content changes (object cache).

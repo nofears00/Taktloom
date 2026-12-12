@@ -34,7 +34,7 @@
 	}
 }
 
-api.lynx-share.com {
+api.example.invalid {
 	import common
 	# share uploads: at most 2 GiB per file (the service checks the declared size too)
 	request_body {
@@ -45,7 +45,7 @@ api.lynx-share.com {
 	}
 }
 
-relay.lynx-share.com {
+relay.example.invalid {
 	import common
 	request_body {
 		max_size 64KB

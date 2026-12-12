@@ -1,6 +1,6 @@
 #pragma once
 
-// The plugin sandbox's wire format (round 176a: split out of PluginSandbox.cpp so the 32-bit bridge, LYNX-bridge32.exe,
+// The plugin sandbox's wire format (round 176a: split out of PluginSandbox.cpp so the 32-bit bridge, Taktloom-bridge32.exe,
 // builds the same child side). Every field has a fixed size, so a 64-bit LYNX and a 32-bit child share one layout.
 
 #include <array>

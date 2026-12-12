@@ -3,7 +3,7 @@
 
 Usage: scripts/make-msix-assets.py   (needs Pillow; the PNGs are committed, so a release build does not run this)
 
-The app tiles use resources/taktloom/icon-1024.png. Project-file icons use resources/LYNX_doc.ico
+The app tiles use resources/taktloom/icon-1024.png. Project-file icons use resources/Taktloom_doc.ico
 to identify the compatible .lynx format.
 """
 import os
@@ -21,7 +21,7 @@ def badge():
 
 
 def doc_icon():
-    ico = Image.open(os.path.join(ROOT, "resources", "LYNX_doc.ico"))
+    ico = Image.open(os.path.join(ROOT, "resources", "Taktloom_doc.ico"))
     best = max(ico.info.get("sizes", {ico.size}), key=lambda s: s[0])
     ico.size = best
     return ico.convert("RGBA")

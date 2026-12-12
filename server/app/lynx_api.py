@@ -1,6 +1,6 @@
 """LYNX SHARE API service: /health and the Online Sessions P1 share links (/v1/shares, /s/<id>).
 
-Runs on 127.0.0.1:8081 behind Caddy (api.lynx-share.com). API reference: docs/design/SHARE_API.md.
+Runs on 127.0.0.1:8081 behind Caddy (api.example.invalid). API reference: docs/design/SHARE_API.md.
 LYNX SHARE (AGPL-3.0-or-later).
 """
 from __future__ import annotations
@@ -25,7 +25,7 @@ log = setup_logging("lynx-api")
 GiB = 1024 ** 3
 DATA_DIR = env_str("LYNX_DATA_DIR", "/var/lib/lynx")
 SHARES_DIR = os.path.join(DATA_DIR, "shares")
-PUBLIC_URL = env_str("LYNX_PUBLIC_URL", "https://api.lynx-share.com").rstrip("/")
+PUBLIC_URL = env_str("LYNX_PUBLIC_URL", "https://api.example.invalid").rstrip("/")
 MAX_SIZE = env_int("LYNX_SHARE_MAX_BYTES", 2 * GiB)
 MAX_DAYS = env_int("LYNX_SHARE_MAX_DAYS", 30)
 DEFAULT_DAYS = env_int("LYNX_SHARE_DEFAULT_DAYS", 7)
@@ -342,7 +342,7 @@ background:#18191c}}h1{{font-size:1.2rem;margin:0 0 .5rem;word-break:break-all}}
 a.b{{display:inline-block;margin-top:1.2rem;padding:.6rem 1.2rem;border-radius:8px;background:#e5383b;color:#fff;
 text-decoration:none;font-weight:600}}a{{color:#e5383b}}</style></head><body><main>
 <p>LYNX SHARE project</p><h1>{title}</h1>{body}
-<p style="margin-top:1.5rem;font-size:.85rem">Open it with <a href="https://lynx-share.com">LYNX SHARE</a> (File &rsaquo; Open).</p>
+<p style="margin-top:1.5rem;font-size:.85rem">Open it with <a href="https://example.invalid">LYNX SHARE</a> (File &rsaquo; Open).</p>
 </main></body></html>"""
 
 

@@ -109,10 +109,10 @@ Section "!$(SecApp)" SecMain
     File /nonfatal /r "${STAGE}\licenses\*"
     SetOutPath "$INSTDIR"
     File /nonfatal "${STAGE}\Demo.lynx"
-    File /nonfatal "${STAGE}\LYNX-bridge32.exe" ; 32-bit plugins run in it (round 176a)
+    File /nonfatal "${STAGE}\Taktloom-bridge32.exe" ; 32-bit plugins run in it (round 176a)
     ; Taktloom ASIO (REA round 97): Taktloom loads it directly; the .bat files register it for other programs (administrator)
-    File /nonfatal "${STAGE}\lynx-asio.dll"
-    File /nonfatal "${STAGE}\lynx-asio32.dll" ; for 32-bit programs (REA round 106)
+    File /nonfatal "${STAGE}\taktloom-asio.dll"
+    File /nonfatal "${STAGE}\taktloom-asio32.dll" ; for 32-bit programs (REA round 106)
     File /nonfatal "${STAGE}\Register Taktloom ASIO.bat"
     File /nonfatal "${STAGE}\Unregister Taktloom ASIO.bat"
     WriteUninstaller "$INSTDIR\Uninstall.exe"
@@ -180,19 +180,19 @@ Section "Uninstall"
     ReadRegStr $0 HKLM "SOFTWARE\ASIO\Taktloom ASIO" "CLSID"
     SetRegView 32
     ${If} $0 != ""
-    ${AndIf} ${FileExists} "$INSTDIR\lynx-asio.dll"
-        ExecShellWait "runas" "$WINDIR\Sysnative\regsvr32.exe" '/u /s "$INSTDIR\lynx-asio.dll"'
+    ${AndIf} ${FileExists} "$INSTDIR\taktloom-asio.dll"
+        ExecShellWait "runas" "$WINDIR\Sysnative\regsvr32.exe" '/u /s "$INSTDIR\taktloom-asio.dll"'
     ${EndIf}
     ; the 32-bit registration lives in the 32-bit registry view
     ReadRegStr $0 HKLM "SOFTWARE\ASIO\Taktloom ASIO" "CLSID"
     ${If} $0 != ""
-    ${AndIf} ${FileExists} "$INSTDIR\lynx-asio32.dll"
-        ExecShellWait "runas" "$WINDIR\SysWOW64\regsvr32.exe" '/u /s "$INSTDIR\lynx-asio32.dll"'
+    ${AndIf} ${FileExists} "$INSTDIR\taktloom-asio32.dll"
+        ExecShellWait "runas" "$WINDIR\SysWOW64\regsvr32.exe" '/u /s "$INSTDIR\taktloom-asio32.dll"'
     ${EndIf}
     Delete "$INSTDIR\onnxruntime.dll"
-    Delete "$INSTDIR\LYNX-bridge32.exe"
-    Delete "$INSTDIR\lynx-asio.dll"
-    Delete "$INSTDIR\lynx-asio32.dll"
+    Delete "$INSTDIR\Taktloom-bridge32.exe"
+    Delete "$INSTDIR\taktloom-asio.dll"
+    Delete "$INSTDIR\taktloom-asio32.dll"
     Delete "$INSTDIR\Register Taktloom ASIO.bat"
     Delete "$INSTDIR\Unregister Taktloom ASIO.bat"
     Delete "$INSTDIR\installed-files.txt"

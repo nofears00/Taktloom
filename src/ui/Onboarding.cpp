@@ -213,12 +213,20 @@ public:
         setComponentID ("welcome.card");
         for (int i = 0; i < onboarding::choiceCount; ++i)
         {
-            auto* tile = tiles.add (new ChoiceTile (onboarding::choiceAt (i)));
+            const auto choice = onboarding::choiceAt (i);
+            if (host.patternOnly && choice != Choice::fl)
+                continue;
+            auto* tile = tiles.add (new ChoiceTile (choice));
+            if (host.patternOnly)
+            {
+                tile->setButtonText (tr ("Open Pattern workspace"));
+                tile->setDescription (tr ("Open the Channel Rack, Playlist, Piano Roll and Mixer with F6, F5, F7 and F9."));
+            }
             tile->onClick = [this, c = tile->choice] { pick (c); };
             addAndMakeVisible (tile);
         }
         closeButton.setComponentID ("welcome.close");
-        closeButton.setTooltip (tr ("Skip: keep the FL-style Pattern layout"));
+        closeButton.setTooltip (tr ("Skip"));
         styleSecondary (closeButton);
         closeButton.onClick = [this] { pick (Choice::none); };
         addAndMakeVisible (closeButton);
@@ -265,7 +273,7 @@ public:
                 host.moreSetup();
         };
         addAndMakeVisible (moreButton);
-        skipButton.setButtonText (tr ("Skip: keep the FL-style Pattern layout"));
+        skipButton.setButtonText (host.patternOnly ? tr ("Continue") : tr ("Skip: keep the FL-style Pattern layout"));
         skipButton.setComponentID ("welcome.skip");
         styleSecondary (skipButton);
         skipButton.onClick = [this] { pick (Choice::none); };
@@ -321,8 +329,8 @@ public:
     int idealHeight (int width, int maxHeight) const
     {
         const auto fixed = fixedHeight (width);
-        tileHeight = juce::jlimit (52, 82, (maxHeight - fixed) / onboarding::choiceCount - tileGap);
-        return fixed + onboarding::choiceCount * (tileHeight + tileGap);
+        tileHeight = juce::jlimit (52, 82, (maxHeight - fixed) / tiles.size() - tileGap);
+        return fixed + tiles.size() * (tileHeight + tileGap);
     }
 
     void paint (juce::Graphics& g) override
@@ -335,7 +343,8 @@ public:
         g.setColour (cardText());
         const auto heading = theme::font (theme::type::display, true);
         g.setFont (heading);
-        g.drawText (tr ("Where are you coming from?"), body.removeFromTop (headingHeight), juce::Justification::centred);
+        g.drawText (host.patternOnly ? tr ("Pattern workspace") : tr ("Where are you coming from?"),
+                    body.removeFromTop (headingHeight), juce::Justification::centred);
         drawWrapped (g, subtitle(), theme::font (theme::type::body), cardGrey(), body.removeFromTop (subtitleHeight (getWidth())),
                      juce::Justification::centredTop);
         // the line over the setup row and the trademark line
@@ -394,11 +403,11 @@ public:
             pick (Choice::none);
             return true;
         }
-        // 1…5 pick a choice (the keys of the card's order)
+        // The number keys follow the visible tiles.
         const auto c = key.getTextCharacter();
-        if (! key.getModifiers().isAnyModifierKeyDown() && c >= '1' && c < '1' + onboarding::choiceCount)
+        if (! key.getModifiers().isAnyModifierKeyDown() && c >= '1' && c < '1' + (juce::juce_wchar) tiles.size())
         {
-            pick (onboarding::choiceAt ((int) (c - '1')));
+            pick (tiles[(int) (c - '1')]->choice);
             return true;
         }
         return false;
@@ -418,6 +427,8 @@ private:
 
     juce::String subtitle() const
     {
+        if (host.patternOnly)
+            return tr ("Make a beat in the Channel Rack, then arrange it in the Playlist.");
         return brand::isTaktloom ? tr ("Choose a workspace. You can change it later under View > Layout style.")
                                  : tr ("Taktloom sets itself up to feel familiar. One click and you're in; change it any time in View > Layout style.");
     }

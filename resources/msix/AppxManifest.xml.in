@@ -58,7 +58,7 @@
         <!-- `lynx` on the command line (and the release workflow's packaged self-test) -->
         <uap3:Extension Category="windows.appExecutionAlias" Executable="Taktloom.exe" EntryPoint="Windows.FullTrustApplication">
           <uap3:AppExecutionAlias>
-            <desktop:ExecutionAlias Alias="lynx.exe" />
+            <desktop:ExecutionAlias Alias="taktloom.exe" />
           </uap3:AppExecutionAlias>
         </uap3:Extension>
         <!-- Taktloom projects; FL Studio projects and MIDI files are only offered in "Open with" (Windows keeps the

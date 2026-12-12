@@ -1,9 +1,9 @@
 #pragma once
 
 // Crash / freeze reports (round 159). After LYNX closed unexpectedly (a crash, a freeze the user ended, a fail-fast),
-// the next start can send one report to lynx-share.com — only with the user's consent (Settings › General: Ask /
+// the next start can send one report to a configured endpoint — only with the user's consent (Settings › General: Ask /
 // Always send / Never) — or open GitHub's bug form prefilled. This part is the platform-independent logic: consent,
-// anonymising, the report JSON (schema 1, website/api/crash.php checks it) and the GitHub URL. Collecting the system
+// anonymising, the report JSON (schema 1, the self-hosted report receiver checks it) and the GitHub URL. Collecting the system
 // facts, the dialog and the upload are in ui/CrashReporter.cpp.
 //
 // What leaves the computer is exactly buildJson()'s text (the dialog's "Show what will be sent" shows it): no audio,

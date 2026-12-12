@@ -1,6 +1,6 @@
 """End-to-end smoke test of the LYNX SHARE server (share links + relay).
 
-    python3 server/tests/smoke.py                          # the live server (api./relay.lynx-share.com)
+    python3 server/tests/smoke.py                          # the live server (api./relay.example.invalid)
     python3 server/tests/smoke.py http://127.0.0.1:8081 ws://127.0.0.1:8082    # local services
 
 Needs aiohttp (pip install aiohttp, or apt install python3-aiohttp). Creates one small share and one room, checks
@@ -18,8 +18,8 @@ import zipfile
 
 import aiohttp
 
-API = sys.argv[1] if len(sys.argv) > 1 else "https://api.lynx-share.com"
-RELAY = sys.argv[2] if len(sys.argv) > 2 else "wss://relay.lynx-share.com"
+API = sys.argv[1] if len(sys.argv) > 1 else "https://api.example.invalid"
+RELAY = sys.argv[2] if len(sys.argv) > 2 else "wss://relay.example.invalid"
 RELAY_HTTP = RELAY.replace("wss://", "https://").replace("ws://", "http://")
 failures = 0
 

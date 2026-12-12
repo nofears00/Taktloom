@@ -1,0 +1,27 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.6.0.schema.json
+PackageIdentifier: nofears00.Taktloom
+PackageVersion: <VERSION>
+PackageLocale: en-US
+Publisher: nofears00
+PublisherUrl: https://github.com/nofears00
+PublisherSupportUrl: https://github.com/nofears00/Taktloom/issues
+PrivacyUrl: https://github.com/nofears00/Taktloom/blob/main/PRIVACY.md
+PackageName: Taktloom
+PackageUrl: https://github.com/nofears00/Taktloom
+License: AGPL-3.0-or-later
+LicenseUrl: https://github.com/nofears00/Taktloom/blob/main/LICENSE
+ShortDescription: Free, open-source digital audio workstation for pattern-based production.
+Description: |-
+  Build tracks with the Channel Rack, Piano Roll, Playlist and Mixer. Taktloom hosts VST2, VST3 and CLAP plugins and imports
+  FL Studio, Ableton Live and MIDI projects.
+Moniker: taktloom
+Tags:
+  - daw
+  - music
+  - audio
+  - midi
+  - vst
+  - beatmaker
+ReleaseNotesUrl: https://github.com/nofears00/Taktloom/releases/tag/v<VERSION>
+ManifestType: defaultLocale
+ManifestVersion: 1.6.0

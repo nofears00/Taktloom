@@ -4,7 +4,7 @@
 
 ## Title
 
-LYNX SHARE
+Taktloom
 
 ## Short description
 
@@ -12,7 +12,7 @@ LYNX SHARE
 
 ## Description
 
-LYNX SHARE是一款免费开源的数字音频工作站，用来制作节拍和歌曲。它在一个程序里提供三种工作流程，可随时切换，不会改变工程：
+Taktloom是一款免费开源的数字音频工作站，用来制作节拍和歌曲。它在一个程序里提供三种工作流程，可随时切换，不会改变工程：
 
 • FL Studio风格的模式（默认）：带步进音序器的Channel Rack、模式、Piano Roll、带编曲的Playlist，以及带插入、发送和侧链的Mixer。
 • Ableton Live风格的片段启动：片段和场景的网格、会话混音器，以及片段视图和设备视图。
@@ -25,27 +25,27 @@ LYNX SHARE是一款免费开源的数字音频工作站，用来制作节拍和�
 • 轻量：无锁音频引擎将通道和混音轨分配到所有 CPU 核心，自动跳过空闲通道，长音频直接从硬盘流式读取。
 • 齐全：100 多款内置乐器和效果器——合成器（波表、FM，以及LYNX Model的敲击乐器物理模型）、鼓机、采样器、均衡器、压缩器、限幅器、混响、延迟、音高校正、可视化工具等等——外加可作用于任何旋钮的调制器（LFO、包络跟随器、步进音序器等）。
 • 你的插件：支持 VST3、CLAP 和 VST2 乐器与效果器，每个插件都可选择在独立的沙箱进程中运行，插件崩溃也不会拖垮整个工程。
-• 你的工程：打开FL Studio工程（.flp，也可是压缩包），包括模式、音符、混音器、自动化和采样；打开并保存Ableton Live 11/12套装（.als），包括Session片段；打开并保存DAWproject文件（.dawproject），可用于Bitwig、Studio One、Cubase等应用；可导出.flp回到FL Studio，也可为FL Studio Mobile保存.flm副本，并可导出MIDI文件；可导入FL Studio Mobile工程（.flm，部分支持）、GarageBand工程（.band，部分支持）、BandLab工程（.blx，部分支持）和MIDI文件。DirectWave、SoundFont、GigaStudio（.gig）和未加保护的Kontakt（.nki）乐器会作为DirectWave通道打开，视频文件可以放到播放列表上，并与混音一起导出。LYNX SHARE 不能打开Bitwig自己的.bwproject文件，请在Bitwig中导出DAWproject。
+• 你的工程：打开FL Studio工程（.flp，也可是压缩包），包括模式、音符、混音器、自动化和采样；打开并保存Ableton Live 11/12套装（.als），包括Session片段；打开并保存DAWproject文件（.dawproject），可用于Bitwig、Studio One、Cubase等应用；可导出.flp回到FL Studio，也可为FL Studio Mobile保存.flm副本，并可导出MIDI文件；可导入FL Studio Mobile工程（.flm，部分支持）、GarageBand工程（.band，部分支持）、BandLab工程（.blx，部分支持）和MIDI文件。DirectWave、SoundFont、GigaStudio（.gig）和未加保护的Kontakt（.nki）乐器会作为DirectWave通道打开，视频文件可以放到播放列表上，并与混音一起导出。Taktloom 不能打开Bitwig自己的.bwproject文件，请在Bitwig中导出DAWproject。
 • Tracker 模块：.mod、.xm、.s3m 和 .it 文件连同采样、模式和速度一起打开，内置的跟踪器可以编辑音符。
 • 更快地编排：用于整段歌曲部分的段落轨、自带音符的轨道片段、可隐藏或停用轨道以节省 CPU、能找到每个操作的命令搜索，以及并排打开两个工程并可在其间复制粘贴。
 • 一起做音乐：把工程作为一个文件发出，或与最多三位朋友实时编辑，端到端加密。
 • 音频编辑：Melodyne等ARA 2插件可直接在音频片段上工作，复音音符编辑器可移动和重新调音和弦中的单个音符，音频还可转换为MIDI。
-• 低延迟：支持 ASIO（包括适用于任何设备的 LYNX SHARE 自带 ASIO 驱动）以及 WASAPI 共享和独占模式。
+• 低延迟：支持 ASIO（包括适用于任何设备的 Taktloom 自带 ASIO 驱动）以及 WASAPI 共享和独占模式。
 • 录制音频和 MIDI（也支持 MPE）、编辑音频、自动化任意参数，导出为 WAV、FLAC、MP3、OGG、AIFF、M4A 或分轨（stems）。
 • 离线可用：无需账号，在你同意之前不会联网。
 • 界面语言：简体中文、繁体中文、英语、葡萄牙语、西班牙语、法语、德语、日语、韩语等 15 种语言。
 
-无需账号，没有订阅，没有广告，也没有遥测。LYNX SHARE 是自由软件（GNU AGPL-3.0），源代码托管在 GitHub 上。
+无需账号，没有订阅，没有广告，也没有遥测。Taktloom 是自由软件（GNU AGPL-3.0），源代码托管在 GitHub 上。
 
-LYNX SHARE是独立项目，与Image-Line或Ableton无关联，也未获其认可。FL Studio和FL Studio Mobile是Image-Line Software的商标；Ableton和Live是Ableton AG的商标。其他产品名称是其各自所有者的商标。
+Taktloom是独立项目，与Image-Line或Ableton无关联，也未获其认可。FL Studio和FL Studio Mobile是Image-Line Software的商标；Ableton和Live是Ableton AG的商标。其他产品名称是其各自所有者的商标。
 
-LYNX SHARE 目前处于 Alpha 阶段：难免有不完善之处，如遇问题请在 GitHub 上反馈。
+Taktloom 目前处于 Alpha 阶段：难免有不完善之处，如遇问题请在 GitHub 上反馈。
 
 ## What's new
 
-LYNX SHARE 0.1.33 是一次功能版本。原本需要 FL Studio 自身数据的 FL Studio 原生插件，现在无需安装 FL Studio 即可发声，原生效果器也有了出厂预设。新增：Playlist 中固定的轨道、Master 与返回轨行、音频片段上的拉伸标记、M4A 与 AAC 采样、DirectWave 中的 SoundFont、.gig 和未加密的 Kontakt .nki 乐器、FL Studio 的 Save as 窗口及每个混音器通道上的效果开关、可从一个插入轨拖到另一个插入轨的效果、无需输入即可录音的待录插入轨，以及菜单编辑器。保存时或为 warp 过的音频改变速度时，窗口不再卡住，停止的工程占用的 CPU 更少。导入的 FL Studio 工程按 FL Studio 的时序播放自动化。更新后打开的第一个工程会重建一次缓存的音频。在线会话现在会在对方使用 0.1.32 时提示，打开 Helix 窗口也不再覆写内存。使用 EQUO 的导出现在听起来与播放完全一致。
+Taktloom 0.1.33 是一次功能版本。原本需要 FL Studio 自身数据的 FL Studio 原生插件，现在无需安装 FL Studio 即可发声，原生效果器也有了出厂预设。新增：Playlist 中固定的轨道、Master 与返回轨行、音频片段上的拉伸标记、M4A 与 AAC 采样、DirectWave 中的 SoundFont、.gig 和未加密的 Kontakt .nki 乐器、FL Studio 的 Save as 窗口及每个混音器通道上的效果开关、可从一个插入轨拖到另一个插入轨的效果、无需输入即可录音的待录插入轨，以及菜单编辑器。保存时或为 warp 过的音频改变速度时，窗口不再卡住，停止的工程占用的 CPU 更少。导入的 FL Studio 工程按 FL Studio 的时序播放自动化。更新后打开的第一个工程会重建一次缓存的音频。在线会话现在会在对方使用 0.1.32 时提示，打开 Helix 窗口也不再覆写内存。使用 EQUO 的导出现在听起来与播放完全一致。
 
-LYNX SHARE 0.1.32 是一次品质版本。在已满的磁盘上保存不再毁掉工程；导出的 .flp 在 FL Studio 中不再以 DC 形式播放（请重新导出用 0.1.31、0.1.31.1 或 0.1.31.2 制作的 .flp）；导出 .als 不再让 Live 崩溃；与速度同步的 CLAP 插件现在会跟随歌曲。建议在线会话中的所有人都更新。另有：面向 3x Osc、DX10、Granulizer 和 BeepMap 的 FL Studio Plugin options 选项卡、连续滚动、最多 25 个混音器插槽、对已报告问题的修复，以及三位贡献者的工作。
+Taktloom 0.1.32 是一次品质版本。在已满的磁盘上保存不再毁掉工程；导出的 .flp 在 FL Studio 中不再以 DC 形式播放（请重新导出用 0.1.31、0.1.31.1 或 0.1.31.2 制作的 .flp）；导出 .als 不再让 Live 崩溃；与速度同步的 CLAP 插件现在会跟随歌曲。建议在线会话中的所有人都更新。另有：面向 3x Osc、DX10、Granulizer 和 BeepMap 的 FL Studio Plugin options 选项卡、连续滚动、最多 25 个混音器插槽、对已报告问题的修复，以及三位贡献者的工作。
 
 ## Features
 
@@ -79,7 +79,7 @@ LYNX SHARE 0.1.32 是一次品质版本。在已满的磁盘上保存不再毁�
 
 ## Screenshot captions
 
-- 01-workspace.png — LYNX SHARE 工作区：浏览器、Playlist、Piano Roll、Channel Rack 和 Mixer
+- 01-workspace.png — Taktloom 工作区：浏览器、Playlist、Piano Roll、Channel Rack 和 Mixer
 - 02-playlist.png — 在 Playlist 中编排 Pattern、音频和自动化
 - 03-piano-roll.png — 在 Piano Roll 中编写旋律与和弦
 - 04-mixer.png — 用插入、发送、侧链和内置效果器混音

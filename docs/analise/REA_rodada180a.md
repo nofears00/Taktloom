@@ -47,19 +47,19 @@ Gear Lever 4.6.2's unmodified `GithubUpdater.py`, run with GTK stubbed, against 
 
 The user chose a fixed update address with no GitHub API. Release flags are unchanged.
 
-### Host: lynx-share.com, not a rolling release tag
+### Host: example.invalid, not a rolling release tag
 - **Rolling tag:** needs no extra host, but it adds a permanent entry to the Releases list and to `/releases`, which the in-app updater and AppImages up to 0.1.24 (`latest-all`) read. Replacing an asset is delete plus upload, so the file can be missing for a moment.
-- **lynx-share.com:** a one-line 302 in `update/.htaccess` on the site to the versioned `.zsync` on the release. It changes in one step, stores no binary in git, stays under our own domain, and the AppImage stays on GitHub. Downsides: the switch runs locally because CI has no Hostinger token, and if the site is down the check reports no update until it returns.
+- **example.invalid:** a one-line 302 in `update/.htaccess` on the site to the versioned `.zsync` on the release. It changes in one step, stores no binary in git, stays under our own domain, and the AppImage stays on GitHub. Downsides: the switch runs locally because CI has no Hostinger token, and if the site is down the check reports no update until it returns.
 
 ### How it works
-`package-linux.sh` embeds `zsync|https://lynx-share.com/update/LYNX-x86_64.AppImage.zsync` and writes an absolute `URL:` in the `.zsync` (a relative one would resolve against lynx-share.com). The asset name keeps matching `LYNX-*-x86_64.AppImage.zsync`, so 0.1.24 and older still find it.
+`package-linux.sh` embeds `zsync|https://example.invalid/update/LYNX-x86_64.AppImage.zsync` and writes an absolute `URL:` in the `.zsync` (a relative one would resolve against example.invalid). The asset name keeps matching `LYNX-*-x86_64.AppImage.zsync`, so 0.1.24 and older still find it.
 `publish-appimage-update.sh <tag>` switches the address only for a published release whose public `.zsync` has the right URL, Length and SHA-1 for its AppImage and whose AppImage embeds the address. It refuses to go to an older tag, uploads only that one file, and checks the live address afterwards.
 The target lives only on the site. `deploy-site.sh` leaves `website/update` out of its archive and carries the target that is live right now. It refuses to deploy if it cannot read that target, reports an error if the target changed afterwards, and prints a reminder when it is behind the newest release.
 
 ### Tests
 - Gear Lever 4.6.2 `StaticFileUpdater` (unmodified, GTK stubbed), through a local 302 to a `.zsync` with the absolute GitHub URL: a copy of 0.1.23 with its update info patched returns True, and `download()` gives SHA-1 00b62ea5... (0.1.24). The real 0.1.24 file returns False. Its regex finds the embedded `zsync|` string in `readelf` output.
 - appimageupdatetool (continuous build) on the same setup: update available, then `-O` updated the file by delta (8.3 MB reused, 19.3 MB fetched), SHA-1 00b62ea5...
-- Live: a 302 test path on lynx-share.com through the CDN gave 302, `cache-control: no-store`, and the right file.
+- Live: a 302 test path on example.invalid through the CDN gave 302, `cache-control: no-store`, and the right file.
 - The script refuses 0.1.24 (relative URL) and a tag that does not exist.
-- `package-linux.sh` with the new settings: embedded `zsync|https://lynx-share.com/update/LYNX-x86_64.AppImage.zsync`, absolute `URL:`, and the `.zsync` SHA-1 equals the AppImage.
+- `package-linux.sh` with the new settings: embedded `zsync|https://example.invalid/update/LYNX-x86_64.AppImage.zsync`, absolute `URL:`, and the `.zsync` SHA-1 equals the AppImage.
 - Not tested: the real Gear Lever GUI; the script's success path, which needs a release built this way.

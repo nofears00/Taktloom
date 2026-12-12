@@ -379,10 +379,14 @@ MainComponent::MainComponent (AudioEngine& e, bool restoreUserSettings)
     };
     // round 190np: LYNX_EMPTY_HINTS=1 shows the empty-state hints in an off-screen window too (--paintbench measures them)
     onboardingOn = ! persistent && juce::SystemStats::getEnvironmentVariable ("LYNX_EMPTY_HINTS", {}) == "1";
+    bool reopenRack = false;
     if (persistent)
     {
         engine.getRollingLog().setEnabled (true); // on by default, as in FL (Tools › Audio logger)
         loadUiSettings();
+        reopenRack = trackonly::enabled();
+        trackonly::setEnabled (false);
+        AudioEngine::alsSessionOnPlaylist = true;
         autolookui::load(); // issue #239 (round 190od): the user's automatic colour / icon rules
         loadOnboarding(); // round 190np: the welcome card's answer, the Next-3 ticks, the tips seen
         onboardingOn = true;
@@ -652,6 +656,8 @@ MainComponent::MainComponent (AudioEngine& e, bool restoreUserSettings)
             s.patterns.push_back (std::move (p));
             s.currentPattern = (int) s.patterns.size() - 1;
         });
+        if (layoutStyle == layoutstyle::Style::pattern)
+            showPanel (Panel::channelRack);
     };
 
     swingSlider.setRange (0.0, 1.0, 0.01);
@@ -957,7 +963,10 @@ MainComponent::MainComponent (AudioEngine& e, bool restoreUserSettings)
             showPatternMenu();
     };
     workspace.onDefaultLayout = [this] { fitChannelRack (true); };
-    workspace.setPersistent (persistent);
+    const auto restorePatternWorkspace = savedLayoutStyle.style == layoutstyle::Style::pattern;
+    workspace.setPersistent (persistent, restorePatternWorkspace);
+    if (persistent && ! restorePatternWorkspace)
+        workspace.loadLayout (platform::settingsFile (layoutstyle::workspaceFile (layoutstyle::Style::pattern)));
     playlist.onOpenPattern = [this] { showPanel (Panel::channelRack); };
     playlist.onOpenPianoRoll = [this] {
         // edit a channel that plays in this pattern
@@ -1234,6 +1243,8 @@ MainComponent::MainComponent (AudioEngine& e, bool restoreUserSettings)
     if (startupMark != nullptr) startupMark ("main window: toolbar, menus, controllers");
     juce::Desktop::getInstance().addGlobalMouseListener (&touchWatcher); // (round 190pm, P23: the Touch mode suggestion)
     setSize (1180, 642);
+    if (reopenRack && restorePatternWorkspace)
+        showPanel (Panel::channelRack);
     startTimerHz (30);
     uiTraceMonitor.start ([this, last = std::make_shared<RtStats::Snapshot>()] {
         // the audio side of the second (the watchdog thread: atomics only)
@@ -1381,8 +1392,6 @@ MainComponent::MainComponent (AudioEngine& e, bool restoreUserSettings)
         n.text = tr ("{0} is back: Taktloom uses it again", { device });
         ui::notify (std::move (n));
     };
-    if (startStyle.style != layoutstyle::Style::pattern)
-        setLayoutStyle (startStyle.style, false); // (the saved workspace layout is already this style's)
     updateGamepad(); // (round 184a, S16: only when the option is on)
     juce::Timer::callAfterDelay (1500, [safe = juce::Component::SafePointer<MainComponent> (this)] {
         if (safe != nullptr)
@@ -1555,11 +1564,17 @@ void MainComponent::paint (juce::Graphics& g)
 
     // round 170e3: each panel sits in its own quiet well (transport, master, recording, snap and pattern, windows,
     // file, meters), so the groups read at a glance; with "Separators" off, only hairlines between them
-    if (brand::isTaktloom && ! toolbarLayout.grouped)
+    if (brand::isTaktloom && ! toolbarLayout.grouped && toolbarLayout.separators)
     {
-        g.setColour (colour::borderStrong);
-        for (auto x : dividers)
-            g.fillRect (x, bar.getY() + 10, 1, juce::jmax (0, bar.getHeight() - pinRowHeight - 20));
+        for (const auto& bounds : panelBounds)
+            if (! bounds.isEmpty())
+            {
+                const auto well = bounds.toFloat().reduced (2.0f, 4.0f);
+                g.setColour (colour::bg2);
+                g.fillRoundedRectangle (well, radius::sm);
+                g.setColour (colour::borderStrong);
+                g.drawRoundedRectangle (well.reduced (0.5f), radius::sm, 1.0f);
+            }
     }
     else if (toolbarLayout.grouped) // round 190qg: the Grouped look, each panel in a raised frame (LYNX's own)
     {
@@ -1612,9 +1627,9 @@ void MainComponent::paint (juce::Graphics& g)
     // play, stop and record share one quiet well
     if (! transportArea.isEmpty())
     {
-        g.setColour (colour::bg2);
+        g.setColour (colour::bg0);
         g.fillRoundedRectangle (transportArea.toFloat(), radius::lg);
-        g.setColour (colour::border);
+        g.setColour (colour::borderStrong);
         g.drawRoundedRectangle (transportArea.toFloat().reduced (0.5f), radius::lg, 1.0f);
     }
 
@@ -3222,6 +3237,8 @@ std::vector<PaletteItem> MainComponent::commandPaletteItems()
     // 3. the Taktloom extras' switches, as Settings › Taktloom extras switches them
     for (const auto& x : extras::items)
     {
+        if (persistent && x.id == "layout.trackOnly")
+            continue;
         PaletteItem p;
         p.entry.kind = actionsearch::Kind::extra;
         p.entry.id = "extra:" + std::string (x.id);
@@ -3771,6 +3788,7 @@ bool MainComponent::runAction (const std::string& id)
     }
     else if (id.rfind ("pianoRoll.", 0) == 0) return pianoRoll.runAction (id);
     else if (is ("playlist.pickerPanel")) setPickerPanelOn (! pickerPanelOn);
+    else if (persistent && (is ("layout.trackOnly") || is ("layout.convertTrackOnly"))) return false;
     else if (workflowextras::runAction (id)) return true; // round 190iu: its switches (Playlist menu)
     else if (id.rfind ("playlist.", 0) == 0) return playlist.runAction (id);
     else if (id.rfind ("mixer.", 0) == 0) return mixer.runAction (id);
@@ -4572,10 +4590,10 @@ void MainComponent::loadUiSettings()
             autoclipplace::setAtPlayback (on);
         else if (key == "disableTypingPriority")
             pluginkeys::newPluginsHostFirst() = on;
-        else if (key == "clipLaunchWorkflow") // (round 181a; applied when the window is ready; "layoutStyle" wins)
-            startStyle.legacyFlag (on);
-        else if (key == "layoutStyle") // (round 184a)
-            startStyle.styleId (line.fromFirstOccurrenceOf ("=", false, false).trim().toStdString());
+        else if (key == "clipLaunchWorkflow")
+            savedLayoutStyle.legacyFlag (on);
+        else if (key == "layoutStyle")
+            savedLayoutStyle.styleId (line.fromFirstOccurrenceOf ("=", false, false).trim().toStdString());
         else if (key == "lanesBeforeClipLaunch")
             lanesBeforeClipLaunch = on;
         else if (key == "detailHeight") // round 183a: the Clip-launch workflow's detail view
@@ -5524,7 +5542,7 @@ void MainComponent::suggestTouchMode()
             ui::touchmode::asked() = true;
             if (turnOn)
             {
-                if (safe->layoutStyle != layoutstyle::Style::simple)
+                if (! safe->persistent && safe->layoutStyle != layoutstyle::Style::simple)
                     safe->setLayoutStyle (layoutstyle::Style::simple);
                 safe->setTouchMode (true);
             }
@@ -5606,6 +5624,9 @@ void MainComponent::resetLayoutForStyle()
 void MainComponent::setLayoutStyle (layoutstyle::Style style, bool swapLayout)
 {
     using layoutstyle::Style;
+    if (persistent)
+        style = Style::pattern;
+
     const auto from = layoutStyle;
     const auto partsReady = [this] (Style s) {
         return s == Style::pattern || (s == Style::clipLaunch && clipGridView != nullptr) || (s == Style::simple && simpleWorkflow != nullptr);
@@ -11652,7 +11673,7 @@ SettingsHooks MainComponent::settingsHooks()
         autoclipplace::setAtPlayback (o.autoClipsAtPlayback);
         pluginkeys::newPluginsHostFirst() = o.disableTypingPriority;
         self.setLayoutStyle ((layoutstyle::Style) juce::jlimit (0, layoutstyle::count - 1, o.layoutStyle));
-        AudioEngine::alsSessionOnPlaylist = o.alsSessionOnPlaylist;
+        AudioEngine::alsSessionOnPlaylist = self.persistent || o.alsSessionOnPlaylist;
         if (o.stretchedClipsLoop != stretchedClipsLoop())
         {
             setStretchedClipsLoop (o.stretchedClipsLoop);
@@ -13322,7 +13343,8 @@ juce::PopupMenu MainComponent::buildBarMenu (int barIndex, const juce::String&)
             menu.addItem (tr ("Reset layout"), [this] { resetLayoutForStyle(); });
         rare.addItem (tr ("Save layout as..."), [this] { saveLayoutAs(); });
         rare.addSubMenu (tr ("Load layout"), layoutsMenu());
-        addLayoutStyleItems (menu);
+        if (! persistent)
+            addLayoutStyleItems (menu);
         if (compact)
             rare.addSeparator();
         rare.addItem (tr ("Bring back off-screen panels"), [this] { workspace.bringBackOffscreen(); });
@@ -13493,11 +13515,12 @@ juce::PopupMenu MainComponent::buildBarMenu (int barIndex, const juce::String&)
         // round 190np: the welcome card, the first-song tour and Getting started in every layout (round 190dv had the tour
         // and the Simple Welcome screen in the Simple layout only)
         menu.addItem (tr ("Welcome..."), [this] { showWelcomeCard (false); });
-        menu.addItem (simpleWorkflow != nullptr && simpleWorkflow->tourCanContinue()
-                          ? tr ("Continue the first-song tour (step {0} of {1})", { juce::String (simpleWorkflow->tourStep() + 1), juce::String (tour::stepCount) })
-                          : layoutStyle == layoutstyle::Style::simple ? tr ("First-song tour")
-                                                                      : tr ("First-song tour (Simple layout)"), // (round 190rs G-11: it switches)
-                      [this] { startFirstSongTourAnywhere(); });
+        if (! persistent)
+            menu.addItem (simpleWorkflow != nullptr && simpleWorkflow->tourCanContinue()
+                              ? tr ("Continue the first-song tour (step {0} of {1})", { juce::String (simpleWorkflow->tourStep() + 1), juce::String (tour::stepCount) })
+                              : layoutStyle == layoutstyle::Style::simple ? tr ("First-song tour")
+                                                                          : tr ("First-song tour (Simple layout)"), // (round 190rs G-11: it switches)
+                          [this] { startFirstSongTourAnywhere(); });
         menu.addItem (tr ("Getting started"), [this] { showGettingStarted(); });
         // round 190qx (the owner's "make the options easy"): every window's short guide, each also at the end of its menu
         {
@@ -13518,15 +13541,9 @@ juce::PopupMenu MainComponent::buildBarMenu (int barIndex, const juce::String&)
                 closeTip();
             updateEmptyHint();
         });
-        // round 190rs (G-20, G-21): the site's tutorials, manual, FAQ and this version's notes, in the app's language (FL's
-        // Help index and tutorials, Live's manual item, BandLab's video tutorials and help centre)
         menu.addSeparator();
-        menu.addItem (tr ("Tutorials (lynx-share.com/learn)..."), [] { juce::URL (howto::siteUrl ("learn/")).launchInDefaultBrowser(); });
-        menu.addItem (tr ("Manual (wiki)..."), [] { juce::URL (howto::siteUrl ("wiki/")).launchInDefaultBrowser(); });
-        menu.addItem (tr ("FAQ and troubleshooting..."), [] { juce::URL (howto::siteUrl ("faq/")).launchInDefaultBrowser(); });
-        menu.addItem (tr ("What's new in this version..."), [] {
-            juce::URL (howto::siteUrl ("updates/") + "#v" + juce::String (JUCE_APPLICATION_VERSION_STRING) + "-alpha").launchInDefaultBrowser();
-        });
+        menu.addItem (tr ("Taktloom guide..."), [] { juce::URL (howto::siteUrl ("docs/TAKTLOOM.md")).launchInDefaultBrowser(); });
+        menu.addItem (tr ("What's new in this version..."), [] { juce::URL (howto::siteUrl ("CHANGELOG.md")).launchInDefaultBrowser(); });
         menu.addSeparator();
         // #228 (round 190nq); round 190rs (G-12): in Live's look "?" toggles the Info View, so the item shows the key that
         // opens the search there (Ctrl+Shift+Y)
@@ -14122,15 +14139,6 @@ void MainComponent::showSetupWizard()
             juce::MessageManager::callAsync ([safe] { // the overlay's own button is still running
                 if (safe != nullptr)
                     safe->setupOverlay.reset();
-            });
-        },
-        (int) layoutStyle,
-        [safe] (int style) { // round 184a S17: the workflow chosen in the wizard (Pattern stays selected unless changed)
-            juce::MessageManager::callAsync ([safe, style] {
-                if (safe == nullptr)
-                    return;
-                safe->setLayoutStyle ((layoutstyle::Style) juce::jlimit (0, layoutstyle::count - 1, style));
-                safe->saveUiSettings();
             });
         });
     addAndMakeVisible (*setupOverlay);

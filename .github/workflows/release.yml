@@ -129,9 +129,9 @@ jobs:
           name: Taktloom-unsigned
           path: |
             build-win/Taktloom.exe
-            build-win/lynx-asio.dll
-            build-win/lynx-asio32.dll
-            build-win/LYNX-bridge32.exe
+            build-win/taktloom-asio.dll
+            build-win/taktloom-asio32.dll
+            build-win/Taktloom-bridge32.exe
             build-win/onnxruntime.dll
           if-no-files-found: error
 
@@ -184,9 +184,9 @@ jobs:
           name: Taktloom-signed
           path: |
             signed/Taktloom.exe
-            signed/lynx-asio.dll
-            signed/lynx-asio32.dll
-            signed/LYNX-bridge32.exe
+            signed/taktloom-asio.dll
+            signed/taktloom-asio32.dll
+            signed/Taktloom-bridge32.exe
             signed/onnxruntime.dll
           if-no-files-found: error
 
@@ -252,9 +252,9 @@ jobs:
           & "$env:ProgramFiles\Git\bin\bash.exe" scripts/collect-licenses.sh "pkg/$name/licenses"
           if ($LASTEXITCODE -ne 0 -or -not (Test-Path "pkg\$name\licenses\ara-ARA_API-LICENSE.txt")) { throw "collect-licenses failed" }
           # Taktloom ASIO driver and its registration helpers (REA round 97)
-          if (Test-Path bin\lynx-asio.dll) { Copy-Item bin\lynx-asio.dll, "asio\Register Taktloom ASIO.bat", "asio\Unregister Taktloom ASIO.bat" "pkg\$name\" }
-          if (Test-Path bin\lynx-asio32.dll) { Copy-Item bin\lynx-asio32.dll "pkg\$name\" }  # 32-bit hosts (round 106)
-          Copy-Item bin\LYNX-bridge32.exe "pkg\$name\"  # 32-bit plugins run in it (round 176a)
+          if (Test-Path bin\taktloom-asio.dll) { Copy-Item bin\taktloom-asio.dll, "asio\Register Taktloom ASIO.bat", "asio\Unregister Taktloom ASIO.bat" "pkg\$name\" }
+          if (Test-Path bin\taktloom-asio32.dll) { Copy-Item bin\taktloom-asio32.dll "pkg\$name\" }  # 32-bit hosts (round 106)
+          Copy-Item bin\Taktloom-bridge32.exe "pkg\$name\"  # 32-bit plugins run in it (round 176a)
           New-Item -ItemType Directory -Force dist | Out-Null
           Compress-Archive -Path "pkg\$name" -DestinationPath "dist\$name.zip"
           Copy-Item bin\Taktloom.exe dist\
@@ -328,8 +328,8 @@ jobs:
           if (-not $pkg) { throw "package not installed" }
           "installed: $($pkg.PackageFullName) at $($pkg.InstallLocation)"
           try {
-            $alias = "$env:LOCALAPPDATA\Microsoft\WindowsApps\lynx.exe"
-            if (-not (Test-Path $alias)) { throw "execution alias lynx.exe missing" }
+            $alias = "$env:LOCALAPPDATA\Microsoft\WindowsApps\taktloom.exe"
+            if (-not (Test-Path $alias)) { throw "execution alias taktloom.exe missing" }
             $p = Start-Process $alias -ArgumentList '--packageinfo', "$PWD\packageinfo.txt" -Wait -PassThru
             Get-Content packageinfo.txt
             if (-not (Select-String -Path packageinfo.txt -Pattern '^packaged=yes' -Quiet)) { throw "Taktloom did not run with the package identity" }
@@ -489,7 +489,7 @@ jobs:
 
       # The in-app updater (src/core/UpdateCheck.cpp, round 166b) picks the release files by these names: keep them stable.
       # Taktloom-<label>-setup-x64.exe, Taktloom-<label>-windows-x64.zip, Taktloom-<label>-macos-universal.dmg (any *.dmg),
-      # Taktloom-<label>-x86_64.AppImage (+ .zsync; versions up to 0.1.24 find it by this name, later ones through scripts/publish-appimage-update.sh), Taktloom-<label>-linux-x86_64.tar.gz,
+      # Taktloom-<label>-x86_64.AppImage (+ .zsync), Taktloom-<label>-linux-x86_64.tar.gz,
       # Taktloom-<label>-aarch64.AppImage (+ .zsync) and Taktloom-<label>-linux-aarch64.tar.gz (Linux arm64, from 0.1.31),
       # and SHA256SUMS.txt, which every download is checked against (no SHA256SUMS.txt line = no update from that file).
       - name: SHA256SUMS
@@ -498,11 +498,6 @@ jobs:
           rm -f SHA256SUMS.txt
           sha256sum -- * > SHA256SUMS.txt
           cat SHA256SUMS.txt
-          {
-            echo "### After publishing this release"
-            echo "Run \`scripts/publish-appimage-update.sh v$LABEL\`: until then, AppImage update checks keep offering the previous release."
-          } >> "$GITHUB_STEP_SUMMARY"
-          echo "::notice title=After publishing::Run scripts/publish-appimage-update.sh v$LABEL (AppImage update address)"
 
       - name: Upload all files
         uses: actions/upload-artifact@v7

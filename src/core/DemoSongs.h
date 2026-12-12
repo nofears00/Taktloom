@@ -53,7 +53,7 @@ inline const char* genre (int demo) noexcept
     }
 }
 // the file name in resources/demos/
-inline std::string fileName (int demo) { return std::string ("LYNX Demo - ") + name (demo) + ".lynx"; }
+inline std::string fileName (int demo) { return std::string ("Taktloom Demo - ") + name (demo) + ".lynx"; }
 
 constexpr const char* credit = "Made by the LYNX SHARE project with LYNX's own instruments and Loop Starter kit. Free to use, change and share.";
 

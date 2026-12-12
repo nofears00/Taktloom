@@ -19,7 +19,7 @@ VERSION="$(sed -n 's/^project(Taktloom VERSION \([0-9]*\.[0-9]*\.[0-9]*\(\.[0-9]
 mkdir -p "$OUT/juce" "$OUT/app" "$OUT/shim"
 
 # MinGW headers are lowercase; JUCE includes some with capitals (on Windows it does not matter).
-echo '#include <dbghelp.h>' > "$OUT/shim/Dbghelp.h"
+printf '%s\n' '#pragma once' '#include_next <dbghelp.h>' > "$OUT/shim/Dbghelp.h"
 # Ableton Link (third_party/link, unmodified) includes Windows headers by their SDK capitals (round 190gl)
 echo '#include <ws2tcpip.h>' > "$OUT/shim/WS2tcpip.h"
 echo '#include <winsock2.h>' > "$OUT/shim/WinSock2.h"
@@ -541,7 +541,7 @@ echo "link: $(( $(date +%s) - link_start )) s"
 ls -la "$OUT/Taktloom.exe"
 
 # Taktloom ASIO driver (REA round 97), shipped next to Taktloom.exe
-OUT="$OUT" ZIG="$ZIG" scripts/build-lynx-asio.sh
+OUT="$OUT" ZIG="$ZIG" scripts/build-taktloom-asio.sh
 
 # the 32-bit plugin bridge (round 176a), shipped next to Taktloom.exe; it reuses the patched JUCE copies and the object cache
 OUT="$OUT" ZIG="$ZIG" JUCE_DIR="$JUCE_DIR" JOBS="$JOBS" scripts/build-bridge32.sh

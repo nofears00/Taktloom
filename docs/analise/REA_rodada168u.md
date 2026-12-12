@@ -11,7 +11,7 @@ LYNX-own work (website, no FL equivalent).
   entries are the featured-plugin carousel, which scrolls sideways on purpose).
 - Paused (coordinator, round 168w): landing not started (waiter cancelled while queued on the merge lock).
 - Next: `flock ~/projetos/lynx/.git/lynx-merge.lock ~/.claude/jobs/f8789b49/tmp/coord/land.sh site168u`, then
-  `scripts/deploy-site.sh` from main, then check https://lynx-share.com/?lang=<id> for every id (title per language,
+  `scripts/deploy-site.sh` from main, then check https://example.invalid/?lang=<id> for every id (title per language,
   i18n/<id>.json 200).
 - Page weight: index.html 127,449 -> ~127,000 bytes (36.8 -> 36.6 KB gzip); a non-English visit adds one JSON
   (~22-30 KB, ~8-10 KB gzip).

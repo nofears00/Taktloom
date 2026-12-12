@@ -142,6 +142,16 @@ double playheadTicks (AudioEngine& engine)
     return std::fmod (juce::jmax (0.0, engine.getTransport().positionTicks.load()), loopLength (engine.getSong()));
 }
 
+Bar transportBarAt (const Song& song, std::int64_t tick)
+{
+    if (song.mode == PlayMode::song)
+        return song.barAt (tick);
+
+    const auto length = song.barTicks();
+    const auto index = tick / length;
+    return { index * length, length, (int) index + 1 };
+}
+
 juce::String centsText (double cents)
 {
     const auto c = juce::roundToInt (cents);
@@ -153,6 +163,7 @@ juce::String centsText (double cents)
 
 SongPositionBar::SongPositionBar (AudioEngine& e) : engine (e)
 {
+    setComponentID ("toolbar.position");
     setMouseCursor (juce::MouseCursor::PointingHandCursor);
 }
 
@@ -181,27 +192,41 @@ void SongPositionBar::paint (juce::Graphics& g)
     const auto t = track();
     const auto& song = engine.getSong();
     const auto active = dragging || isMouseOver();
+    const auto span = length();
+    if (t.isEmpty())
+        return;
 
     g.setColour (colour::bg0);
-    g.fillRoundedRectangle (t.expanded (0.0f, 1.0f), 2.5f);
+    g.fillRoundedRectangle (t.expanded (0.0f, 2.0f), 4.0f);
 
-    // the Playlist loop (Song mode)
-    if (song.mode == PlayMode::song && song.hasLoop())
+    if (song.mode == PlayMode::song && song.hasLoop() && song.loopStart < span)
     {
-        const auto x0 = t.getX() + t.getWidth() * (float) ((double) song.loopStart / length());
-        const auto x1 = t.getX() + t.getWidth() * (float) juce::jmin (1.0, (double) song.loopEnd / length());
-        g.setColour (colour::info.withAlpha (0.35f));
-        g.fillRect (juce::Rectangle<float> (x0, t.getY() - 1.0f, juce::jmax (1.0f, x1 - x0), t.getHeight() + 2.0f));
+        const auto x0 = t.getX() + t.getWidth() * (float) juce::jlimit (0.0, 1.0, (double) song.loopStart / span);
+        const auto x1 = t.getX() + t.getWidth() * (float) juce::jlimit (0.0, 1.0, (double) song.loopEnd / span);
+        g.setColour (colour::info.withAlpha (0.50f));
+        g.fillRoundedRectangle (t.withLeft (x0).withRight (x1).translated (0.0f, -3.0f).withHeight (2.0f), 1.0f);
     }
 
-    const auto fraction = (float) juce::jlimit (0.0, 1.0, position() / length());
+    const auto fraction = (float) juce::jlimit (0.0, 1.0, position() / span);
     const auto x = t.getX() + t.getWidth() * fraction;
-    g.setColour (engine.getTransport().playing.load() ? colour::accent : colour::accent.withMultipliedSaturation (0.55f).withMultipliedBrightness (0.8f));
-    g.fillRoundedRectangle (t.withRight (juce::jmax (t.getX() + 1.0f, x)), 2.0f);
+    const auto playing = engine.getTransport().playing.load();
+    g.setColour (playing ? colour::accent : colour::accent.withAlpha (0.55f));
+    g.fillRoundedRectangle (t.withRight (x), 2.0f);
 
-    const auto radius = active ? 5.0f : 3.5f;
-    g.setColour (active ? colour::textPrimary : colour::textSecondary);
-    g.fillEllipse (juce::Rectangle<float> (radius * 2.0f, radius * 2.0f).withCentre ({ x, t.getCentreY() }));
+    if (transportBarAt (song, (std::int64_t) span - 1).number <= 16)
+    {
+        g.setColour (colour::textSecondary.withAlpha (0.55f));
+        auto mark = transportBarAt (song, 0).length;
+        while (mark < span)
+        {
+            const auto px = t.getX() + (float) (mark / span) * t.getWidth();
+            g.fillRect (px, t.getBottom() + 0.5f, 1.0f, 2.0f);
+            mark += transportBarAt (song, mark).length;
+        }
+    }
+
+    g.setColour (active ? colour::textPrimary : playing ? colour::accent : colour::textSecondary);
+    g.fillRoundedRectangle (juce::Rectangle<float> (active ? 5.0f : 3.0f, 10.0f).withCentre ({ x, t.getCentreY() }), 1.5f);
 }
 
 void SongPositionBar::seekTo (int x)
@@ -220,6 +245,26 @@ void SongPositionBar::seekTo (int x)
 
 void SongPositionBar::mouseDown (const juce::MouseEvent& e)
 {
+    if (e.mods.isPopupMenu())
+    {
+        const auto seek = [safe = juce::Component::SafePointer<SongPositionBar> (this)] (double tick) {
+            return [safe, tick] {
+                if (safe == nullptr)
+                    return;
+                safe->engine.seek (juce::jlimit (0.0, safe->length() - 1.0, tick));
+                safe->update();
+                safe->repaint();
+            };
+        };
+        const auto& song = engine.getSong();
+        juce::PopupMenu menu;
+        menu.addItem (tr ("Go to start"), seek (0.0));
+        if (song.mode == PlayMode::song && song.hasLoop() && song.loopStart < length())
+            menu.addItem (tr ("Go to loop start"), seek ((double) song.loopStart));
+        menu.showMenuAsync (juce::PopupMenu::Options().withTargetComponent (this));
+        return;
+    }
+
     if (! e.mods.isLeftButtonDown())
         return;
 
@@ -246,9 +291,14 @@ void SongPositionBar::mouseWheelMove (const juce::MouseEvent&, const juce::Mouse
     if (delta == 0.0f)
         return;
 
-    const auto bar = (double) engine.getSong().barTicks();
-    const auto current = std::round (position() / bar) * bar;
-    engine.seek (juce::jlimit (0.0, juce::jmax (0.0, length() - bar), current + (delta > 0.0f ? -bar : bar) * (wheel.isReversed ? -1.0 : 1.0)));
+    const auto& song = engine.getSong();
+    const auto lastTick = (std::int64_t) length() - 1;
+    const auto tick = juce::jlimit<std::int64_t> (0, lastTick, (std::int64_t) position());
+    const auto bar = transportBarAt (song, tick);
+    const auto forwards = (delta < 0.0f) != wheel.isReversed;
+    const auto nextTick = forwards ? bar.tick + bar.length : tick == bar.tick ? bar.tick - 1 : bar.tick;
+    const auto destination = transportBarAt (song, juce::jlimit<std::int64_t> (0, lastTick, nextTick));
+    engine.seek ((double) destination.tick);
     update();
 }
 
@@ -257,9 +307,10 @@ ui::Hint SongPositionBar::hintAt (juce::Point<int>)
     const auto& song = engine.getSong();
     ui::Hint h;
     h.text = (song.mode == PlayMode::song ? tr ("Song position") : tr ("Pattern position"))
-             + ": " + tr ("[LMB] click or drag to move the playhead  [Wheel] one bar  [Alt] no snap");
-    const auto bars = juce::jmax (1, juce::roundToInt (length() / ((double) song.barTicks())));
-    h.value = tr ("Bar {0} of {1}", { barBeatStep (song, position(), song.meter()).upToFirstOccurrenceOf (" ", false, false), juce::String (bars) });
+             + ": " + tr ("[LMB] move the playhead  [Wheel] one bar  [Alt] no snap  [RMB] jump menu");
+    const auto last = (std::int64_t) length() - 1;
+    const auto bar = transportBarAt (song, juce::jlimit<std::int64_t> (0, last, (std::int64_t) position()));
+    h.value = tr ("Bar {0} of {1}", { juce::String (bar.number), juce::String (transportBarAt (song, last).number) });
     return h;
 }
 

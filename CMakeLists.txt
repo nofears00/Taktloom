@@ -1037,7 +1037,8 @@ endif()
 
 # LYNX ASIO: universal ASIO driver on WASAPI (REA round 97), an in-process COM DLL registered with regsvr32
 if(WIN32)
-    add_library(lynx-asio SHARED asio/LynxAsio.cpp asio/lynx-asio.def)
+    add_library(lynx-asio SHARED asio/TaktloomAsio.cpp asio/taktloom-asio.def)
+    set_target_properties(lynx-asio PROPERTIES OUTPUT_NAME "taktloom-asio")
     target_include_directories(lynx-asio PRIVATE third_party/asiosdk/common)
     target_compile_definitions(lynx-asio PRIVATE UNICODE _UNICODE)
     target_link_libraries(lynx-asio PRIVATE ole32 uuid avrt user32 gdi32 advapi32)

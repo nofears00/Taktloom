@@ -28,10 +28,9 @@ case "$ARCH" in
     aarch64) ./scripts/fetch-onnxruntime.sh linux-aarch64 "$PKG" ;;
     *) echo "package-linux: unknown ARCH '$ARCH' (x86_64 or aarch64)" >&2; exit 1 ;;
 esac
-install -m 644 resources/linux/taktloom.desktop resources/linux/lynx-mime.xml LICENSE THIRD_PARTY.md PRIVACY.md "$PKG/"
+install -m 644 resources/linux/taktloom.desktop resources/linux/taktloom-mime.xml LICENSE THIRD_PARTY.md PRIVACY.md "$PKG/"
 ./scripts/collect-licenses.sh "$PKG/licenses"   # third-party licence texts (round 190nk)
 install -m 644 resources/taktloom/icon-256.png "$PKG/taktloom.png"
-mv "$PKG/lynx-mime.xml" "$PKG/taktloom-mime.xml"
 install -Dm644 resources/taktloom/icon-256.png "$PKG/icons/hicolor/256x256/apps/taktloom.png"
 install -m 755 resources/linux/install.sh "$PKG/install.sh"
 [[ -n "$DEMO" && -f "$DEMO" ]] && install -m 644 "$DEMO" "$PKG/Demo.lynx"
@@ -50,7 +49,7 @@ sed -e "s/@VERSION@/$LABEL/" -e "s/@DATE@/$RELDATE/" resources/linux/$APPID.appd
 cp -r "$PKG/icons/hicolor" "$APPDIR/usr/share/icons/hicolor"
 install -m 644 resources/taktloom/icon-256.png "$APPDIR/taktloom.png"
 ln -sf taktloom.png "$APPDIR/.DirIcon"
-install -m 644 resources/linux/lynx-mime.xml "$APPDIR/usr/share/mime/packages/taktloom-mime.xml"
+install -m 644 resources/linux/taktloom-mime.xml "$APPDIR/usr/share/mime/packages/taktloom-mime.xml"
 for f in LICENSE THIRD_PARTY.md PRIVACY.md; do install -m 644 "$f" "$APPDIR/usr/share/$f"; done
 cp -r "$PKG/licenses" "$APPDIR/usr/share/licenses"
 cat > "$APPDIR/AppRun" <<'EOF'
@@ -68,7 +67,7 @@ if [[ ! -x "$TOOL" ]]; then
     chmod +x "$TOOL"
 fi
 # no FUSE needed to run the tool itself (containers, CI)
-# update information (Gear Lever, AppImageUpdate): a fixed address on lynx-share.com, no GitHub API (issue #48: its
+# update information (Gear Lever, AppImageUpdate): a fixed address on example.invalid, no GitHub API (issue #48: its
 # anonymous limit of 60 requests an hour shows up as "no updates"). scripts/publish-appimage-update.sh points that address
 # at a published release's .zsync. Its URL line is absolute, because readers resolve a relative one against the fixed address.
 UPDATE_INFO="${UPDATE_INFO:-}"

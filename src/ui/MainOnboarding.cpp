@@ -86,6 +86,7 @@ void MainComponent::showWelcomeCard (bool firstRun)
     }
     auto safe = juce::Component::SafePointer<MainComponent> (this);
     onboardui::WelcomeHost host;
+    host.patternOnly = persistent;
     host.choose = [safe, firstRun] (Choice choice) {
         juce::MessageManager::callAsync ([safe, firstRun, choice] { // (the card's own button is still running)
             if (safe == nullptr)
@@ -246,6 +247,8 @@ void MainComponent::showStartPage()
 
 void MainComponent::applyWelcomeChoice (Choice choice)
 {
+    if (persistent && choice != Choice::none)
+        choice = Choice::fl;
     onboarding::answer (onboard, choice);
     saveOnboarding();
     if (choice == Choice::none) // Skip / × / Esc: the Pattern layout as it is, nothing started
@@ -302,7 +305,7 @@ void MainComponent::applyWelcomeChoice (Choice choice)
 void MainComponent::showGettingStarted()
 {
     auto choice = onboarding::chosen (onboard);
-    if (onboarding::next3 (choice).empty())
+    if (persistent || onboarding::next3 (choice).empty())
         choice = onboarding::choiceForLayout (layoutStyle);
     if (onboard.next3Hidden)
     {
@@ -325,13 +328,8 @@ void MainComponent::showGettingStarted()
                     safe->hideGettingStarted();
             });
         };
-        // round 190rs (G-25, T-8): the layout's own Learn tutorial in the app's language (was the English wiki page)
-        next3Card->tutorials = [safe] {
-            const auto style = safe != nullptr ? safe->layoutStyle : layoutstyle::Style::pattern;
-            const auto slug = style == layoutstyle::Style::clipLaunch ? "learn/clip-launch-tour/"
-                              : style == layoutstyle::Style::simple   ? "learn/simple-beat/"
-                                                                      : "learn/pattern-tour/";
-            juce::URL (howto::siteUrl (slug)).launchInDefaultBrowser();
+        next3Card->tutorials = [] {
+            juce::URL (howto::siteUrl ("docs/TAKTLOOM.md")).launchInDefaultBrowser();
         };
     }
     if (persistent)

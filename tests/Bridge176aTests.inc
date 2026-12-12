@@ -1,4 +1,4 @@
-// Round 176a: 32-bit plugins run in the 32-bit bridge LYNX-bridge32.exe. LYNX tells a 32-bit module from its PE header
+// Round 176a: 32-bit plugins run in the 32-bit bridge Taktloom-bridge32.exe. LYNX tells a 32-bit module from its PE header
 // (core/PeArch.h); the bridge itself is exercised by LYNX.exe --bridge32test on Windows.
 
 #include "core/PeArch.h"

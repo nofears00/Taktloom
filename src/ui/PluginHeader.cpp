@@ -381,6 +381,14 @@ void PresetBar::paint (juce::Graphics& g, juce::Colour accent) const
     if (! presetsShown)
         return;
     skin::valuePlate (g, rPreset, radius::md);
+    auto labelBounds = rPreset.reduced (6.0f, 0.0f);
+    const auto menuMark = labelBounds.removeFromRight (10.0f);
+    juce::Path chevron;
+    chevron.startNewSubPath (menuMark.getCentreX() - 3.0f, menuMark.getCentreY() - 1.0f);
+    chevron.lineTo (menuMark.getCentreX(), menuMark.getCentreY() + 2.0f);
+    chevron.lineTo (menuMark.getCentreX() + 3.0f, menuMark.getCentreY() - 1.0f);
+    g.setColour (hovered == Part::preset ? accent : colour::textSecondary);
+    g.strokePath (chevron, juce::PathStrokeType (1.25f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
     if (hovered == Part::preset)
     {
         g.setColour (accent.withAlpha (0.5f));
@@ -389,7 +397,7 @@ void PresetBar::paint (juce::Graphics& g, juce::Colour accent) const
     const auto label = presetLabel();
     const auto named = fx->presetName.size() > 0;
     g.setColour (named ? colour::textPrimary : colour::textSecondary);
-    ui::drawFittingText (g, label, rPreset.reduced (6.0f, 0.0f), juce::Justification::centred, font (type::small, named), 7.5f, 0.0f); // (round 165)
+    ui::drawFittingText (g, label, labelBounds, juce::Justification::centred, font (type::small, named), 7.5f, 0.0f);
     drawArrow (g, rPrev, true, hovered == Part::prev ? accent : colour::textSecondary);
     drawArrow (g, rNext, false, hovered == Part::next ? accent : colour::textSecondary);
 }
@@ -695,6 +703,22 @@ juce::PopupMenu PresetBar::buildPresetMenu (juce::Component& owner, const FlPres
         if (safe != nullptr)
             saveAs (*safe);
     });
+    if (kind != EffectKind::patcher && ! effectInfo (kind).params.empty())
+        menu.addItem (tr ("Reset effect settings"), [this, safe] {
+            if (safe == nullptr)
+                return;
+            const auto* active = current();
+            if (active == nullptr)
+                return;
+            const auto defaults = makeEffectSlot (kind);
+            if (snapshotOf (*active) == snapshotOf (defaults))
+                return;
+            gesture = true;
+            willEdit();
+            restore (defaults.params, defaults.state.vec(), defaults.presetName);
+            gesture = true;
+            safe->repaint();
+        });
     for (const auto& f : users)
         if (f.getFileNameWithoutExtension().toStdString() == presets::fileNameFor (fx->presetName) && ! fx->presetName.empty())
         {

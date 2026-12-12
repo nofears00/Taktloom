@@ -60,22 +60,20 @@ Layout Layout::makeDefault (int width, int height, bool splitPatternWorkspace)
         return p;
     };
 
-    const auto browserWidth = std::clamp (w * 17 / 100, minWidth, 260);
+    const auto browserWidth = std::clamp (w * 16 / 100, minWidth, 240);
     l[Panel::browser] = state ({ 0, 0, browserWidth, h }, true);
     l[Panel::playlist] = state ({ browserWidth, 0, w - browserWidth, h }, true);
 
     // The Channel Rack floats over the Playlist (FL's View › Arrange windows › Desktop (default): the Browser at the
     // left, the Playlist filling the rest, the rack a window above it; UI fits its size to the rows afterwards),
-    // below the Playlist's toolbar row and to the right of its pattern picker and track names, so the arrangement
-    // stays readable. On a small desktop (a laptop at 125/150 % scaling) it gets narrower (its steps scroll) rather
-    // than covering the track names and the whole arrangement (round 167v); only when even rackMinWidth does not fit
-    // there does it move left over the track names.
+    // Leave the ruler and the first lanes visible above the rack. On small desktops the rack gets narrower and its
+    // steps scroll. It only overlaps the track names when its minimum width cannot fit beside them.
     const auto gap = 16;
     const auto besideHeaders = w - gap - (browserWidth + playlistHeaderWidth);
     const auto rackWidth = besideHeaders >= rackMinWidth ? std::min (besideHeaders, rackMaxWidth)
                                                          : std::min (w - browserWidth - 2 * gap, rackMinWidth);
     const auto rackHeight = std::min (h - 2 * gap, std::max (240, h * 55 / 100));
-    const auto rackTop = std::min (40, h / 10);
+    const auto rackTop = std::clamp (h / 6, 48, 116);
     const auto rackLeft = std::max (browserWidth + gap, std::min (browserWidth + playlistHeaderWidth, w - gap - rackWidth));
     l[Panel::channelRack] = state ({ rackLeft, rackTop, rackWidth, std::min (rackHeight, h - rackTop - gap) }, true);
 
@@ -86,14 +84,14 @@ Layout Layout::makeDefault (int width, int height, bool splitPatternWorkspace)
     const auto mixerTop = h - mixerHeight - gap / 2;
     l[Panel::mixer] = state ({ browserWidth + gap / 2, mixerTop, w - browserWidth - gap, mixerHeight }, false);
 
-    const auto rollTop = 2 * gap;
+    const auto rollTop = gap;
     const auto tiledRoll = mixerTop - gap / 2 - rollTop;
     const auto rollHeight = tiledRoll >= pianoRollMinHeight ? tiledRoll : std::max (minHeight, h * 58 / 100);
-    l[Panel::pianoRoll] = state ({ browserWidth + 2 * gap, rollTop, w - browserWidth - 4 * gap, rollHeight }, false);
+    l[Panel::pianoRoll] = state ({ browserWidth + gap / 2, rollTop, w - browserWidth - gap, rollHeight }, false);
 
     if (splitPatternWorkspace && w >= 650 && h >= 370)
     {
-        constexpr int inset = 8;
+        constexpr int inset = 5;
         const auto sidebar = std::clamp (w * 16 / 100, minWidth, 238);
         const auto left = sidebar + inset;
         const auto editorWidth = w - left - inset;
@@ -112,7 +110,7 @@ Layout Layout::makeDefault (int width, int height, bool splitPatternWorkspace)
         p.bounds = clampInto (p.bounds, w, h);
 
     l.order = { Panel::playlist, Panel::browser, Panel::mixer, Panel::pianoRoll, Panel::channelRack };
-    l.focused = Panel::channelRack;
+    l.focused = splitPatternWorkspace && w >= 650 && h >= 370 ? Panel::playlist : Panel::channelRack;
     return l;
 }
 

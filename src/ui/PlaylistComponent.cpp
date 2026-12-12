@@ -2902,8 +2902,8 @@ void PlaylistComponent::paintBody (juce::Graphics& g)
 
             const auto x = (int) tickToX ((double) b.tick);
             const auto major = flRuler && (b.number - 1) % juce::jmax (4, every * 2) == 0; // (FL: 1, 5, 9… at 1 and 2-bar steps)
-            g.setColour (colour::textDisabled);
-            g.drawVerticalLine (x, 12.0f, (float) timelineHeight);
+            g.setColour (major ? colour::textSecondary : colour::textDisabled);
+            g.drawVerticalLine (x, major ? 6.0f : 12.0f, (float) timelineHeight);
             g.setColour (major ? colour::textPrimary : colour::textSecondary);
             if (flRuler)
                 g.setFont (font (major ? type::body : type::small, major));

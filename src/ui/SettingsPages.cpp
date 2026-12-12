@@ -198,6 +198,9 @@ public:
         layoutStyleBox.addItem (tr ("Pattern workflow (default)"), layoutstyle::comboId (layoutstyle::Style::pattern));
         layoutStyleBox.addItem (tr ("Clip-launch workflow"), layoutstyle::comboId (layoutstyle::Style::clipLaunch));
         layoutStyleBox.addItem (tr ("Simple workflow"), layoutstyle::comboId (layoutstyle::Style::simple));
+        for (auto* control : std::initializer_list<juce::Component*> { &workflowTitle, &layoutStyleLabel, &layoutStyleBox,
+                                                                     &layoutStyleNote, &alsSessionLabel, &alsSessionBox })
+            control->setVisible (! persistent);
         layoutStyleBox.setSelectedId (layoutstyle::comboId ((layoutstyle::Style) juce::jlimit (0, layoutstyle::count - 1, options.layoutStyle)), juce::dontSendNotification);
         layoutStyleBox.onChange = [this] {
             options.layoutStyle = (int) layoutstyle::fromComboId (layoutStyleBox.getSelectedId());
@@ -759,10 +762,13 @@ private:
     int layout (int width) override
     {
         Rows r (width);
-        r.section (workflowTitle, true);
-        layoutStyleBox.setBounds (r.row (layoutStyleLabel, 260));
-        layoutStyleNote.setBounds (r.note (layoutStyleNote, 66, 3, true)); // (round 190hw: longer, so measured)
-        alsSessionBox.setBounds (r.row (alsSessionLabel, 260));
+        if (workflowTitle.isVisible())
+        {
+            r.section (workflowTitle, true);
+            layoutStyleBox.setBounds (r.row (layoutStyleLabel, 260));
+            layoutStyleNote.setBounds (r.note (layoutStyleNote, 66, 3, true));
+            alsSessionBox.setBounds (r.row (alsSessionLabel, 260));
+        }
         r.section (languageTitle);
         languageBox.setBounds (r.row (languageLabel, 220));
         languageNote.setBounds (r.indentedNote (languageNote, languageNote.getText().length() > 60 ? 32 : 16).translated (0, -3));
@@ -1719,7 +1725,7 @@ private:
             case prefs::DriverKind::lynxAsio:
                 if (platform::runningPackaged()) // the Store build: the package folder moves with every update
                     return tr ("Taktloom's own ASIO driver, with any device: playback and recording (microphone) at low latency. \"Driver settings...\" chooses shared or exclusive mode, the output and input devices and shows the latency. "
-                               "To use it in other programs, install Taktloom from lynx-share.com (the installer registers it).");
+                               "To use it in other programs, run the Taktloom installer to register the driver.");
                 return tr ("Taktloom's own ASIO driver, with any device: playback and recording (microphone) at low latency. \"Driver settings...\" chooses shared or exclusive mode, the output and input devices and shows the latency. "
                            "For other programs, run \"Register LYNX ASIO\" in Taktloom's folder once.");
             case prefs::DriverKind::coreAudio:
@@ -2949,7 +2955,8 @@ public:
         // round 190qx: grouped by area (extras::sectionOrder), each area's extras in the order they landed
         std::vector<const extras::Item*> sorted;
         for (const auto& item : extras::items)
-            sorted.push_back (&item);
+            if (! persistent || item.id != "layout.trackOnly")
+                sorted.push_back (&item);
         std::stable_sort (sorted.begin(), sorted.end(),
                           [] (const extras::Item* a, const extras::Item* b) { return extras::sectionRank (a->section) < extras::sectionRank (b->section); });
         std::string_view section;
@@ -3295,6 +3302,8 @@ bool lynxExtraOn (AudioEngine& engine, const SettingsHooks& hooks, std::string_v
 
 void setLynxExtra (AudioEngine& engine, const SettingsHooks& hooks, std::string_view id, bool on, bool persistent)
 {
+    if (persistent && id == "layout.trackOnly")
+        return;
     if (lynxExtraOn (engine, hooks, id) == on)
         return;
     const auto saved = [] { // the main window writes ui-options.txt

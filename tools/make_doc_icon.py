@@ -1,5 +1,5 @@
 # Generates the LYNX project-file icon (a dark page with a folded corner, a red band and the LYNX badge).
-# Usage: python3 tools/make_doc_icon.py resources/lynx_icon_256.png resources/LYNX_doc.ico [preview.png]
+# Usage: python3 tools/make_doc_icon.py resources/lynx_icon_256.png resources/Taktloom_doc.ico [preview.png]
 import sys
 from PIL import Image, ImageDraw, ImageFilter
 

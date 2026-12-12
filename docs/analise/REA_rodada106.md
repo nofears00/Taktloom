@@ -54,7 +54,7 @@ clocks drift (the queue cap), and input-gated scheduling of the host (output tim
 
 ## 3. What LYNX ASIO does now
 
-### 3.1 Recording stream (`asio/LynxAsio.cpp`)
+### 3.1 Recording stream (`asio/TaktloomAsio.cpp`)
 
 * **Exclusive mode** opens the recording device exclusive too, event-driven, at the playback period but **not below
   twice the device's minimum** (§1: 6 ms here), in the best integer/float format it accepts at the host's rate. If
@@ -118,7 +118,7 @@ every change (device, mode, buffer, margin). English or pt-BR from the Windows U
 are now `WINAPI` functions (`__stdcall` on 32-bit) instead of lambdas. Checked by disassembly: on this target clang
 compiles member functions as **`__thiscall`** (`this` in ECX, `ret 4` for one argument), which is what MSVC-built
 ASIO hosts call; COM entry points are exported undecorated through the `.def` file; only system DLLs are imported.
-`scripts/build-lynx-asio.sh` builds `lynx-asio.dll` (x64) and `lynx-asio32.dll` (x86); `build-windows-zig.sh`, the
+`scripts/build-taktloom-asio.sh` builds `taktloom-asio.dll` (x64) and `taktloom-asio32.dll` (x86); `build-windows-zig.sh`, the
 installer, the zip and the release workflow carry both. "Register LYNX ASIO.bat" registers the 32-bit one with
 `%SystemRoot%\SysWOW64\regsvr32.exe` (its keys land in the 32-bit registry view, `WOW6432Node`, by redirection);
 the uninstaller unregisters both (and now reads the 64-bit registration from the 64-bit view — before it read the
@@ -126,7 +126,7 @@ the uninstaller unregisters both (and now reads the 64-bit registration from the
 
 ### 3.6 LYNX itself
 
-* **"LYNX ASIO (built in)"**: when `lynx-asio.dll` is next to `LYNX.exe` and LYNX ASIO is not registered, LYNX lists
+* **"LYNX ASIO (built in)"**: when `taktloom-asio.dll` is next to `LYNX.exe` and LYNX ASIO is not registered, LYNX lists
   a driver type "LYNX ASIO" that loads the DLL directly (no administrator step). Registered, it appears under
   "ASIO" like any driver. Settings › Audio explains it (pt-BR included); "Driver settings..." opens its panel.
 * The ASIO-file device re-reads the latencies on `kAsioLatenciesChanged`.
@@ -153,7 +153,7 @@ There is no cable or acoustic path from this PC's output to its microphone: the 
 come back in any recording (folded correlation peak/median ≈ 6, lag random between runs; the microphone records
 room noise around −50 dBFS RMS). So the round-trip latency could not be measured physically here; the recordings
 were checked for continuity instead (no click-like discontinuities, no underflows, the drift controller settles).
-To measure it on a machine with a loopback cable: `duplex.exe lynx-asio.dll 144 20 rec.wav` and
+To measure it on a machine with a loopback cable: `duplex.exe taktloom-asio.dll 144 20 rec.wav` and
 `python3 loop.py rec.wav` (prints the burst's lag).
 
 ## 6. LYNX runs

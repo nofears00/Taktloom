@@ -287,7 +287,7 @@
             ids.removeDuplicates (false);
             if (ids.size() != howto::windowCount)
                 fail ("guide ids");
-            if (howto::tutorialUrl (howto::Window::mixer) != "https://lynx-share.com/learn/mixing-basics/" && i18n::current() == "en")
+            if (howto::tutorialUrl (howto::Window::mixer) != "https://github.com/nofears00/Taktloom/blob/main/docs/TAKTLOOM.md")
                 fail ("tutorial url " + howto::tutorialUrl (howto::Window::mixer));
             juce::PopupMenu menu;
             howto::addMenuItem (menu, howto::Window::playlist, nullptr);

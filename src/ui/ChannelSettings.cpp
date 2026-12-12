@@ -7704,8 +7704,8 @@ juce::PopupMenu ChannelFrame::buildWrapperMenu()
                 }
         }
         else
-            spec.help = [url = pluginhelp::pageFor (genpresets::engineName (d->instrument), true)] {
-                juce::URL (juce::String::fromUTF8 (url.c_str())).launchInDefaultBrowser();
+            spec.help = [] {
+                juce::URL (pluginhelp::guideUrl).launchInDefaultBrowser();
             };
     }
     // round 190ti: Slicex's Parameters section as FL's (live check 11-30, its wrapper menu): Link all parameters... and

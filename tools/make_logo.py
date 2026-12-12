@@ -2,7 +2,7 @@
 """Writes every LYNX SHARE logo picture from the brand's SVGs (the logo by w3teal, in the app-icon form chosen in 2026-11:
 w3teal's lynx in the red ring, a small green pepper stem on the ring, on a dark rounded-square tile).
 
-    python3 tools/make_logo.py site   # README, website, social preview, Store images
+    python3 tools/make_logo.py site   # README, social preview and Store images
     python3 tools/make_logo.py app    # app/document icons, macOS/Linux icons, embedded logo, splash source
     python3 tools/make_logo.py all
 
@@ -162,29 +162,24 @@ def write_text(text, *path):
 
 def brand(L):
     write_text(L.mark_svg, "resources", "brand", "lynx-share-mark.svg")
-    # the small-size forms as pictures (the MSIX script and the site's header repaint read them)
+    # the small-size forms as pictures (the MSIX script and app headers read them)
     save(L._render(L.small_svg, 1024), "resources", "brand", "lynx-share-logo-small.png")
     save(L._render(without_group(L.small_svg, "stem"), 1024), "resources", "brand", "lynx-share-logo-tiny.png")
     save(L.mark(1024, small=True), "resources", "brand", "lynx-share-mark-small.png")
 
 
 # --- targets ---------------------------------------------------------------------------------------------------------
-def site(L):
-    save(L.icon(256), "docs", "img", "logo.png")
-    save(L.icon(256), "website", "assets", "img", "logo.png")
-    save(L.icon(64), "website", "assets", "img", "favicon.png")
-    save(L.icon(32), "website", "assets", "img", "favicon-32.png")
-    save(L.icon(16), "website", "assets", "img", "favicon-16.png")
-    save(L.icon_on_plate(180), "website", "assets", "img", "apple-touch-icon.png")
-    write_text(L.master, "website", "assets", "img", "lynx-share-logo.svg")
-    save(L.icon(300), "store", "logo-300.png")
+def docs_and_store():
+    icon = Image.open(p("resources", "taktloom", "icon-1024.png")).convert("RGBA")
+    save(icon.resize((256, 256), Image.Resampling.LANCZOS), "docs", "img", "logo.png")
+    save(icon.resize((300, 300), Image.Resampling.LANCZOS), "store", "logo-300.png")
     # Store box art: the icon on the app's near-black
     art = Image.new("RGBA", (1080, 1080), (17, 17, 20, 255))
-    art.alpha_composite(L.icon(800), (140, 140))
+    art.alpha_composite(icon.resize((800, 800), Image.Resampling.LANCZOS), (140, 140))
     save(art.convert("RGB"), "store", "box-art-1080.png")
-    # GitHub social preview: drawn whole (text, this icon, the website's hero picture) by scripts/social-preview.py
+    # GitHub social preview: drawn whole (text, this icon, the workspace screenshot) by scripts/social-preview.py
     import subprocess
-    subprocess.run([sys.executable, p("scripts", "social-preview.py")], check=True)
+    subprocess.run([sys.executable, p("scripts", "social-preview.py"), "--window", p("docs", "img", "workspace.png")], check=True)
 
 
 def app(L):
@@ -209,7 +204,7 @@ def main():
     L = Logo()
     brand(L)
     if what in ("site", "all"):
-        site(L)
+        docs_and_store()
     if what in ("app", "all"):
         app(L)
     return 0

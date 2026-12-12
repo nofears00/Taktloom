@@ -1306,7 +1306,7 @@ private:
     RoutingCablesView routingCables { engine, playlist }; // issue #292 (round 190sw)
     StartupStep stepPlaylist { "  window: playlist" };
     layoutstyle::Style layoutStyle = layoutstyle::Style::pattern;
-    layoutstyle::SettingsReader startStyle; // the style saved in the UI settings (applied when the window is ready)
+    layoutstyle::SettingsReader savedLayoutStyle;
     // round 190ch: the docked Lyrics / Notes panel (made when first shown) and the ones living in tool windows
     std::unique_ptr<juce::Component> lyricsDock;
     // round 190lx (DS-42): the Simple layout's Loops dock on the right (BandLab's Sounds panel)

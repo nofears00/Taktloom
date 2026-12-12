@@ -56,7 +56,7 @@ int runTempoSyncTest (const juce::StringArray& pluginPaths, const juce::String& 
 juce::String latencyTransportSelfTest (juce::String& log);
 // LYNX --latency356test report.txt [plugin ...]: the built-in part, then each given plugin that reports the position it
 // read (LYNX's test plugins: tools/testplugin/lynx_test_ext.c (CLAP), lynx_test_synth_vst3.cpp (VST3), lynx_test_vst2.c
-// (VST2; its 32-bit build goes through LYNX-bridge32), a .jsfx) placed after Facet EQ in linear phase, after the
+// (VST2; its 32-bit build goes through Taktloom-bridge32), a .jsfx) placed after Facet EQ in linear phase, after the
 // JSFX latency script and after each "latent:<plugin>" given (a third-party effect that adds latency), in LYNX's process
 // and in a process of its own, off and on. A given plugin that reports no position is listed, not failed.
 int runLatencyTransportTest (const juce::StringArray& pluginPaths, const juce::String& reportPath);

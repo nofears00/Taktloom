@@ -31,7 +31,7 @@ L > 1 day. Rank = impact × 1/effort, user requests first among equals.
 | 10 | **Enable groups** (Alt+Shift+G) | `OptionsEnableGroupsAction` "Checked": true, ShortCut 41031 [DFM] | none | L–M | M | later |
 | 11 | **Blend recorded notes** key (Ctrl+B) / **Loop record** toolbar toggle | `OptionsBlendRecordedNotesAction` 16450 = Ctrl+B, `OptionsLoopRecordAction` [DFM] | overdub / replace and loop recording exist in the record menu, no keys or toolbar toggles | L–M | S | later |
 | 12 | **32-bit VST2 plugins** (FL: `System/Tools/Bridge/32bit/ilbridge.exe`) | REA_rodada68 / 79 [FILES, DECOMP ilbridge] | 64-bit only; LYNX's sandbox (`engine/PluginSandbox`) runs plugins in a child LYNX.exe | M (old plugins) | L | **needs user decision** (§4) |
-| 13 | Share link for projects through api.lynx-share.com | docs/design/SHARE_API.md §2.6 (LYNX-own, no FL equivalent) | server live, app does not use it | M | M–L | Online Sessions area → round 169j / coordinator |
+| 13 | Share link for projects through api.example.invalid | docs/design/SHARE_API.md §2.6 (LYNX-own, no FL equivalent) | server live, app does not use it | M | M–L | Online Sessions area → round 169j / coordinator |
 | 14 | "Audio clips" channel group | REA_rodada168t §3 [DECOMP 0xfff0b0] | **done** in 168t (`core/RackFilter.h`, 57cb7802): the rack's filter offers *Audio clips* and *Unsorted*; rendered clips are audio clip channels, so they show there | — | — | nothing to do |
 
 ## 2. FL behaviour of the items done this round
@@ -134,8 +134,8 @@ has no controls in its DFM).
 ## 4. Needs user decision
 
 - **32-bit VST2 plugins (bridge).** FL hosts them through `ilbridge.exe` (32-bit). LYNX could build its sandbox worker
-  (`--plugin-host`, shared-memory audio, already used for "Make bridged") as a separate 32-bit `LYNX-bridge32.exe`
-  (the Windows build already makes a 32-bit `lynx-asio32.dll` with zig, so the toolchain is there), plus a 32-bit scan.
+  (`--plugin-host`, shared-memory audio, already used for "Make bridged") as a separate 32-bit `Taktloom-bridge32.exe`
+  (the Windows build already makes a 32-bit `taktloom-asio32.dll` with zig, so the toolchain is there), plus a 32-bit scan.
   Pros: old freeware / discontinued VST2 synths work, a common FL-migrant ask. Cons: a second Windows binary to build,
   sign and ship (+~15 MB), cross-bitness IPC structs and editor embedding to verify, 3–5 days; Windows only.
 

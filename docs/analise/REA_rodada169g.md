@@ -47,7 +47,7 @@ they are only left out of the Featured list because their match is Close. The Sy
 what they need. README, website (15 languages: Sytrus = "Close", correct), the in-app texts and the Microsoft Store
 listing (`lynx-listings-v3/listings.csv`: no plugin named) needed no change.
 
-## 3. Crash reports (lynx-share.com/api/reports.php → crash-fetch.sh → /mnt/d/lynx-work/crash-reports)
+## 3. Crash reports (example.invalid/api/reports.php → crash-fetch.sh → /mnt/d/lynx-work/crash-reports)
 
 196 reports on the server, 117 new; since 2026-10-31 12:00: 161 (crash / hang / manual 86, the rest "unclean" exits
 without a stack). By version: mostly 0.1.21 (136 of all), 0.1.22: 16.

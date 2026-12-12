@@ -19,7 +19,7 @@
 #define JucePlugin_Build_LV2 0
 #define JucePlugin_Enable_ARA 0
 #define JucePlugin_Manufacturer "Ka1-S"
-#define JucePlugin_ManufacturerWebsite "https://lynx-share.com"
+#define JucePlugin_ManufacturerWebsite "https://github.com/nofears00/Taktloom"
 #define JucePlugin_ManufacturerEmail ""
 #define JucePlugin_ManufacturerCode 0x4b613153 // 'Ka1S'
 #define JucePlugin_Desc "Taktloom plugin"

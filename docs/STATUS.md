@@ -72,7 +72,7 @@ Core Audio / ALSA + JACK (PipeWire).
   to help fix it?" (Send / Show what will be sent / Don't send, "Always send without asking", "Report on GitHub
   instead" with the bug form prefilled, "Open the folder with the report"); Help › Report a problem… for manual
   reports; Settings › General › Crash reports: Ask / Always send / Never. Anonymised JSON (no user or machine name,
-  no file names unless ticked, no audio / projects) gzip-POSTed to lynx-share.com/api/crash.php in the background,
+  no file names unless ticked, no audio / projects) gzip-POSTed to example.invalid/api/crash.php in the background,
   retried once at the next start when offline (docs/analise/REA_rodada159.md, PRIVACY.md).
 - **Opening FL projects** behind a progress panel (round 112): samples decoded in parallel off the UI thread, hosted
   plugins created one by one with their names shown ("Loading Auto-Tune Pro... 3/12"), no repeated plugin searches,
@@ -865,7 +865,7 @@ Confirmed empirically on the demo projects:
 - **LYNX ASIO** (own universal ASIO driver over WASAPI, REA rounds 97 and 106): shared or exclusive mode, playback
   and recording with drift-compensated full duplex (adaptive sinc resampler on the input), lost capture frames
   replaced in time, control panel with device in/out, buffer, mode, margin and a latency readout; 64-bit
-  `lynx-asio.dll` and 32-bit `lynx-asio32.dll` ("Register LYNX ASIO.bat" registers both for other programs).
+  `taktloom-asio.dll` and 32-bit `taktloom-asio32.dll` ("Register LYNX ASIO.bat" registers both for other programs).
   Without registration LYNX lists it as "LYNX ASIO (built in)". Measured on a USB codec: exclusive 144 samples,
   output 6 ms / input 19 ms, real project + recording without glitches (`--rtstress ... --record take.wav`).
 

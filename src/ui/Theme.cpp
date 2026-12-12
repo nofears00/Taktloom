@@ -556,13 +556,13 @@ void fillLaunchTriangle (juce::Graphics& g, juce::Rectangle<float> a, juce::Colo
 // bitmaps there now (Linux unchanged: both switches are the same there).
 static void drawTaktloomStep (juce::Graphics& g, juce::Rectangle<float> box, juce::Colour fill, bool lit)
 {
-    g.setColour (fill.darker (lit ? 0.30f : 0.52f));
-    g.fillRoundedRectangle (box, 3.0f);
-    const auto face = box.withTrimmedBottom (2.0f).reduced (0.5f);
-    g.setColour (fill);
-    g.fillRoundedRectangle (face, 2.5f);
-    g.setColour (fill.brighter (lit ? 0.32f : 0.21f));
-    g.fillRect (face.reduced (2.0f, 0.0f).withTrimmedTop (0.5f).withHeight (1.0f));
+    g.setColour (fill.darker (lit ? 0.35f : 0.62f));
+    g.fillRoundedRectangle (box, 2.5f);
+    const auto face = box.reduced (1.0f, 0.0f).withTrimmedTop (lit ? 2.0f : 1.0f).withTrimmedBottom (lit ? 1.0f : 3.0f);
+    g.setColour (lit ? fill : fill.darker (0.08f));
+    g.fillRoundedRectangle (face, 2.0f);
+    g.setColour (lit ? fill.brighter (0.48f) : fill.brighter (0.19f));
+    g.fillRoundedRectangle (face.reduced (2.0f, 0.0f).withTrimmedTop (1.0f).withHeight (lit ? 2.0f : 1.0f), 0.75f);
 }
 
 void drawKeycap (juce::Graphics& g, juce::Rectangle<int> r, juce::Colour fill, bool lit)

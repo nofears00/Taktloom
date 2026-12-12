@@ -167,7 +167,7 @@ int runBridge32Test (const juce::String& pluginArg, const juce::String& reportPa
     report << "module_32bit=" << (isModule32Bit (pluginPath) ? 1 : 0) << " bridge=" << bridge32Executable().getFullPathName()
            << " exists=" << (bridge32Executable().existsAsFile() ? 1 : 0) << "\n";
     if (! isModule32Bit (pluginPath) || ! bridge32Executable().existsAsFile())
-        fail ("not a 32-bit module, or LYNX-bridge32.exe missing");
+        fail ("not a 32-bit module, or Taktloom-bridge32.exe missing");
     PluginHost host (false);
     auto t0 = juce::Time::getMillisecondCounterHiRes();
     host.addPluginFile (juce::File (pluginPath));

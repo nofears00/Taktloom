@@ -6,7 +6,7 @@
 #include <juce_audio_processors/juce_audio_processors.h>
 
 // What the sandbox's child side (engine/SandboxWorker.cpp) needs from the program it runs in (round 176a): LYNX.exe
-// implements these with its PluginHost (engine/PluginSandbox.cpp); the 32-bit bridge LYNX-bridge32.exe with its own
+// implements these with its PluginHost (engine/PluginSandbox.cpp); the 32-bit bridge Taktloom-bridge32.exe with its own
 // small set of plugin formats (bridge/Bridge32Main.cpp).
 namespace lynx::sandboxhost
 {

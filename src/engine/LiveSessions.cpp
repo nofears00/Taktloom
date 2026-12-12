@@ -400,6 +400,8 @@ void LiveSessionManager::start (const Options& o)
     keptHinted.clear();
     if (isActive())
         return;
+    if (! offline::enabled() && o.relay.trim().isEmpty())
+        return setState (State::ended, tr ("Set TAKTLOOM_RELAY_URL to your session server before starting a live session."));
     options = o;
     host = true;
     me = session::hostTag;
@@ -519,6 +521,8 @@ void LiveSessionManager::join (const juce::String& code, const Options& o)
     keptHinted.clear();
     if (isActive())
         return;
+    if (! offline::enabled() && o.relay.trim().isEmpty())
+        return setState (State::ended, tr ("Set TAKTLOOM_RELAY_URL to your session server before joining a live session."));
     options = o;
     host = false;
     peers.clear();

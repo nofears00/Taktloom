@@ -22,7 +22,7 @@ namespace lynx
 {
 namespace
 {
-// LYNX ASIO's class id (asio/LynxAsio.cpp)
+// LYNX ASIO's class id (asio/TaktloomAsio.cpp)
 constexpr const wchar_t* lynxAsioClsid = L"{E987C593-898E-4557-BFE3-4288B0228718}";
 
 class DllAsioDevice;
@@ -417,8 +417,12 @@ std::unique_ptr<juce::AudioIODeviceType> makeDllAsioDeviceType (const juce::Stri
 
 std::unique_ptr<juce::AudioIODeviceType> makeBuiltInLynxAsioType()
 {
-    const auto dll = juce::File::getSpecialLocation (juce::File::currentExecutableFile).getSiblingFile ("lynx-asio.dll");
-    if (! dll.existsAsFile() || juce::WindowsRegistry::keyExists ("HKEY_LOCAL_MACHINE\\SOFTWARE\\ASIO\\LYNX ASIO"))
+    const auto exe = juce::File::getSpecialLocation (juce::File::currentExecutableFile);
+    auto dll = exe.getSiblingFile ("taktloom-asio.dll");
+    if (! dll.existsAsFile())
+        dll = exe.getSiblingFile ("lynx-asio.dll");
+    if (! dll.existsAsFile() || juce::WindowsRegistry::keyExists ("HKEY_LOCAL_MACHINE\\SOFTWARE\\ASIO\\Taktloom ASIO")
+        || juce::WindowsRegistry::keyExists ("HKEY_LOCAL_MACHINE\\SOFTWARE\\ASIO\\LYNX ASIO"))
         return nullptr;
     return makeDllAsioDeviceType (dll.getFullPathName(), lynxAsioTypeName, lynxAsioTypeName);
 }

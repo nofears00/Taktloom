@@ -5,6 +5,6 @@
 namespace lynx::links
 {
 // The donation page (round 190fq): Help › Support upstream development..., the About window and the start-up note open it.
-// Donating is optional and never unlocks anything. (Also in .github/FUNDING.yml, README.md and website/_src/build.py.)
+// Donating is optional and never unlocks anything. (Also in .github/FUNDING.yml, README.md.)
 inline constexpr const char* donate = "https://ko-fi.com/lynxshare";
 } // namespace lynx::links

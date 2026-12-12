@@ -10,11 +10,10 @@ settings folders keep "Taktloom" so existing installs, links and AppImage update
   "Open with Taktloom" for `.flp` (FL Studio stays the default program), uninstaller in *Apps & features*. The workflow
   also installs and uninstalls it silently as a check.
 - `Taktloom-x.y.z-windows-x64.zip` — portable build (extract and run), with `Demo.lynx`.
-- `Taktloom-x.y.z-x86_64.AppImage` — Linux, one file (no "linux" in the name: AppImage naming rule; embeds update information for a fixed address, `https://lynx-share.com/update/Taktloom-x86_64.AppImage.zsync`, with its `.zsync` next to it. After publishing a release, run `scripts/publish-appimage-update.sh v<label>`: until then Linux update checks keep offering the previous release. The target lives only on the site, never in `website/`, and `scripts/deploy-site.sh` keeps it and reminds you when it is behind; the AppImage
-  catalog warns otherwise). Built in an Ubuntu 22.04 container, so it needs only glibc 2.35; the job fails when
+- `Taktloom-x.y.z-x86_64.AppImage` — Linux, one file. Built in an Ubuntu 22.04 container, so it needs only glibc 2.35; the job fails when
   `scripts/check-linux-compat.sh` finds a newer glibc symbol or a dependency on the system's libstdc++, or when
   `scripts/check-appimage-start.sh` sees it quit within 12 s offline. Carries AppStream metadata
-  (`resources/linux/com.lynx_share.Taktloom.appdata.xml`).
+  (`resources/linux/com.nofears00.taktloom.appdata.xml`).
 - `Taktloom-x.y.z-linux-x86_64.tar.gz` — Linux folder with `install.sh` (per-user install).
 - `Taktloom-x.y.z-macos-universal.dmg` — macOS, ad-hoc signed.
 - `Taktloom-x.y.z-store.msix` — the Microsoft Store package (unsigned; the Store signs it), submitted by hand in Partner

@@ -183,7 +183,6 @@ TEST (donate190fq_one_donation_url_everywhere)
     // the repository's texts carry the same page
     CHECK (fileText (".github/FUNDING.yml").find ("ko_fi: " + name + "\n") != std::string::npos);
     CHECK (fileText ("README.md").find (url) != std::string::npos);
-    CHECK (fileText ("website/_src/build.py").find ("KOFI = \"" + url + "\"") != std::string::npos);
 }
 
 TEST (donate190fq_help_has_support_next_to_about_in_every_layout)

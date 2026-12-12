@@ -126,9 +126,9 @@
         {
             const auto menu = helpMenu();
             const auto items = texts (menu);
-            check ("G-20 / G-21: Help has Tutorials, Manual, FAQ and What's new",
-                   items.contains (tr ("Tutorials (lynx-share.com/learn)...")) && items.contains (tr ("Manual (wiki)..."))
-                       && items.contains (tr ("FAQ and troubleshooting...")) && items.contains (tr ("What's new in this version...")));
+            check ("G-20 / G-21: Help has the Taktloom guide and release notes",
+                   items.contains (tr ("Taktloom guide..."))
+                       && items.contains (tr ("What's new in this version...")));
             check ("G-11: the tour's item says it switches (Pattern layout)", items.contains (tr ("First-song tour (Simple layout)")));
             check ("G-12: Search actions shows ? in the Pattern layout", items.joinIntoString ("\n").contains (tr ("Search actions...") + "\t?"));
             menuShot (menu, tr ("Help"), "help-pattern");

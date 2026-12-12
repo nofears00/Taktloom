@@ -176,7 +176,7 @@ root = {
     "name": "Taktloom", "SPDXID": "SPDXRef-LYNX-SHARE", "versionInfo": label,
     "downloadLocation": f"git+https://github.com/Ka1-S/LYNX-SHARE@{commit}" if commit != "unknown"
                         else "https://github.com/Ka1-S/LYNX-SHARE",
-    "homepage": "https://lynx-share.com", "filesAnalyzed": False,
+    "homepage": "https://github.com/nofears00/Taktloom", "filesAnalyzed": False,
     "licenseConcluded": "AGPL-3.0-only", "licenseDeclared": "AGPL-3.0-only",
     "copyrightText": NOA, "supplier": "Person: Ka1-S",
     "primaryPackagePurpose": "APPLICATION",

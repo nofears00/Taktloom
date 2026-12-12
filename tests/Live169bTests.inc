@@ -652,7 +652,7 @@ TEST (live169b_invite_code_and_encryption)
     for (auto& ch : loose)
         ch = ch == '-' ? ' ' : (char) std::tolower ((unsigned char) ch);
     CHECK (parseCode (loose) && parseCode (loose)->secret == invite.secret);
-    CHECK (parseCode ("https://lynx-share.com/join#" + code) && parseCode ("https://lynx-share.com/join#" + code)->room == invite.room);
+    CHECK (parseCode ("https://example.invalid/join#" + code) && parseCode ("https://example.invalid/join#" + code)->room == invite.room);
     CHECK (! parseCode ("LYNX-ABC") && ! parseCode (code + "X") && ! parseCode ("LYNX-2SYQ7-5E66T-!!!!-AAAA-AAAA-AAAA"));
 
     const auto keys = derive (invite);

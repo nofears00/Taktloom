@@ -41,10 +41,10 @@ void setPluginAlwaysSeparate (const juce::String& name, bool on);
 juce::StringArray pluginsAlwaysSeparate();
 
 // 32-bit plugins (round 176a, Windows x64 only): LYNX is 64-bit and can't load a 32-bit module, so a 32-bit VST2 / VST3
-// always runs in the 32-bit bridge LYNX-bridge32.exe (next to LYNX.exe) — the same separate-process protocol as "Make
+// always runs in the 32-bit bridge Taktloom-bridge32.exe (next to LYNX.exe) — the same separate-process protocol as "Make
 // bridged", as FL runs them in its System\Tools\Bridge\32bit\ilbridge.exe. The scan describes them there too.
 bool bridge32Supported();               // this build can run them (Windows x64); elsewhere the option is hidden
-juce::File bridge32Executable();        // LYNX-bridge32.exe beside LYNX.exe (it may be missing)
+juce::File bridge32Executable();        // Taktloom-bridge32.exe beside LYNX.exe (it may be missing)
 bool isModule32Bit (const juce::String& fileOrIdentifier); // a 32-bit x86 VST2 DLL / VST3 bundle or file
 bool isPlugin32Bit (const juce::PluginDescription& description);
 // Issue #209: the answer without touching the plugin's file — what this run or an earlier one found (kept in

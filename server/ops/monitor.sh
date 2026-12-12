@@ -16,9 +16,11 @@ check() { # name url unit
 }
 api=$(check api http://127.0.0.1:8081/health lynx-api)
 relay=$(check relay http://127.0.0.1:8082/health lynx-relay)
-pub=ok
-for h in api relay; do
-  if ! curl -sf -m 15 -o /dev/null "https://$h.lynx-share.com/health"; then pub=FAIL; fi
+pub=unconfigured
+for url in "${TAKTLOOM_API_URL:-}" "${TAKTLOOM_RELAY_URL:-}"; do
+  [ -n "$url" ] || continue
+  [ "$pub" != unconfigured ] || pub=ok
+  if ! curl -sf -m 15 -o /dev/null "${url%/}/health"; then pub=FAIL; fi
 done
 if [ "$pub" = FAIL ] && [ "$api" = ok ] && [ "$relay" = ok ]; then
   if [ -e "$STATE/public.fail" ]; then warn "public HTTPS failed twice: reloading caddy"; systemctl reload-or-restart caddy; rm -f "$STATE/public.fail"

@@ -6,10 +6,10 @@ picture of the workspace (Pillow).
 
 --window: the workspace picture shown in the frame on the right, best the 2x render (3840 x 2160) of the hero
 (snap/s-desktop-all.png of scripts/site-shots.sh: Channel Rack, Piano Roll, Playlist and Mixer on the demo song).
-Default: website/assets/img/hero@2x.webp, else hero.webp. scripts/site-shots.py calls this with the render itself;
+Pass a workspace screenshot with --window.
 tools/make_logo.py (site) calls it with the default after a logo change.
 
-The words live in TEXT below: change them here, never in the picture (README, website and this card say the same:
+The words live in TEXT below: change them here, never in the picture (README and this card say the same:
 the formats Taktloom opens and exports, the plugin formats per OS, the repository URL). The fonts are Segoe UI (bold,
 semibold, regular) as the card always had; where Windows' fonts are not found (C:\\Windows\\Fonts, also through
 /mnt/c in WSL) the app's own Open Sans (resources/fonts) is used instead, and the script says so.
@@ -33,7 +33,7 @@ TEXT = {
         "VST3, CLAP, VST2, AU, LV2 · free and open source",
     ],
     "pills": ["Windows", "macOS", "Linux"],
-    "site": "lynx-share.com",
+    "site": "github.com/nofears00/Taktloom",
     "url": "github.com/Ka1-S/LYNX-SHARE",
 }
 

@@ -25,7 +25,7 @@ DEFAULT_NAME = "nofears00.Taktloom"
 DEFAULT_PUBLISHER = "CN=Taktloom"
 DEFAULT_DISPLAY = "Taktloom"
 UNSIGNED_OID = "OID.2.25.311729368913984317654407730594956997722=1"
-APP_FILES = ("Taktloom.exe", "lynx-asio.dll", "onnxruntime.dll", "LYNX-bridge32.exe")  # (lynx-asio32.dll is for registering with 32-bit hosts: not in the package)
+APP_FILES = ("Taktloom.exe", "taktloom-asio.dll", "onnxruntime.dll", "Taktloom-bridge32.exe")  # (taktloom-asio32.dll is for registering with 32-bit hosts: not in the package)
 
 
 def msix_version(version, store_build=0):
@@ -55,7 +55,7 @@ def xml_escape(text):
 def main(argv):
     ap = argparse.ArgumentParser()
     ap.add_argument("--version", required=True)
-    ap.add_argument("--bin", required=True, help="folder with Taktloom.exe (and lynx-asio.dll)")
+    ap.add_argument("--bin", required=True, help="folder with Taktloom.exe (and taktloom-asio.dll)")
     ap.add_argument("--out", required=True)
     ap.add_argument("--identity-name", default=os.environ.get("MSIX_IDENTITY_NAME") or DEFAULT_NAME)
     ap.add_argument("--publisher", default=os.environ.get("MSIX_PUBLISHER") or DEFAULT_PUBLISHER)

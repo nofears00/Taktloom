@@ -5,7 +5,7 @@ Users asked for this in discussion #10, and the user decided on it on 2026-11-04
 LYNX is a 64-bit program. A 64-bit process cannot load a 32-bit DLL, so old 32-bit VST2 / VST3 plugins did not work
 at all: the scan child's `LoadLibrary` failed, and the file was remembered as "no plugins". FL Studio 2026 runs them
 in a 32-bit helper process, `System\Tools\Bridge\32bit\ilbridge.exe`. LYNX now does the same with
-`LYNX-bridge32.exe`.
+`Taktloom-bridge32.exe`.
 
 Evidence tags: **[DECOMP]** Ghidra / objdump on FL's own binaries; **[DATA]** strings, DFM forms, files;
 **[EXEC]** our own runs; **[UI]** FL screenshots. No third-party plugin was disassembled. The only plugin used is
@@ -19,7 +19,7 @@ LYNX's own test synth (`tools/testplugin/lynx_test_vst2.c`), built for x86.
     doorbells.
   - State and editor requests go through messages.
   - A hang or crash of the child mutes the plugin.
-- **The 32-bit toolchain.** The Windows build already made `lynx-asio32.dll` with zig `x86-windows-gnu`.
+- **The 32-bit toolchain.** The Windows build already made `taktloom-asio32.dll` with zig `x86-windows-gnu`.
 - **The scan.** Each file is described in a child process (`--scan-one`). A 32-bit DLL came back empty. It went into
   `scan-empty.txt` and was skipped after that.
 
@@ -86,7 +86,7 @@ The shots are in the round's work folder (`fl15c` … `fl36c`).
 
 ## 4. LYNX design
 
-- **`LYNX-bridge32.exe`** (`src/bridge/Bridge32Main.cpp`, `scripts/build-bridge32.sh`) is a small JUCE app built for
+- **`Taktloom-bridge32.exe`** (`src/bridge/Bridge32Main.cpp`, `scripts/build-bridge32.sh`) is a small JUCE app built for
   x86.
   - Only the modules a plugin host needs: core, data_structures, events, graphics, gui_basics, gui_extra,
     audio_basics, audio_processors.
@@ -117,7 +117,7 @@ The shots are in the round's work folder (`fl15c` … `fl36c`).
 - **Routing.**
   - `PluginHost::createInstance`: a 32-bit plugin always goes to the sandbox, in the bridge, whatever "Make
     bridged" says. FL does the same.
-  - `createSandboxedPlugin` picks `LYNX-bridge32.exe` by itself. The crash notes say "32-bit bridge".
+  - `createSandboxedPlugin` picks `Taktloom-bridge32.exe` by itself. The crash notes say "32-bit bridge".
   - Scan: `scanOne` starts the bridge for a 32-bit file. Without the bridge the file is skipped and not marked bad.
   - `addPluginFile` (Plugin manager "Add plugin file", the tests) goes through the same path.
   - `scan-empty.txt`: an empty result for a 32-bit file only counts when the bridge produced it (`|bridge32`). So

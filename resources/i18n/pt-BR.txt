@@ -1540,7 +1540,6 @@ countries: br
 "Low-latency drivers. LYNX ASIO, FL Studio ASIO and ASIO4ALL work with any device; a manufacturer's ASIO driver works with its own device." = "Drivers de baixa latência. LYNX ASIO, FL Studio ASIO e ASIO4ALL funcionam com qualquer dispositivo; o driver ASIO de um fabricante funciona com o próprio dispositivo."
 "LYNX ASIO (built in)" = "LYNX ASIO (embutido)"
 "Taktloom's own ASIO driver, with any device: playback and recording (microphone) at low latency. \"Driver settings...\" chooses shared or exclusive mode, the output and input devices and shows the latency. For other programs, run \"Register LYNX ASIO\" in Taktloom's folder once." = "O driver ASIO do próprio Taktloom, com qualquer dispositivo: reprodução e gravação (microfone) com baixa latência. \"Configurações do driver...\" escolhe o modo compartilhado ou exclusivo, os dispositivos de saída e entrada e mostra a latência. Para outros programas, execute \"Register LYNX ASIO\" na pasta do Taktloom uma vez."
-"Taktloom's own ASIO driver, with any device: playback and recording (microphone) at low latency. \"Driver settings...\" chooses shared or exclusive mode, the output and input devices and shows the latency. To use it in other programs, install Taktloom from lynx-share.com (the installer registers it)." = "O driver ASIO do próprio Taktloom, com qualquer dispositivo: reprodução e gravação (microfone) com baixa latência. \"Configurações do driver...\" escolhe o modo compartilhado ou exclusivo, os dispositivos de saída e entrada e mostra a latência. Para usá-lo em outros programas, instale o Taktloom pelo lynx-share.com (o instalador o registra)."
 "Smaller buffers answer faster when you play; larger ones give the CPU more room (fewer clicks)." = "Buffers menores respondem mais rápido quando você toca; maiores dão mais folga à CPU (menos estalos)."
 "With recording on, the sound card input becomes a Playlist clip (the Input device above)." = "Com a gravação ligada, a entrada da placa de som vira um clipe na Playlist (o dispositivo de entrada acima)."
 "{0} samples ({1} ms)" = "{0} amostras ({1} ms)"
@@ -4683,7 +4682,6 @@ countries: br
 "Ask after a crash or freeze" = "Perguntar depois de uma falha ou travamento"
 "Always send" = "Sempre enviar"
 "Never send" = "Nunca enviar"
-"A report holds Taktloom's version, your system and audio device, the crash or freeze file and the last steps, without your name, file names or projects. It goes to lynx-share.com only with your consent (Help > Report a problem... sends one by hand)." = "Um relatório contém a versão do Taktloom, seu sistema e dispositivo de áudio, o arquivo da falha ou do travamento e os últimos passos, sem seu nome, nomes de arquivos ou projetos. Ele vai para lynx-share.com só com o seu consentimento (Ajuda > Relatar um problema... envia um manualmente)."
 
 # Linux audio: native PipeWire driver and real-time priority (round 161)
 "PipeWire (native)" = "PipeWire (nativo)"
@@ -9764,7 +9762,6 @@ countries: br
 "First-song tour (Simple layout)" = "Tour da primeira música (layout Simple)"
 "The first-song tour runs in the Simple layout. Switch to it? (View › Layout style brings you back.)" = "O tour da primeira música roda no layout Simple. Mudar para ele? (Exibir › Estilo de layout traz você de volta.)"
 "Switch and start" = "Mudar e começar"
-"Tutorials (lynx-share.com/learn)..." = "Tutoriais (lynx-share.com/learn)..."
 "Manual (wiki)..." = "Manual (wiki)..."
 "FAQ and troubleshooting..." = "FAQ e solução de problemas..."
 "What's new in this version..." = "Novidades desta versão..."

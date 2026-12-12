@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Cross build of LYNX-bridge32.exe (round 176a): the 32-bit plugin bridge, Windows x86, with Zig (clang + MinGW-w64).
+# Cross build of Taktloom-bridge32.exe (round 176a): the 32-bit plugin bridge, Windows x86, with Zig (clang + MinGW-w64).
 # Taktloom.exe (64-bit) runs every 32-bit VST2 / VST3 plugin in one of these processes (src/bridge/Bridge32Main.cpp).
 #
-#   scripts/build-bridge32.sh   -> $OUT/LYNX-bridge32.exe   (OUT defaults to build-win; objects in $OUT/x86)
+#   scripts/build-bridge32.sh   -> $OUT/Taktloom-bridge32.exe   (OUT defaults to build-win; objects in $OUT/x86)
 #
 # Called by scripts/build-windows-zig.sh after Taktloom.exe (it reuses that script's patched JUCE copies, the version header
 # and the shared object cache when it runs from there). Only the JUCE modules a plugin host needs are compiled.
@@ -16,7 +16,7 @@ JOBS="${JOBS:-$(nproc)}"
 TARGET=x86-windows-gnu
 B="$OUT/x86"
 mkdir -p "$B/juce" "$B/app" "$OUT/shim"
-echo '#include <dbghelp.h>' > "$OUT/shim/Dbghelp.h"
+printf '%s\n' '#pragma once' '#include_next <dbghelp.h>' > "$OUT/shim/Dbghelp.h"
 
 VERSION="$(sed -n 's/^project(Taktloom VERSION \([0-9]*\.[0-9]*\.[0-9]*\(\.[0-9]*\)\{0,1\}\).*/\1/p' CMakeLists.txt)"
 MODULES=(juce_core juce_data_structures juce_events juce_graphics juce_gui_basics juce_gui_extra juce_audio_basics juce_audio_processors)
@@ -27,7 +27,7 @@ MODULES=(juce_core juce_data_structures juce_events juce_graphics juce_gui_basic
     echo '#define JUCE_USE_CURL 0'
     echo '#define JUCE_WEB_BROWSER 0'
     echo '#define JUCE_PLUGINHOST_VST3 1'
-    echo '#define JUCE_APPLICATION_NAME_STRING "LYNX-bridge32"'
+    echo '#define JUCE_APPLICATION_NAME_STRING "Taktloom-bridge32"'
     echo "#define JUCE_APPLICATION_VERSION_STRING \"$VERSION\""
     for m in "${MODULES[@]}"; do echo "#define JUCE_MODULE_AVAILABLE_$m 1"; done
 } > "$B/JuceConfig.h.new"
@@ -91,12 +91,12 @@ if [[ ! -f "$OUT/lynx_version.h" ]]; then
     IFS=. read -r VMAJ VMIN VPAT VREV <<< "$VERSION"
     printf '#pragma once\n#define LYNX_VERSION_MAJOR %s\n#define LYNX_VERSION_MINOR %s\n#define LYNX_VERSION_PATCH %s\n#define LYNX_VERSION_REVISION %s\n#define LYNX_VERSION_STR "%s"\n' "$VMAJ" "$VMIN" "$VPAT" "${VREV:-0}" "$VERSION" > "$OUT/lynx_version.h"
 fi
-( cd resources && "$ZIG" rc /i "$OUT_ABS" /fo "$OUT_ABS/x86/LYNX-bridge32.res" LYNX-bridge32.rc )
-"$ZIG" c++ -target "$TARGET" -O2 -o "$OUT/LYNX-bridge32.exe" "$B"/juce/*.o "${OBJECTS[@]}" "$B/LYNX-bridge32.res" \
+( cd resources && "$ZIG" rc /i "$OUT_ABS" /fo "$OUT_ABS/x86/Taktloom-bridge32.res" Taktloom-bridge32.rc )
+"$ZIG" c++ -target "$TARGET" -O2 -o "$OUT/Taktloom-bridge32.exe" "$B"/juce/*.o "${OBJECTS[@]}" "$B/Taktloom-bridge32.res" \
     -Wl,--subsystem,windows \
     -lole32 -loleaut32 -luuid -lwinmm -lws2_32 -lshlwapi -lversion -lwininet -limm32 -lcomdlg32 \
     -lgdi32 -luser32 -lcomctl32 -lshell32 -ladvapi32 -lrpcrt4 -ldbghelp -lsetupapi -luxtheme -ldwmapi \
     -ld2d1 -ldcomp -ldwrite -ldxgi -ld3d11 -ldxguid -lwsock32 -lopengl32 -lpropsys -lmfplat -lmfuuid -lksuser
 # large-address aware: 4 GB for big sample-based 32-bit instruments (zig's linker has no flag for it)
-python3 -I scripts/pe_set_laa.py "$OUT/LYNX-bridge32.exe"
-ls -la "$OUT/LYNX-bridge32.exe"
+python3 -I scripts/pe_set_laa.py "$OUT/Taktloom-bridge32.exe"
+ls -la "$OUT/Taktloom-bridge32.exe"

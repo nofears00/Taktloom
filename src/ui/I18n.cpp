@@ -76,12 +76,24 @@ juce::String withPlatformKeys (const juce::String& english, const juce::String& 
 
 juce::String translated (const juce::String& english)
 {
+    auto shown = english;
     if (const auto map = textMap())
     {
         const auto it = map->find (english);
-        return withPlatformKeys (english, it != map->end() ? it->second : english);
+        if (it != map->end())
+            shown = it->second;
     }
-    return withPlatformKeys (english, english); // (no table: English as written)
+    if (shown.contains ("LYNX"))
+    {
+        shown = shown.replace ("LYNX-SHARE", "Taktloom").replace ("LYNX SHARE", "Taktloom");
+        const auto partOfIdentifier = [] (juce::juce_wchar c) {
+            return c <= 127 && (juce::CharacterFunctions::isLetterOrDigit (c) || c == '_');
+        };
+        for (auto at = shown.indexOf ("LYNX"); at >= 0; at = shown.indexOf (at + 4, "LYNX"))
+            if ((at == 0 || ! partOfIdentifier (shown[at - 1])) && ! partOfIdentifier (shown[at + 4]))
+                shown = shown.replaceSection (at, 4, "Taktloom");
+    }
+    return withPlatformKeys (english, shown);
 }
 } // namespace
 
@@ -118,10 +130,10 @@ juce::String tr (const char* englishUtf8)
 juce::String trc (const char* contextAndEnglishUtf8)
 {
     const auto key = juce::String::fromUTF8 (contextAndEnglishUtf8);
-    const auto text = translated (key);
-    if (text != key || ! key.startsWithChar ('@'))
-        return text;
-    return key.fromFirstOccurrenceOf (": ", false, false);
+    if (key.startsWithChar ('@'))
+        if (const auto map = textMap(); map == nullptr || map->find (key) == map->end())
+            return translated (key.fromFirstOccurrenceOf (": ", false, false));
+    return translated (key);
 }
 
 juce::String tr (const char* englishUtf8, std::initializer_list<juce::String> args)

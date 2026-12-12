@@ -26,7 +26,7 @@ match, so no FL reverse engineering. Design and what was built: [docs/design/ONL
   revision numbers its guests had already seen).
 - **Windows `--selftest`**: `live_session=OK`, FLAC packs s16 17 %, s24 35 % of the WAV (byte-exact), f32 and tiny
   sent raw.
-- **Windows `--livetest` on relay.lynx-share.com with `--plugin` (LYNX Test Synth.vst3)**: 37/37 ok, three runs in
+- **Windows `--livetest` on relay.example.invalid with `--plugin` (LYNX Test Synth.vst3)**: 37/37 ok, three runs in
   a row (31.7 s, 31.2 s, 31.4 s). Typical numbers: room 1.1–1.5 s, two guests in 1.6 s, late guest 1.8 s, chat to
   everyone 0.29 s, Ana's 1.2 MB WAV hashed off the thread and sent as a FLAC pack (955 KiB saved), guest drop →
   resumed by replay 2.65 s, host drop → everyone resumed 2.6 s, live stand-in rendered and at Rui 5.1 s, re-rendered

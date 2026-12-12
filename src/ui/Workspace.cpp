@@ -212,7 +212,7 @@ public:
         using namespace theme;
         g.fillAll (colour::bg2);
         auto strip = getLocalBounds().removeFromTop (Workspace::titleHeight);
-        g.setColour (colour::bg3);
+        g.setColour (titleColour());
         g.fillRect (strip);
         g.setColour (colour::border);
         g.fillRect (strip.removeFromBottom (1));
@@ -222,15 +222,15 @@ public:
     {
         using namespace theme;
 
-        if (focused) // the focused panel gets the accent along its title
+        if (focused)
         {
             g.setColour (colour::accent);
-            g.fillRect (0, 0, getWidth(), 2);
+            g.fillRect (1, 4, 2, Workspace::titleHeight - 8);
         }
 
         if (! owner.isDetached (panel))
         {
-            g.setColour (focused ? colour::borderStrong.brighter (0.15f) : colour::borderStrong);
+            g.setColour (focused ? colour::accent.withAlpha (0.44f) : colour::border);
             g.drawRect (getLocalBounds(), 1);
         }
     }
@@ -501,6 +501,12 @@ public:
     bool isFocusedPanel() const { return focused; }
 
 private:
+    juce::Colour titleColour() const
+    {
+        using namespace theme::colour;
+        return focused ? bg4.interpolatedWith (accent, 0.13f) : bg3;
+    }
+
     // the title text (a child, so it stays visible over an editor sharing the title row)
     struct TitleLabel final : juce::Component, ui::HintSource
     {
@@ -509,8 +515,8 @@ private:
         void paint (juce::Graphics& g) override
         {
             using namespace theme;
-            g.setColour (colour::bg3);
-            g.fillRect (getLocalBounds().withTrimmedTop (2));
+            g.setColour (frame.titleColour());
+            g.fillRect (getLocalBounds());
             g.setColour (frame.isFocusedPanel() ? colour::textPrimary : colour::textSecondary);
             g.setFont (font (type::body, true));
             g.drawFittedText (frame.getTitle(), getLocalBounds().withTrimmedLeft (4 + menuSize + 6).withTrimmedRight (8),
@@ -845,7 +851,7 @@ struct Workspace::PanelKeyRouter final : juce::KeyListener
     }
 };
 
-Workspace::Workspace()
+Workspace::Workspace() : splitPatternLayout (brand::isTaktloom)
 {
     for (int i = 0; i < workspace::panelCount; ++i)
     {
@@ -1955,11 +1961,11 @@ bool Workspace::loadLayout (const juce::File& file)
     return applyLayoutText (file.loadFileAsString());
 }
 
-void Workspace::setPersistent (bool shouldPersist)
+void Workspace::setPersistent (bool shouldPersist, bool restoreState)
 {
     persistent = shouldPersist;
 
-    if (persistent && ! layoutReady)
+    if (persistent && restoreState && ! layoutReady)
         pendingState = stateFile().loadFileAsString();
 }
 

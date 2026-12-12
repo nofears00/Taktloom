@@ -1175,7 +1175,7 @@ void ChannelRackComponent::paint (juce::Graphics& g)
         // round 190io: the idle keycaps (and the faint steps past the pattern's end) come eight at a time from one tile;
         // the steps that differ (lit, hovered, playing, loop repeats) are drawn over them one by one below
         const auto idleLimit = loopSteps > 0 ? juce::jmin (loopSteps, realSteps) : realSteps;
-        const auto stripsFit = stepGroup() >= 4; // (a strip is two 4-step halves of one colour each; x/8, x/16: step by step)
+        const auto stripsFit = stepGroup() == 4; // each cached strip contains two four-step beats
         const auto stripKind = [&] (int step) { // 1: a keycap strip covers it, 2: a ghost strip, 0: drawn alone
             const auto start = step / 8 * 8;
             return ! stripsFit ? 0 : start + 8 <= idleLimit ? 1 : start >= realSteps && start + 8 <= steps ? 2 : 0;
@@ -1608,7 +1608,7 @@ void ChannelRackComponent::paintAutomationSteps (juce::Graphics& g, juce::Rectan
     const auto s = g.getInternalContext().getPhysicalPixelScaleFactor();
     const auto scale = (int) std::round (s);
     const auto w = steps * stepWidth, h = rowHeight - 10;
-    const auto stripsFit = stepGroup() >= 4; // (issue #279: x/8, x/16 alternate every 2 / 1 steps: drawn step by step)
+    const auto stripsFit = stepGroup() == 4;
     if (stripsFit && ! pianoRollView && ui::paintCache() && realSteps % 8 == 0 && steps % 8 == 0 && steps > 0 && scale >= 1 && scale <= 3
         && std::abs (s - (float) scale) <= 1.0e-4f && bg2.isOpaque() && steps * stepWidth * scale <= 16384
         && dynamic_cast<juce::LowLevelGraphicsSoftwareRenderer*> (&g.getInternalContext()) != nullptr)
@@ -2371,17 +2371,23 @@ void ChannelRackComponent::applyAutoPaint (const juce::MouseEvent& e)
 {
     const auto a = autoPaintRow;
     const auto step = (e.x - gridLeft()) / stepWidth;
-    if (a < 0 || a >= (int) engine.getSong().automations.size() || step < 0 || step >= shownSteps() || e.x < stickyX + gridLeft()
-        || step == lastPaintedStep)
+    if (a < 0 || a >= (int) engine.getSong().automations.size() || step < 0 || step >= shownSteps() || e.x < stickyX + gridLeft())
+    {
+        lastPaintedStep = -1;
         return;
+    }
+    if (step == lastPaintedStep)
+        return;
+    const auto previous = lastPaintedStep < 0 ? step : lastPaintedStep;
     lastPaintedStep = step;
     const auto on = paintMode == PaintMode::add;
-    engine.editSong ([a, step, on] (Song& s) {
+    engine.editSong ([a, start = std::min (previous, step), end = std::max (previous, step), on] (Song& s) {
         auto& p = s.activePattern();
-        if (p.hasAutoStep (a, step) != on)
-            p.toggleAutoStep (a, step);
+        for (auto column = start; column <= end; ++column)
+            if (p.hasAutoStep (a, column) != on)
+                p.toggleAutoStep (a, column);
         if (on) // (a ghost step: the pattern's set length grows, as a channel's step makes it)
-            p.lengthTicks = lengthWithStep (p.lengthTicks, step, ticksPerStep, s.barTicks());
+            p.lengthTicks = lengthWithStep (p.lengthTicks, end, ticksPerStep, s.barTicks());
     });
 }
 
@@ -4086,35 +4092,35 @@ void ChannelRackComponent::applyPaint (const juce::MouseEvent& e)
 {
     const auto& song = engine.getSong();
     const auto row = rowAtY (e.y);
-    auto step = (e.x - gridLeft()) / stepWidth;
-    if (const auto loop = loopStepsOf (row); loop > 0 && step >= loop && step < numSteps())
-        step %= loop; // a loop repeat edits the step it repeats
-
-    if (laneBounds().contains (e.getPosition()) || (advancedLoopShown() && e.x >= loopBoxBounds (0).getX() - 3))
-        return;
-    if (! autoRows.empty() && automationRowAt (e.y) >= 0) // (round 190oo: an automation clip row has no steps to draw)
-        return;
-
+    const auto step = (e.x - gridLeft()) / stepWidth;
     if (row < 0 || row >= (int) song.channels.size() || step < 0 || step >= shownSteps() || e.x < stickyX + gridLeft()
-        || showsNotePreview (song.activePattern(), row, pianoRollView)) // drag-paint skips note rows
+        || laneBounds().contains (e.getPosition()) || (advancedLoopShown() && e.x >= loopBoxBounds (0).getX() - 3)
+        || (! autoRows.empty() && automationRowAt (e.y) >= 0) || showsNotePreview (song.activePattern(), row, pianoRollView))
+    {
+        lastPaintedRow = lastPaintedStep = -1;
         return;
+    }
 
     if (row == lastPaintedRow && step == lastPaintedStep)
         return;
 
+    const auto previous = row == lastPaintedRow ? lastPaintedStep : step;
     lastPaintedRow = row;
     lastPaintedStep = step;
     const auto on = paintMode == PaintMode::add;
 
-    // FL: setting a step is silent, stopped or playing (issue #11; Ctrl+click on the channel button auditions it).
-    // FL names the undo step "step seq edit" (round 190td, capture C2)
-    engine.editSong (undonames::Action::stepEdit, [row, step, on, mute = muteRemovedSteps] (Song& s) {
+    // Fast drags can skip mouse events. Paint the intervening steps in the same undo gesture.
+    engine.editSong (undonames::Action::stepEdit,
+                     [row, start = std::min (previous, step), end = std::max (previous, step),
+                      loop = loopStepsOf (row), realSteps = numSteps(), on, mute = muteRemovedSteps] (Song& s) {
         auto& p = s.activePattern();
-        setStep (p, row, step, on, mute);
-        // a ghost step of a pattern with a set length: the length grows to the bar holding it (automatic lengths
-        // follow the notes by themselves)
-        if (on)
-            p.lengthTicks = lengthWithStep (p.lengthTicks, step, ticksPerStep, s.barTicks());
+        for (auto column = start; column <= end; ++column)
+        {
+            const auto target = loop > 0 && column < realSteps ? column % loop : column;
+            setStep (p, row, target, on, mute);
+            if (on)
+                p.lengthTicks = lengthWithStep (p.lengthTicks, target, ticksPerStep, s.barTicks());
+        }
     });
 }
 

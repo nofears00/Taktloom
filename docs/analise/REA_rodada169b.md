@@ -25,7 +25,7 @@ match, so no FL reverse engineering. Design and "P2 as built": [docs/design/ONLI
 - Windows `--selftest`: `result=OK`, `live_session=OK (31 entities, 2 not kept by the format: Master [m:0]; Insert 2
   [m:2])` — float parameters the JSON rounds; the host rounds its song once at the start, so every copy holds the same
   values.
-- Windows `LYNX --livetest` over `wss://relay.lynx-share.com`: 19/19 checks, `result=OK`, 9.9 s in all (room 1.1 s,
+- Windows `LYNX --livetest` over `wss://relay.example.invalid`: 19/19 checks, `result=OK`, 9.9 s in all (room 1.1 s,
   two guests in 1.6 s, everyone's edits 2.8 s, a late guest with both samples 2.0 s; 1.2 MB sample fragmented and
   forwarded by the host).
 - GUI: two LYNX instances (fresh `LYNX_PROFILE_DIR`s, `LYNX_TEST_MODE=1`), `--live-host code.txt --live-name Kauan`

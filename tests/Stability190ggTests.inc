@@ -171,7 +171,7 @@ TEST (stability190gg_dropouts_reach_the_cpu_meter_and_the_monitor)
     const auto meter = readFile ("src/ui/Toolbar.cpp");
     CHECK (meter.find ("h.text << \"  \" << dropoutText") != std::string::npos);
     // the troubleshooting page explains the causes
-    const auto wiki = readFile ("website/_src/wiki/troubleshooting.md");
+    const auto wiki = readFile ("docs/TAKTLOOM.md");
     CHECK (wiki.find ("### The sound crackles or drops out") != std::string::npos);
     CHECK (wiki.find ("Driver or system latency") != std::string::npos);
 }

@@ -104,6 +104,32 @@ constexpr int wiresHeight = 14;
 constexpr int laneHeight = switchHeight + sendKnobHeight + wiresHeight + 4;
 constexpr int masterScaleWidth = 17; // the dB numbers beside the master meter (round 162, issue #9)
 
+struct RoutingCounts
+{
+    int sources = 0;
+    int connected = 0;
+};
+
+RoutingCounts routingCounts (const Song& song, const std::vector<int>& selection, int destination)
+{
+    RoutingCounts result;
+    for (const auto source : selection)
+        if (source > 0 && source != destination && source < (int) song.mixer.size())
+        {
+            ++result.sources;
+            result.connected += song.routes (source, destination) ? 1 : 0;
+        }
+    return result;
+}
+
+bool canSendFromSelection (const Song& song, const std::vector<int>& selection, int destination)
+{
+    return std::any_of (selection.begin(), selection.end(), [&] (int source) {
+        return source > 0 && source != destination && source < (int) song.mixer.size()
+            && (song.routes (source, destination) || song.canRoute (source, destination));
+    });
+}
+
 // FL's track latency menu and the track's latency in the PDC plan (defined with the latency menu below; round 190tm: the
 // strip's clock icon opens it)
 double trackLatencyMs (const AudioEngine& engine, int t);
@@ -1992,7 +2018,7 @@ MixerStrips::Part MixerStrips::partAt (int t, juce::Point<int> p) const
     if (headerArea (t).contains (p) || nameArea (t).contains (p))
         return Part::header;
     // FL's route arrow (round 190io): the Send switch from the selected track, as the "→ n" pill
-    if (sending && arrowArea (t).contains (p) && (song.routes (selected, t) || song.canRoute (selected, t)))
+    if (sending && arrowArea (t).contains (p) && canSendFromSelection (song, selection, t))
         return Part::route;
     if (panArea (t).contains (p))
         return Part::pan;
@@ -2006,7 +2032,7 @@ MixerStrips::Part MixerStrips::partAt (int t, juce::Point<int> p) const
         return Part::mute;
     if (t > 0 && soloArea (t).contains (p))
         return Part::solo;
-    if (sending && routeArea (t).contains (p) && (song.routes (selected, t) || song.canRoute (selected, t)))
+    if (sending && routeArea (t).contains (p) && canSendFromSelection (song, selection, t))
         return Part::route;
     if (sending && sendArea (t).contains (p) && song.routes (selected, t))
         return Part::send;
@@ -2655,20 +2681,26 @@ void MixerStrips::paint (juce::Graphics& g)
         {
             const auto r = routeArea (t).toFloat();
             const auto on = song.routes (selected, t);
-            const auto possible = on || song.canRoute (selected, t);
+            const auto counts = routingCounts (song, selection, t);
+            const auto mixed = counts.connected > 0 && counts.connected < counts.sources;
+            const auto possible = counts.connected > 0 || song.canRoute (selected, t)
+                || (hovered (Part::route) && canSendFromSelection (song, selection, t));
             const auto feedsSelected = t > 0 && song.routes (t, selected);
 
             if (possible)
             {
-                theme::fillRoundRect (g, r, radius::sm, on ? colour::accent : hovered (Part::route) ? colour::bg5 : colour::bg0);
-                if (hovered (Part::route))
+                theme::fillRoundRect (g, r, radius::sm, mixed ? colour::accentMuted
+                                                     : on ? colour::accent : hovered (Part::route) ? colour::bg5 : colour::bg0);
+                if (hovered (Part::route) || mixed)
                 {
-                    g.setColour (on ? colour::accentHover : colour::textSecondary);
+                    g.setColour (on || mixed ? colour::accentHover : colour::textSecondary);
                     g.drawRoundedRectangle (r.reduced (0.5f), radius::sm, 1.0f);
                 }
-                g.setColour (on ? colour::onAccent : colour::textSecondary);
-                g.setFont (font (10.0f, on));
-                textcache::drawText (g, (compactLayout ? juce::String() : juce::String::fromUTF8 ("\xe2\x86\x92 ")) + (t == 0 ? juce::String ("M") : juce::String (t)), r.toNearestInt(),
+                g.setColour (mixed ? colour::textPrimary : on ? colour::onAccent : colour::textSecondary);
+                g.setFont (font (10.0f, mixed || on));
+                const auto label = mixed ? juce::String (counts.connected) + "/" + juce::String (counts.sources)
+                    : (compactLayout ? juce::String() : juce::String::fromUTF8 ("\xe2\x86\x92 ")) + (t == 0 ? juce::String ("M") : juce::String (t));
+                textcache::drawText (g, label, r.toNearestInt(),
                             juce::Justification::centred);
 
                 // the route's level knob (FL's route knob), on the routes to inserts and to Master
@@ -3580,9 +3612,17 @@ void MixerStrips::trimUnusedTracks()
 void MixerStrips::linkSelectedChannels (bool startingHere)
 {
     const auto channels = engine.getSelectedChannels();
-    if (startingHere && channels.size() < 2) // (issue #357: FL's item is greyed with one channel and its key does nothing)
+    if (channels.empty() || (startingHere && channels.size() < 2))
         return;
-    engine.editSong ([channels, t = selected, startingHere] (Song& s) { mixerops::linkChannels (s, channels, t, startingHere); });
+    std::vector<int> targets;
+    engine.editSong ([&] (Song& s) { targets = mixerops::linkChannels (s, channels, selected, startingHere); });
+    const auto& tracks = engine.getSong().mixer;
+    if (targets.empty() || selected >= (int) tracks.size())
+        return;
+    const auto name = juce::String::fromUTF8 (tracks[(std::size_t) selected].name.c_str());
+    const auto count = juce::String ((int) targets.size());
+    ui::postHint ({ startingHere ? tr ("{0} channels routed starting at {1}", { count, name })
+                                 : tr ("{0} channels routed to {1}", { count, name }), {} }, 3000);
 }
 
 void MixerStrips::selectLinkedChannels()
@@ -3614,6 +3654,11 @@ void MixerStrips::routeSelection (int t, mixerops::RouteKind kind)
     if (t > 0 && explainLoopingRoutes (engine.getSong(), selection, { t }).nothingToDo())
         return;
     engine.editSong ([sources = selection, t, kind, &linked] (Song& s) {
+        if (kind == K::route)
+        {
+            mixerops::switchSelectedRoute (s, sources, t, true);
+            return;
+        }
         mixerops::routeSelectedTo (s, sources, t, kind);
         if (t >= 0 && t < (int) s.mixer.size())
             for (const auto& fx : s.mixer[(std::size_t) t].effects)
@@ -3650,26 +3695,30 @@ juce::PopupMenu MixerStrips::buildSendMenu (int t)
 
     const auto fromName = juce::String::fromUTF8 (song.mixer[(std::size_t) from].name.c_str());
     juce::PopupMenu menu;
-    const auto sources = (int) std::count_if (selection.begin(), selection.end(), [t] (int x) { return x > 0 && x != t; });
-    menu.addSectionHeader ((sources > 1 ? tr ("{0} selected tracks", { juce::String (sources) }) : fromName)
+    const auto counts = routingCounts (song, selection, t);
+    menu.addSectionHeader ((counts.sources > 1 ? tr ("{0} selected tracks", { juce::String (counts.sources) }) : fromName)
                            + juce::String::fromUTF8 (" \xe2\x86\x92 ") + juce::String::fromUTF8 (song.mixer[(std::size_t) t].name.c_str()));
     // FL's route arrow menu (round 168s, issue #32 [SHOT] r168s c_f10): route / route only / sidechain / sidechain only
     const auto on = song.routes (from, t);
-    const auto can = on || song.canRoute (from, t);
+    const auto can = canSendFromSelection (song, selection, t);
     using K = mixerops::RouteKind;
     // FL (round 170b, REA FUN_012aca70): every item acts on all the selected tracks, not only the current one
     auto route = [this, t] (K kind) { routeSelection (t, kind); };
-    menu.addItem (tr ("Route to this track"), can && ! on, false, [route] { route (K::route); });
+    menu.addItem (tr ("Route to this track"), can && counts.connected < counts.sources, false, [route] { route (K::route); });
     menu.addItem (tr ("Route to this track only"), can, false, [route] { route (K::routeOnly); });
     menu.addSeparator();
     menu.addItem (tr ("Sidechain to this track"), t > 0 && can, false, [route] { route (K::sidechain); });
     menu.addItem (tr ("Sidechain to this track only"), t > 0 && can, false, [route] { route (K::sidechainOnly); });
-    if (on)
+    if (counts.connected > 0)
     {
         menu.addSeparator();
-        addPreFaderItem (menu, from, t);
-        menu.addItem (t == 0 ? tr ("Remove the route to Master") : tr ("Remove this send"),
-                      [this, from, t] { engine.editSong ([from, t] (Song& s) { s.setRoute (from, t, false); }); });
+        if (on)
+            addPreFaderItem (menu, from, t);
+        const auto label = counts.sources > 1 ? tr ("Remove sends from selected tracks")
+            : t == 0 ? tr ("Remove the route to Master") : tr ("Remove this send");
+        menu.addItem (label, [this, sources = selection, t] {
+            engine.editSong ([&] (Song& s) { mixerops::switchSelectedRoute (s, sources, t, false); });
+        });
     }
     return menu;
 }
@@ -3868,7 +3917,14 @@ ui::Hint MixerStrips::hintAt (juce::Point<int> p)
             h.value = juce::String (db, 2) + " dB  " + juce::String (juce::Decibels::decibelsToGain (db), 2);
             break;
         }
-        case Part::route: h.text = name + " - " + tr ("Route the selected inserts to this one (drag after enabling: level). Ctrl+click: this track only, Shift: sidechain, Ctrl+Shift: sidechain only, right-click: menu"); h.hasMenu = true; break;
+        case Part::route:
+        {
+            const auto counts = routingCounts (song, selection, t);
+            h.text = name + " - " + tr ("Route the selected inserts to this one (drag after enabling: level). Ctrl+click: this track only, Shift: sidechain, Ctrl+Shift: sidechain only, right-click: menu");
+            h.value = tr ("{0} of {1} connected", { juce::String (counts.connected), juce::String (counts.sources) });
+            h.hasMenu = true;
+            break;
+        }
         case Part::add: h.text = tr ("Add a mixer insert"); break;
         case Part::inserts: // issue #154 part 2 (round 190io); FL's Extra large list has no dots (round 190jd)
             h.text = name + " - " + (flInsertList() ? tr ("Insert effects: [LMB] opens one  drag: reorder or onto another strip, [Ctrl] copies  [RMB] slot menu  [Wheel] scrolls") : tr ("Insert effects: [LMB] opens one  [LMB] on its dot: bypass  drag: reorder or onto another strip, [Ctrl] copies  [RMB] slot menu  [Wheel] scrolls"));
@@ -7571,7 +7627,7 @@ void EffectsPanel::paint (juce::Graphics& g)
                 g.setColour (playing ? colour::info : colour::textDisabled);
                 const auto keep = g.getCurrentFont();
                 g.setFont (font (type::caption, true));
-                textcache::drawText (g, "LYNX", badge, juce::Justification::centred);
+                textcache::drawText (g, "TAKTLOOM", badge, juce::Justification::centred);
                 g.setFont (keep);
                 g.setColour (slot.enabled ? colour::textPrimary : colour::textDisabled);
             }
@@ -9479,8 +9535,8 @@ void EffectsPanel::showSlotMenu (int slot)
     // round 190rz: FL's Help opens the plugin's manual page: a built-in effect's page of LYNX's wiki (as a channel window's
     // wrapper menu, round 190oa); a hosted plugin has none of LYNX's
     if (! isPlugin)
-        menu.addItem (tr ("Help"), [url = pluginhelp::pageFor (effectInfo (fx.kind).name, false)] {
-            juce::URL (juce::String::fromUTF8 (url.c_str())).launchInDefaultBrowser();
+        menu.addItem (tr ("Help"), [] {
+            juce::URL (pluginhelp::guideUrl).launchInDefaultBrowser();
         });
     else
         menu.addItem (tr ("Help"), false, false, [] {});

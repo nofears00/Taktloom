@@ -76,8 +76,8 @@ JUCE 8 already offers three WASAPI device types [CODE `juce_WASAPI_windows.cpp`]
 
 ## 4. Part 2 — LYNX ASIO (own universal ASIO driver)
 
-`asio/LynxAsio.cpp` (one file, ~1500 lines, built by `scripts/build-lynx-asio.sh` with Zig/MinGW into
-`lynx-asio.dll`; CMake target `lynx-asio` for MSVC). Written from Microsoft's WASAPI documentation and the ASIO SDK
+`asio/TaktloomAsio.cpp` (one file, ~1500 lines, built by `scripts/build-taktloom-asio.sh` with Zig/MinGW into
+`taktloom-asio.dll`; CMake target `lynx-asio` for MSVC). Written from Microsoft's WASAPI documentation and the ASIO SDK
 interface headers (GPLv3 option, like LYNX's ASIO host); only the general architecture of section 2 was taken
 from FL Studio ASIO, and two things are done differently on purpose: an event-driven stream instead of 1 ms
 polling, and an exclusive mode.
@@ -117,16 +117,16 @@ polling, and an exclusive mode.
 * LYNX: hidden `--asiodll "<file.dll>[|{CLSID}]"` adds a device type "ASIO driver file"
   (`src/engine/DllAsioDevice.cpp`, an `AudioIODevice` on top of any `IASIO*`); with `--rtstress` it is selected
   automatically, so the real engine plays a real project through the driver:
-  `LYNX.exe --asiodll lynx-asio.dll --rtstress project.flp report.txt 15 --buffer 144`.
+  `LYNX.exe --asiodll taktloom-asio.dll --rtstress project.flp report.txt 15 --buffer 144`.
 
 ### Shipping and registration (for other programs)
 
-`build-windows-zig.sh` builds `lynx-asio.dll` next to `LYNX.exe`; the installer, the portable zip and the release
+`build-windows-zig.sh` builds `taktloom-asio.dll` next to `LYNX.exe`; the installer, the portable zip and the release
 workflow carry it with `Register LYNX ASIO.bat` / `Unregister LYNX ASIO.bat` (they ask for administrator rights
 and run `regsvr32`). By hand, from an administrator prompt:
 
-    regsvr32 "%LOCALAPPDATA%\Programs\LYNX\lynx-asio.dll"        (install)
-    regsvr32 /u "%LOCALAPPDATA%\Programs\LYNX\lynx-asio.dll"     (remove)
+    regsvr32 "%LOCALAPPDATA%\Programs\LYNX\taktloom-asio.dll"        (install)
+    regsvr32 /u "%LOCALAPPDATA%\Programs\LYNX\taktloom-asio.dll"     (remove)
 
 The uninstaller unregisters it first when `HKLM\SOFTWARE\ASIO\LYNX ASIO` exists (one UAC prompt).
 
@@ -174,7 +174,7 @@ here (12.7 ms with margin "none", 22.7 ms with "normal", vs. ~57 ms reported by 
   mode; installer / zip / release workflow carry the driver and the register/unregister helpers.
 * Not done / ideas:
   - exclusive *capture* (input is always a shared stream, so input latency stays ≈ one capture period + block);
-  - LYNX could list `lynx-asio.dll` next to `LYNX.exe` without registration (the `--asiodll` device type already
+  - LYNX could list `taktloom-asio.dll` next to `LYNX.exe` without registration (the `--asiodll` device type already
     works); kept hidden until the user has tried the driver in other hosts;
   - the "late device calls" heuristic should know when a driver delivers blocks in bursts (shared-mode ASIO);
   - a resampler inside LYNX ASIO (shared mode at other rates uses Windows' converter; exclusive offers only the

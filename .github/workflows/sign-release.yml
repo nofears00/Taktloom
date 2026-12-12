@@ -4,7 +4,7 @@
 # `sign` job waits for it for up to 5 h 45 min inside the release run; this workflow does the same for a tag that is
 # already built, and can be run again whenever the approval comes late:
 #   1. prepare  downloads Taktloom-<label>-windows-x64.zip of the tag's draft or published release and takes Taktloom.exe and
-#               LYNX-bridge32.exe out of it (the unsigned files)
+#               Taktloom-bridge32.exe out of it (the unsigned files)
 #   2. sign     submits them to SignPath (same project / policy / variables as release.yml), waits for the approval, or,
 #               with signing_request_id, skips the submission and picks up a request that was already completed
 #   3. publish  (Windows) checks the Authenticode signatures, rebuilds the portable zip and the installer with the signed
@@ -65,7 +65,7 @@ jobs:
           mkdir -p rel unsigned
           gh release download "$TAG" --dir rel --pattern "Taktloom-$label-windows-x64.zip"
           unzip -q "rel/Taktloom-$label-windows-x64.zip" -d rel/x
-          for f in Taktloom.exe LYNX-bridge32.exe; do
+          for f in Taktloom.exe Taktloom-bridge32.exe; do
             [[ -f "rel/x/Taktloom-$label-windows-x64/$f" ]] || { echo "::error::$f is not in the release zip"; exit 1; }
             cp "rel/x/Taktloom-$label-windows-x64/$f" unsigned/
           done
@@ -85,7 +85,7 @@ jobs:
           name: Taktloom-unsigned-${{ steps.get.outputs.label }}
           path: |
             unsigned/Taktloom.exe
-            unsigned/LYNX-bridge32.exe
+            unsigned/Taktloom-bridge32.exe
           if-no-files-found: error
 
       - name: Keep the release zip (rebuilt with the signed files later)
@@ -176,7 +176,7 @@ jobs:
           [[ "$link" == https://* ]] || { echo "::error::no signed artifact link"; exit 1; }
           curl -fsSL -H "Authorization: Bearer $SP_TOKEN" -o signed.zip "$link"
           mkdir signed && unzip -q signed.zip -d signed
-          for f in Taktloom.exe LYNX-bridge32.exe; do [[ -s "signed/$f" ]] || { echo "::error::$f missing in the signed artifact"; exit 1; }; done
+          for f in Taktloom.exe Taktloom-bridge32.exe; do [[ -s "signed/$f" ]] || { echo "::error::$f missing in the signed artifact"; exit 1; }; done
           sha256sum signed/*
 
       - name: Upload the signed files
@@ -185,7 +185,7 @@ jobs:
           name: Taktloom-signed-${{ needs.prepare.outputs.label }}
           path: |
             signed/Taktloom.exe
-            signed/LYNX-bridge32.exe
+            signed/Taktloom-bridge32.exe
           if-no-files-found: error
 
   publish:
@@ -218,7 +218,7 @@ jobs:
       - name: Verify the signatures
         shell: pwsh
         run: |
-          foreach ($f in 'Taktloom.exe', 'LYNX-bridge32.exe') {
+          foreach ($f in 'Taktloom.exe', 'Taktloom-bridge32.exe') {
             $exe = Get-Item "signed\$f"
             $sig = Get-AuthenticodeSignature $exe.FullName
             "${f}: $($sig.Status) $($sig.SignerCertificate.Subject)"
@@ -236,7 +236,7 @@ jobs:
           $name = "Taktloom-$env:LABEL-windows-x64"
           $version = ($env:LABEL -split '-')[0]
           Expand-Archive "rel\$name.zip" -DestinationPath rel\x
-          Copy-Item signed\Taktloom.exe, signed\LYNX-bridge32.exe "rel\x\$name\" -Force
+          Copy-Item signed\Taktloom.exe, signed\Taktloom-bridge32.exe "rel\x\$name\" -Force
           New-Item -ItemType Directory -Force dist | Out-Null
           Compress-Archive -Path "rel\x\$name" -DestinationPath "dist\$name.zip" -Force
           Copy-Item signed\Taktloom.exe dist\Taktloom.exe

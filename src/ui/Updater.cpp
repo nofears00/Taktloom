@@ -763,7 +763,7 @@ void appImageUpdate()
     const auto current = appImageFile();
    #if JUCE_LINUX || JUCE_BSD
     // AppImageUpdate's command-line tool: the zsync update information embedded by scripts/package-linux.sh
-    // (zsync|https://lynx-share.com/update/...) fetches only the changed blocks, then -O replaces the file
+    // (zsync|https://example.invalid/update/...) fetches only the changed blocks, then -O replaces the file
     // (going back downloads the older AppImage: the tool only knows the newest one)
     if (const auto tool = findInPath ("appimageupdatetool"); current != juce::File() && tool != juce::File() && overrideUrl().isEmpty() && ! c.rollingBack)
     {
@@ -1592,7 +1592,7 @@ std::unique_ptr<juce::Component> makeReleaseNotesForSnapshot()
     r.version = update::parseVersion ("0.1.22-alpha");
     r.body = "## New\n- **In-app updates**: a bar shows when a new version is out; *Update* installs it.\n"
              "  - Windows installer: downloads, checks and installs it, then restarts.\n- Help › Check for updates...\n\n"
-             "## Fixes\n- The [Mixer](https://lynx-share.com) keeps its layout.\n\nThanks to everyone who reported a bug!";
+             "## Fixes\n- The [Mixer](https://example.invalid) keeps its layout.\n\nThanks to everyone who reported a bug!";
     controller().release = r;
     controller().phase = Phase::available;
     return std::make_unique<NotesPanel> (r);

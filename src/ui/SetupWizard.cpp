@@ -92,8 +92,12 @@ public:
         languageLabel.setJustificationType (juce::Justification::centredRight);
         for (auto* c : std::initializer_list<juce::Component*> { &title, &intro, &languageLabel, &languageBox, &audioLabel, &devices, &flLabel,
                                                                  &flStatus, &foldersLabel, &folders, &addFolder, &removeFolder, &resetFolders,
-                                                                 &scanNow, &progressBar, &scanStatus, &scanAtStart, &workflowLabel, &workflowIntro })
+                                                                 &scanNow, &progressBar, &scanStatus, &scanAtStart })
             body.addAndMakeVisible (c);
+        body.addChildComponent (workflowLabel);
+        body.addChildComponent (workflowIntro);
+        workflowLabel.setVisible (onLayoutStyle != nullptr);
+        workflowIntro.setVisible (onLayoutStyle != nullptr);
         // round 190hw: one line on what the three styles are for, above the choices
         workflowIntro.setText (tr ("Three workflows in one program. Switch any time in View › Layout style: the project stays the same, only the windows change."), juce::dontSendNotification);
         workflowIntro.setColour (juce::Label::textColourId, theme::colour::textSecondary);
@@ -106,7 +110,8 @@ public:
             choice.setRadioGroupId (184017);
             choice.getProperties().set ("lynxRadio", true); // drawn as a radio dot (Theme.cpp drawTickBox)
             choice.setToggleState (i == initialStyle, juce::dontSendNotification);
-            body.addAndMakeVisible (choice);
+            body.addChildComponent (choice);
+            choice.setVisible (onLayoutStyle != nullptr);
             auto& note = styleNotes[(std::size_t) i];
             // the Settings page's explanation starts with the style's name ("Simple workflow: BandLab's..."); here the
             // name is the button just above it, so the line keeps only what follows the colon
@@ -124,7 +129,8 @@ public:
             note.setJustificationType (juce::Justification::topLeft);
             note.setMinimumHorizontalScale (1.0f);
             note.setBorderSize (juce::BorderSize<int> (0, 26, 0, 0)); // under the name, past the radio dot
-            body.addAndMakeVisible (note);
+            body.addChildComponent (note);
+            note.setVisible (onLayoutStyle != nullptr);
         }
         // the Linux AppImage (round 161): an applications-menu entry and the .lynx file type, on by default
         body.addChildComponent (menuEntry);
@@ -321,17 +327,20 @@ private:
         languageBox.setBounds (row.removeFromLeft (juce::jmin (juce::roundToInt ((float) w * 0.6f), row.getWidth())));
         r.removeFromTop (20);
 
-        workflowLabel.setBounds (r.removeFromTop (24));
-        r.removeFromTop (8);
-        workflowIntro.setBounds (r.removeFromTop (textHeight (workflowIntro, w, 18)));
-        r.removeFromTop (4);
-        for (int i = 0; i < layoutstyle::count; ++i)
+        if (workflowLabel.isVisible())
         {
-            styleChoices[(std::size_t) i].setBounds (r.removeFromTop (22));
-            styleNotes[(std::size_t) i].setBounds (r.removeFromTop (textHeight (styleNotes[(std::size_t) i], w, 18)));
-            r.removeFromTop (2);
+            workflowLabel.setBounds (r.removeFromTop (24));
+            r.removeFromTop (8);
+            workflowIntro.setBounds (r.removeFromTop (textHeight (workflowIntro, w, 18)));
+            r.removeFromTop (4);
+            for (int i = 0; i < layoutstyle::count; ++i)
+            {
+                styleChoices[(std::size_t) i].setBounds (r.removeFromTop (22));
+                styleNotes[(std::size_t) i].setBounds (r.removeFromTop (textHeight (styleNotes[(std::size_t) i], w, 18)));
+                r.removeFromTop (2);
+            }
+            r.removeFromTop (20);
         }
-        r.removeFromTop (20);
 
         audioLabel.setBounds (r.removeFromTop (24));
         devices.setBounds (r.getX(), r.getY(), w, 200); // its resized() sets its own height

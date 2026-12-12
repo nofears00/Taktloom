@@ -1706,13 +1706,13 @@ public:
             {
                 std::string why;
                 check (! lynx::livelink::Connection::available (&why) && why.find ("offline") != std::string::npos, "live link unavailable: " + juce::String (why));
-                check (lynx::livelink::http ("GET", "https://relay.lynx-share.com/v1/health", {}, {}, "LYNX-test", 2).status == 0, "relay HTTP gives no answer, no connection tried");
+                check (lynx::livelink::http ("GET", "http://127.0.0.1:1/v1/health", {}, {}, "LYNX-test", 2).status == 0, "relay HTTP gives no answer, no connection tried");
             }
             {
                 lynx::AudioEngine offlineEngine (false);
                 lynx::LiveSessionManager live (offlineEngine);
                 lynx::LiveSessionManager::Options o;
-                o.relay = "https://relay.lynx-share.com";
+                o.relay = "http://127.0.0.1:1";
                 o.name = "Offline test";
                 o.inlineWork = true;
                 live.start (o);
@@ -3976,7 +3976,7 @@ public:
         {
             // LYNX.exe --send-test-report out.txt [--dry]: builds a crash report marked "test" from the newest crash /
             // hang file and this computer's facts, writes its JSON to out.txt.json and (without --dry) sends it to
-            // lynx-share.com (LYNX_CRASH_ENDPOINT overrides); out.txt gets "id=…" and "result=OK" or the error (round 159)
+            // example.invalid (LYNX_CRASH_ENDPOINT overrides); out.txt gets "id=…" and "result=OK" or the error (round 159)
             const auto i = args.indexOf ("--send-test-report");
             const juce::File out (args[i + 1].unquoted());
             lynx::crashreporter::Session session;
@@ -30704,7 +30704,7 @@ private:
         {
             lynx::AudioEngine offline (false);
             offline.editSong ([] (lynx::Song& s) {
-                s.info = { "Night Drive", "LYNX SHARE demo", "Synthwave", "https://lynx-share.com",
+                s.info = { "Night Drive", "Taktloom demo", "Synthwave", {},
                            "Made with Taktloom.\nDrums and bass from the Channel Rack, pads from the Browser.", false };
             }, false);
             auto shoot = [&] (lynx::SettingsPage page, const juce::String& name, int width, int height) {
@@ -42575,7 +42575,7 @@ private:
             {
                 // the Settings pages, with credits like a project imported from FL would carry
                 offline.editSong ([] (lynx::Song& s) {
-                    s.info = { "Night Drive", "LYNX SHARE demo", "Synthwave", "https://lynx-share.com",
+                    s.info = { "Night Drive", "Taktloom demo", "Synthwave", {},
                                "Made with Taktloom.\nDrums and bass from the Channel Rack, pads from the Browser.", false };
                 }, false);
                 saveWindow (lynx::makeSettingsPanel (offline, lynx::SettingsPage::project), "-settings-project.png");
