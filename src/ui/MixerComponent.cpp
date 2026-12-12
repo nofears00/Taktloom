@@ -135,19 +135,13 @@ bool canSendFromSelection (const Song& song, const std::vector<int>& selection, 
 double trackLatencyMs (const AudioEngine& engine, int t);
 juce::PopupMenu trackLatencyMenu (AudioEngine& engine, int t);
 
-// round 190tm / 190to: FL's "Enable effect slots / view editors" plug (a strip's icon row and the Current column)
-void paintPlugIcon (juce::Graphics& g, juce::Rectangle<float> b, juce::Colour ink)
+// Keep the FX switch legible at the narrowest strip width.
+void paintFxSwitch (juce::Graphics& g, juce::Rectangle<float> b, juce::Colour ink)
 {
-    const auto cx = b.getCentreX(), top = b.getY() + 1.0f;
+    juce::Graphics::ScopedSaveState state (g);
     g.setColour (ink);
-    g.fillRoundedRectangle (cx - 4.0f, top, 8.0f, 6.0f, 3.0f); // the plug's dome
-    g.fillRect (cx - 3.0f, top + 5.0f, 6.0f, 2.0f);            // its collar
-    g.fillRect (cx - 2.0f, top + 7.0f, 1.0f, 2.5f);            // the prongs
-    g.fillRect (cx + 1.0f, top + 7.0f, 1.0f, 2.5f);
-    g.fillRect (cx - 0.5f, top + 6.5f, 1.0f, 4.5f);            // the arrow down
-    juce::Path head;
-    head.addTriangle (cx - 2.5f, top + 10.0f, cx + 2.5f, top + 10.0f, cx, top + 12.5f);
-    g.fillPath (head);
+    g.setFont (theme::font (9.5f, true));
+    textcache::drawText (g, "FX", b, juce::Justification::centred, false);
 }
 
 // FL's locked state (Shift+click on a mute switch or a slot LED): an open padlock in the current colour in the LED's
@@ -573,11 +567,11 @@ void MixerStrips::layoutStrips()
                 x += separatorGap;
             }
             else if (afterMaster)
-                x += 8;
+                x += 1;
             if (t == 0) // FL's Current track: the leftmost strip, left of the Master (round 190mv, DF-82)
             {
                 currentX = x;
-                x += stripWidthOf (currentStrip) + 4;
+                x += stripWidthOf (currentStrip);
             }
             if (t == 0 && ! song.vcas.empty()) // the VCA strips: their own block left of the Master (round 177a)
             {
@@ -602,7 +596,7 @@ void MixerStrips::layoutStrips()
         if (dock == MixerDock::middle) // the "+" button ends the middle block
         {
             if (afterMaster)
-                x += 8;
+                x += 1;
             stripXs[(std::size_t) tracks] = x;
             x += spec().stripWidth;
             afterMaster = false;
@@ -649,7 +643,7 @@ int MixerStrips::stripX (int track) const noexcept
     }
     if (track >= 0 && track < (int) stripXs.size())
         return stripXs[(std::size_t) track] + pinOffset (dockOf (track));
-    return track == 0 ? 4 : 4 + spec().masterWidth + 8 + (track - 1) * spec().stripWidth;
+    return track == 0 ? 4 : 4 + spec().masterWidth + 1 + (track - 1) * spec().stripWidth;
 }
 
 bool MixerStrips::isInterestedInDragSource (const SourceDetails& details)
@@ -744,6 +738,7 @@ const mixerlayout::Spec& MixerStrips::spec() noexcept
     if (cachedFor != layout)
     {
         cached = mixerlayout::specOf (layout);
+        cached.gap = 1; // One separator per channel, shared by drawing and hit testing.
         cachedFor = layout;
     }
     return cached;
@@ -790,9 +785,12 @@ MixerStrips::Rows MixerStrips::rows() const noexcept
 
     // round 190tm (issue #361, FL 2026 live check 12-01): FL's icon row above the route arrow, in every layout: "Enable effect
     // slots / view editors", "Track latency", "Arm disk recording" (the arm moved here from the header, FL's place)
-    r.iconsTop = laneTop() - arrowRowHeight - 2 - iconRows * iconPitch;
-    r.clockTop = r.iconsTop + iconPitch;
-    r.armY = r.iconsTop + 2 * iconPitch + (iconPitch - 13) / 2;
+    // A wide strip fits three 13 px targets on one baseline. The insert
+    // list layout below reserves its own rows above and below the list.
+    const auto inlineTools = sp.stripWidth - sp.gap >= 41 && ! flInsertList();
+    r.iconsTop = laneTop() - arrowRowHeight - 2 - (inlineTools ? 1 : iconRows) * iconPitch;
+    r.clockTop = r.iconsTop + (inlineTools ? 0 : iconPitch);
+    r.armY = r.iconsTop + (inlineTools ? 0 : 2 * iconPitch) + (iconPitch - 13) / 2;
     auto bottom = r.iconsTop - r.readoutHeight - 4; // (round 190io: FL's route arrow at the strip's foot)
     if (flInsertList()) // FL's Extra large (round 190jd): the used slots' names under the fader, above the icon row
     {
@@ -853,11 +851,11 @@ void MixerStrips::paintFoldTab (juce::Graphics& g, int t)
     auto plate = hoveredTab ? colour::bg3 : colour::bg2;
     if (head.colour != 0)
         plate = plate.interpolatedWith (tame (juce::Colour (head.colour)), 0.3f);
-    theme::fillRoundRect (g, area, radius::md, plate);
+    theme::fillRoundRect (g, area, 1.0f, plate);
     if (head.colour != 0)
         theme::fillRoundRect (g, area.withHeight (3.0f).reduced (3.0f, 0.0f), 1.5f, tame (juce::Colour (head.colour)));
     g.setColour (hoveredTab ? colour::borderStrong : colour::border);
-    g.drawRoundedRectangle (area.reduced (0.5f), radius::md, 1.0f);
+    g.drawRoundedRectangle (area.reduced (0.5f), 1.0f, 1.0f);
     icons::draw (g, Icon::chevronDown, juce::Rectangle<float> (12.0f, 12.0f).withCentre ({ area.getCentreX(), 12.0f }).transformedBy (
                                            juce::AffineTransform::rotation (-juce::MathConstants<float>::halfPi, area.getCentreX(), 12.0f)),
                  hoveredTab ? colour::textPrimary : colour::textSecondary);
@@ -1232,7 +1230,7 @@ void MixerStrips::paintCurrentStrip (juce::Graphics& g)
     const auto c = mixerops::currentTrack (song);
     const auto isSelected = c > 0 && selected == c;
     const auto strip = juce::Rectangle<int> (x, 2, w, laneTop() - 2).toFloat();
-    theme::fillRoundRect (g, strip, radius::md, hoverTrack == currentStrip ? colour::bg3 : colour::bg2);
+    theme::fillRoundRect (g, strip, 1.0f, hoverTrack == currentStrip ? colour::bg3 : colour::bg2);
     // the header with the name, as an insert's (grey; white while selected)
     g.setColour (isSelected ? colour::textPrimary : colour::textSecondary);
     g.setFont (font (mixerlayout::isCompact (layout) ? 9.5f : type::small));
@@ -1253,7 +1251,7 @@ void MixerStrips::paintCurrentStrip (juce::Graphics& g)
         paintCurrentMeter (g);
     // round 190to (FL 2026 raw a02 / a12): the icon row's plug, dim (FL draws it so, with or without effects on C), and the
     // Current track's arm (not in Extra large)
-    paintPlugIcon (g, currentPlugIcon().toFloat(), colour::textDisabled.withAlpha (0.55f));
+    paintFxSwitch (g, currentPlugIcon().toFloat(), colour::textDisabled.withAlpha (0.55f));
     if (const auto arm = currentArmArea(); ! arm.isEmpty())
     {
         const auto armed = c > 0 && engine.isInsertArmed (c);
@@ -1297,16 +1295,14 @@ juce::Rectangle<int> MixerStrips::currentPlugIcon() const noexcept
 {
     if (currentX == hiddenX)
         return {};
-    const auto w = stripWidthOf (currentStrip) - spec().gap;
-    return { stripX (currentStrip) + (w - 14) / 2, effectSlotsIcon (0).getY(), 14, 14 };
+    return effectSlotsIcon (0).translated (stripX (currentStrip) - stripX (0), 0);
 }
 
 juce::Rectangle<int> MixerStrips::currentArmArea() const noexcept
 {
     if (currentX == hiddenX || flInsertList()) // (FL's Extra large: the Current column has the plug only, raw a12)
         return {};
-    const auto w = stripWidthOf (currentStrip) - spec().gap;
-    return { stripX (currentStrip) + (w - 13) / 2, armArea (0).getY(), 13, 13 };
+    return armArea (0).translated (stripX (currentStrip) - stripX (0), 0);
 }
 
 void MixerStrips::currentMouseDown (const juce::MouseEvent& e)
@@ -1365,12 +1361,12 @@ void MixerStrips::paintVcaStrip (juce::Graphics& g, int i)
 
     auto plate = hoverTrack == v ? colour::bg3 : colour::bg2;
     plate = plate.interpolatedWith (colourOf, 0.12f);
-    theme::fillRoundRect (g, strip, radius::md, plate);
+    theme::fillRoundRect (g, strip, 1.0f, plate);
     theme::fillRoundRect (g, strip.withHeight (3.0f).reduced (6.0f, 0.0f), 1.5f, colourOf);
     {
         // a dashed outline: this strip carries no audio
         juce::Path outline;
-        outline.addRoundedRectangle (strip.reduced (0.5f), radius::md);
+        outline.addRoundedRectangle (strip.reduced (0.5f), 1.0f);
         juce::Path dashed;
         const float dashes[] = { 3.0f, 3.0f };
         juce::PathStrokeType (1.0f).createDashedStroke (dashed, outline, dashes, 2);
@@ -1416,7 +1412,7 @@ void MixerStrips::paintVcaStrip (juce::Graphics& g, int i)
             return t > 0 && t < (int) song.mixer.size() && song.mixer[(std::size_t) t].solo;
         });
         const auto s = soloArea (v).toFloat().reduced (2.0f);
-        theme::fillRoundRect (g, s, radius::sm, soloed ? colour::accent : hovered (Part::solo) ? colour::bg5 : colour::bg0);
+        theme::fillRoundRect (g, s, 0.75f, soloed ? colour::accent : hovered (Part::solo) ? colour::bg5 : colour::bg0);
         g.setColour (soloed ? colour::onAccent : hovered (Part::solo) ? colour::textPrimary : colour::textSecondary);
         g.setFont (font (type::caption, true));
         textcache::drawText (g, "S", s.toNearestInt(), juce::Justification::centred);
@@ -1445,8 +1441,8 @@ void MixerStrips::paintVcaStrip (juce::Graphics& g, int i)
     const auto capActive = hovered (Part::fader) || dragVca == i;
     const auto capWidth = juce::jmin ((float) fader.getWidth() + 2.0f, 26.0f);
     const auto cap = juce::Rectangle<float> (capWidth, 12.0f).withCentre ({ railX, capY });
-    theme::fillRoundRect (g, cap.translated (0.0f, 1.5f), radius::sm, juce::Colours::black.withAlpha (0.35f));
-    theme::fillRoundRect (g, cap, radius::sm, capActive ? juce::Colour (0xffffffff) : juce::Colour (0xffd4d7dd));
+    theme::fillRoundRect (g, cap.translated (0.0f, 1.5f), 0.75f, juce::Colours::black.withAlpha (0.35f));
+    theme::fillRoundRect (g, cap, 0.75f, capActive ? juce::Colour (0xffffffff) : juce::Colour (0xffd4d7dd));
     g.setColour (colourOf);
     g.fillRect (cap.withSizeKeepingCentre (capWidth - 8.0f, 2.0f));
     if (sp.dbReadout)
@@ -1499,7 +1495,7 @@ juce::Rectangle<int> MixerStrips::armArea (int t) const
     if (r.armY >= 0)
     {
         const auto w = stripWidthOf (t) - spec().gap;
-        return { stripX (t) + (w - 13) / 2, r.armY, 13, 13 };
+        return { stripX (t) + (w - 13) / 2 + (r.clockTop == r.iconsTop ? 14 : 0), r.armY, 13, 13 };
     }
     return { stripX (t) + 4, 4, 13, 13 };
 }
@@ -1507,12 +1503,18 @@ juce::Rectangle<int> MixerStrips::armArea (int t) const
 juce::Rectangle<int> MixerStrips::effectSlotsIcon (int t) const
 {
     const auto w = stripWidthOf (t) - spec().gap;
-    return { stripX (t) + (w - 14) / 2, rows().iconsTop + (iconPitch - 14) / 2, 14, 14 };
+    const auto r = rows();
+    if (r.clockTop == r.iconsTop)
+        return { stripX (t) + (w - 13) / 2 - 14, r.armY, 13, 13 };
+    return { stripX (t) + (w - 14) / 2, r.iconsTop + (iconPitch - 14) / 2, 14, 14 };
 }
 
 juce::Rectangle<int> MixerStrips::latencyIcon (int t) const
 {
-    return effectSlotsIcon (t).withY (rows().clockTop + (iconPitch - 14) / 2); // (round 190to: its own row, Extra large)
+    const auto r = rows();
+    if (r.clockTop == r.iconsTop)
+        return effectSlotsIcon (t).translated (14, 0);
+    return effectSlotsIcon (t).withY (r.clockTop + (iconPitch - 14) / 2); // (round 190to: its own row, Extra large)
 }
 
 juce::Rectangle<int> MixerStrips::inputArea (int t) const
@@ -1710,7 +1712,7 @@ void MixerStrips::paintStripInserts (juce::Graphics& g, int t)
     const auto led = juce::jmin (trackinserts::ledWidth, box.getWidth() / 3);
 
     // a recessed well, as the Mixer's slot list; one row per effect in chain order, then "+" while a slot is free
-    theme::fillRoundRect (g, box.toFloat().expanded (1.0f, 2.0f), radius::sm, colour::bg0.withAlpha (0.7f));
+    theme::fillRoundRect (g, box.toFloat().expanded (1.0f, 2.0f), 0.75f, colour::bg0.withAlpha (0.7f));
     g.setFont (font (10.0f));
     for (int r = 0; r < rows; ++r)
     {
@@ -2003,11 +2005,13 @@ MixerStrips::Part MixerStrips::partAt (int t, juce::Point<int> p) const
     if (t > 0 && t < (int) foldHead.size() && foldHead[(std::size_t) t] && foldArea (t).contains (p))
         return Part::fold;
 
-    if (t >= 0 && armArea (t).expanded (1).contains (p)) // (round 190to: the Master's too, FL 2026 raw a09)
+    const auto toolRows = rows();
+    const auto padX = toolRows.clockTop == toolRows.iconsTop ? 0 : 1;
+    if (armArea (t).expanded (padX, 1).contains (p)) // (round 190to: the Master's too, FL 2026 raw a09)
         return Part::arm;
-    if (effectSlotsIcon (t).expanded (1).contains (p)) // (round 190tm, #361)
+    if (effectSlotsIcon (t).expanded (padX, 1).contains (p)) // (round 190tm, #361)
         return Part::effectSlots;
-    if (latencyIcon (t).expanded (1).contains (p))
+    if (latencyIcon (t).expanded (padX, 1).contains (p))
         return Part::latency;
 
     if (t > 0 && t < (int) engine.getSong().mixer.size() && engine.getSong().mixer[(std::size_t) t].inputChannel >= 0
@@ -2180,9 +2184,9 @@ void MixerStrips::paint (juce::Graphics& g)
         {
             const auto add = juce::Rectangle<int> (stripX (tracks), 2, spec().stripWidth - spec().gap, 60).toFloat();
             const auto addHovered = hoverPart == Part::add;
-            theme::fillRoundRect (g, add, radius::md, addHovered ? colour::bg4 : colour::bg2);
+            theme::fillRoundRect (g, add, 1.0f, addHovered ? colour::bg4 : colour::bg2);
             g.setColour (addHovered ? colour::borderStrong : colour::border);
-            g.drawRoundedRectangle (add.reduced (0.5f), radius::md, 1.0f);
+            g.drawRoundedRectangle (add.reduced (0.5f), 1.0f, 1.0f);
             icons::draw (g, Icon::plus, add.withSizeKeepingCentre (22.0f, 22.0f), addHovered ? colour::textPrimary : colour::textSecondary);
         }
     }
@@ -2226,24 +2230,26 @@ void MixerStrips::paint (juce::Graphics& g)
         auto plate = isSelected || inSelection ? colour::bg4 : (t == 0 ? colour::bg3 : stripHovered ? colour::bg3 : colour::bg2);
         if (! soft && track.colour != 0)
             plate = plate.interpolatedWith (tame (juce::Colour (track.colour)), isSelected ? 0.26f : 0.2f);
-        theme::fillRoundRect (g, strip.toFloat(), radius::md, plate);
+        g.setColour (plate);
+        g.fillRect (strip);
 
         // FL's header band (round 190io, design190ia FM-30): the top 36 px filled with the insert's colour (FL: #8C1F1C on
-        // insert 1), held at a brightness where its marks read; FL's grey for an insert without a colour. Rounded on top.
+        // insert 1), held at a brightness where its marks read; FL's grey for an insert without a colour. Square ends align with the strip below.
         const auto trackInk = track.colour != 0 ? tame (juce::Colour (track.colour)) : colour::defaultTrack;
-        const auto band = (soft ? plate.interpolatedWith (trackInk, track.colour != 0 ? 0.2f : 0.08f)
+        const auto band = (soft ? plate.interpolatedWith (trackInk, track.colour != 0 ? 0.09f : 0.04f)
                                 : colourFill (track.colour != 0 ? juce::Colour (track.colour) : colour::defaultTrack, 0.45f, 0.6f))
                               .withMultipliedAlpha (track.muted ? 0.55f : 1.0f);
         const auto bandArea = juce::Rectangle<float> ((float) x, 2.0f, (float) plateWidth, (float) rows().header - 2.0f);
         if (needs (bandArea.getSmallestIntegerContainer()))
         {
-            fillPlate (g, bandArea, radius::md, band, band, true);
+            g.setColour (band);
+            g.fillRect (bandArea);
             if (soft)
             {
                 g.setColour (colour::border);
                 g.fillRect (bandArea.withY (bandArea.getBottom() - 1.0f).withHeight (1.0f));
                 if (track.colour != 0 && ! isSelected)
-                    theme::fillRoundRect (g, bandArea.withWidth (2.0f).reduced (0.0f, 4.0f), 1.0f,
+                    theme::fillRoundRect (g, bandArea.withHeight (2.0f), 0.0f,
                                           trackInk.withAlpha (track.muted ? 0.4f : 0.85f));
             }
         }
@@ -2256,20 +2262,21 @@ void MixerStrips::paint (juce::Graphics& g)
         if (inSelection && ! isSelected)
         {
             g.setColour (colour::accent.withAlpha (0.3f));
-            g.drawRoundedRectangle (strip.toFloat().reduced (0.5f), radius::md, 1.0f);
+            g.drawRoundedRectangle (strip.toFloat().reduced (0.5f), 1.0f, 1.0f);
         }
 
         if (isSelected)
         {
             g.setColour (colour::accent.withAlpha (0.55f));
-            g.drawRoundedRectangle (strip.toFloat().reduced (0.5f), radius::md, 1.0f);
-            theme::fillRoundRect (g, strip.toFloat().withHeight (3.0f).reduced (6.0f, 0.0f), 1.5f, colour::accent);
+            g.drawRoundedRectangle (strip.toFloat().reduced (0.5f), 1.0f, 1.0f);
+            g.setColour (colour::accent);
+            g.fillRect (strip.withHeight (2));
         }
 
         if (headerDragged && headerDragTrack == t)
         {
             g.setColour (colour::accent);
-            g.drawRoundedRectangle (strip.toFloat().reduced (0.5f), radius::md, 1.5f);
+            g.drawRoundedRectangle (strip.toFloat().reduced (0.5f), 1.0f, 1.5f);
         }
 
         // round 190tm (issue #361, FL 2026 live check 12-01): FL's icon row at the strip's foot. "Enable effect slots / view
@@ -2280,11 +2287,11 @@ void MixerStrips::paint (juce::Graphics& g)
             const auto hasFx = ! track.effects.empty();
             const auto fxOn = hasFx && track.effectsOn; // (round 190to: FL's per-insert switch; the slots keep their own)
             const auto plugHot = hovered (Part::effectSlots) && hoverTrack == t;
-            auto ink = fxOn ? colour::warning : hasFx ? colour::textSecondary : colour::textDisabled.withAlpha (0.55f);
+            auto ink = fxOn ? colour::textPrimary : hasFx ? colour::textSecondary : colour::textDisabled.withAlpha (0.55f);
             if (plugHot)
                 ink = ink.brighter (0.35f);
             const auto b = effectSlotsIcon (t).toFloat();
-            paintPlugIcon (g, b, ink);
+            paintFxSwitch (g, b, ink);
             if (plugHot)
             {
                 g.setColour (colour::textSecondary.withAlpha (0.6f));
@@ -2510,7 +2517,7 @@ void MixerStrips::paint (juce::Graphics& g)
             if (t > 0)
             {
                 const auto s = soloArea (t).toFloat().reduced (2.0f);
-                theme::fillRoundRect (g, s, radius::sm, track.solo ? colour::accent : hovered (Part::solo) ? colour::bg5 : colour::bg0);
+                theme::fillRoundRect (g, s, 0.75f, track.solo ? colour::accent : hovered (Part::solo) ? colour::bg5 : colour::bg0);
                 g.setColour (track.solo ? colour::onAccent : hovered (Part::solo) ? colour::textPrimary : colour::textSecondary);
                 g.setFont (font (type::caption, true));
                 textcache::drawText (g, "S", s.toNearestInt(), juce::Justification::centred);
@@ -2583,6 +2590,19 @@ void MixerStrips::paint (juce::Graphics& g)
                                                      : colour::bg6.brighter (0.15f).withAlpha (track.muted ? 0.4f : 1.0f);
             theme::fillRoundRect (g, { railX - 2.0f, capY, 4.0f, juce::jmax (0.0f, (float) fader.getBottom() - capY) }, 2.0f, railFill);
             const auto unityY = (float) fader.getBottom() - unityFader * (float) fader.getHeight();
+            // The ticks follow the audio engine's fader curve, including
+            // the headroom above unity. Skip crowded or very short rails.
+            if (t != 0 && fader.getWidth() >= 16 && fader.getHeight() >= 100)
+            {
+                g.setColour (colour::textSecondary.withAlpha (0.42f));
+                for (const int db : { 3, -3, -6, -12, -18, -24, -36 })
+                {
+                    const auto level = faderPosition (juce::Decibels::decibelsToGain ((float) db));
+                    const auto tick = fader.getBottom() - juce::roundToInt (level * (float) fader.getHeight());
+                    if (tick > fader.getY() && tick < fader.getBottom())
+                        g.drawHorizontalLine (tick, railX - 7.0f, railX - 4.0f);
+                }
+            }
             g.setColour (soft && isSelected ? colour::accent.withAlpha (0.7f) : colour::textDisabled);
             g.drawHorizontalLine ((int) unityY, (float) fader.getX(), railX - 5.0f);
             g.drawHorizontalLine ((int) unityY, railX + 5.0f, (float) fader.getRight());
@@ -2590,7 +2610,7 @@ void MixerStrips::paint (juce::Graphics& g)
             const auto capActive = hovered (Part::fader) || dragging (Part::fader);
             const auto capWidth = juce::jmin ((float) fader.getWidth() + 2.0f, 26.0f);
             const auto cap = juce::Rectangle<float> (capWidth, 12.0f).withCentre ({ railX, capY });
-            theme::fillRoundRect (g, cap.translated (0.0f, 1.5f), radius::sm, juce::Colours::black.withAlpha (0.35f));
+            theme::fillRoundRect (g, cap.translated (0.0f, 1.5f), 0.75f, juce::Colours::black.withAlpha (0.35f));
             // same cap as the LookAndFeel's linear faders
             // FL's fader colours (manual, Mixer › Level faders: "Grey (Default), Green (Selected), Orange (Armed for
             // recording)"; details190if fl-fader-selected-green.png): LYNX's green LED colour and its warning orange
@@ -2598,7 +2618,13 @@ void MixerStrips::paint (juce::Graphics& g)
                 const auto armedCap = t > 0 && engine.isInsertArmed (t);
                 const auto capColour = armedCap ? colour::warning : isSelected ? (soft ? colour::accent : colour::ledOn)
                                                                               : (soft ? colour::textSecondary : juce::Colour (0xffd4d7dd));
-                theme::fillRoundRect (g, cap, radius::sm, capActive ? (armedCap || isSelected ? capColour.brighter (0.25f) : colour::textPrimary) : capColour);
+                const auto face = capActive ? (armedCap || isSelected ? capColour.brighter (0.25f) : colour::textPrimary) : capColour;
+                g.setColour (face);
+                g.fillRect (cap);
+                g.setColour (face.brighter (0.35f));
+                g.fillRect (cap.withHeight (1.0f));
+                g.setColour (face.darker (0.4f));
+                g.fillRect (cap.withTop (cap.getBottom() - 2.0f));
             }
             g.setColour ((dragging (Part::fader) ? colour::accent : colour::bg0).withAlpha (0.8f));
             g.fillRect (cap.withSizeKeepingCentre (capWidth - 8.0f, 1.5f));
@@ -2650,9 +2676,9 @@ void MixerStrips::paint (juce::Graphics& g)
             {
                 const auto socket = foot.toFloat().reduced (4.0f, 1.0f);
                 const auto connected = state == routearrow::State::out || state == routearrow::State::routed;
-                theme::fillRoundRect (g, socket, radius::sm, connected ? colour::accentMuted : hot ? colour::bg4 : colour::bg1);
+                theme::fillRoundRect (g, socket, 0.75f, connected ? colour::accentMuted : hot ? colour::bg4 : colour::bg1);
                 g.setColour (connected ? colour::accent.withAlpha (0.4f) : hot ? colour::borderStrong : colour::border);
-                g.drawRoundedRectangle (socket.reduced (0.5f), radius::sm, 1.0f);
+                g.drawRoundedRectangle (socket.reduced (0.5f), 0.75f, 1.0f);
             }
             switch (state)
             {
@@ -2688,7 +2714,7 @@ void MixerStrips::paint (juce::Graphics& g)
             const auto& lost = song.mixer[(std::size_t) t].lostSends;
             const auto r = routeArea (t).toFloat().reduced (0.5f);
             juce::Path outline, dashed;
-            outline.addRoundedRectangle (r, radius::sm);
+            outline.addRoundedRectangle (r, 0.75f);
             const float dashes[] = { 2.5f, 2.0f };
             juce::PathStrokeType (1.0f).createDashedStroke (dashed, outline, dashes, 2);
             g.setColour (colour::textDisabled);
@@ -2711,12 +2737,12 @@ void MixerStrips::paint (juce::Graphics& g)
 
             if (possible)
             {
-                theme::fillRoundRect (g, r, radius::sm, mixed ? colour::accentMuted
+                theme::fillRoundRect (g, r, 0.75f, mixed ? colour::accentMuted
                                                      : on ? colour::accent : hovered (Part::route) ? colour::bg5 : colour::bg0);
                 if (hovered (Part::route) || mixed)
                 {
                     g.setColour (on || mixed ? colour::accentHover : colour::textSecondary);
-                    g.drawRoundedRectangle (r.reduced (0.5f), radius::sm, 1.0f);
+                    g.drawRoundedRectangle (r.reduced (0.5f), 0.75f, 1.0f);
                 }
                 g.setColour (mixed ? colour::textPrimary : on ? colour::onAccent : colour::textSecondary);
                 g.setFont (font (10.0f, mixed || on));
@@ -2748,7 +2774,7 @@ void MixerStrips::paint (juce::Graphics& g)
             }
             else if (feedsSelected) // this insert sends into the selected one
             {
-                theme::fillRoundRect (g, r, radius::sm, colour::info.withAlpha (0.18f));
+                theme::fillRoundRect (g, r, 0.75f, colour::info.withAlpha (0.18f));
                 g.setColour (colour::info);
                 g.setFont (font (10.0f, true));
                 textcache::drawText (g, (compactLayout ? juce::String() : juce::String::fromUTF8 ("\xe2\x86\x92 ")) + juce::String (selected), r.toNearestInt(), juce::Justification::centred);
@@ -2786,7 +2812,7 @@ void MixerStrips::paintRouting (juce::Graphics& g)
 
     const auto top = (float) (laneTop() + switchHeight + sendKnobHeight + 3);
     const auto bottom = top + (float) wiresHeight - 2.0f;
-    const auto centre = [this] (int t) { return (float) stripX (t) + (float) (stripWidthOf (t) - 4) * 0.5f; };
+    const auto centre = [this] (int t) { return (float) stripX (t) + (float) (stripWidthOf (t) - spec().gap) * 0.5f; };
 
     auto wire = [&] (int from, int to, juce::Colour c, float thickness) {
         const auto x0 = centre (from), x1 = centre (to);
@@ -5704,9 +5730,9 @@ void MixerStrips::paintLoudnessPanel (juce::Graphics& g) const
 {
     using namespace theme;
     const auto area = loudnessArea();
-    theme::fillRoundRect (g, area.toFloat(), radius::md, colour::bg2);
+    theme::fillRoundRect (g, area.toFloat(), 1.0f, colour::bg2);
     g.setColour (colour::border);
-    g.drawRoundedRectangle (area.toFloat().reduced (0.5f), radius::md, 1.0f);
+    g.drawRoundedRectangle (area.toFloat().reduced (0.5f), 1.0f, 1.0f);
 
     g.setColour (colour::textSecondary);
     g.setFont (font (type::caption, true));
@@ -5740,7 +5766,7 @@ void MixerStrips::paintLoudnessPanel (juce::Graphics& g) const
 
     // Reset
     const auto reset = loudnessResetArea().toFloat();
-    theme::fillRoundRect (g, reset, radius::sm, loudnessResetHovered ? colour::bg5 : colour::bg0);
+    theme::fillRoundRect (g, reset, 0.75f, loudnessResetHovered ? colour::bg5 : colour::bg0);
     g.setColour (loudnessResetHovered ? colour::textPrimary : colour::textSecondary);
     g.setFont (font (type::caption));
     textcache::drawFittedText (g, tr ("Reset"), reset.toNearestInt().reduced (2, 0), juce::Justification::centred, 1, 1.0f);
@@ -6691,9 +6717,9 @@ void EffectsPanel::paintEq (juce::Graphics& g)
     {
         // the response graph: frequency (log) across, ±18 dB up and down
         const auto graph = eqGraphBounds().toFloat();
-        theme::fillRoundRect (g, graph, radius::sm, colour::bg1);
+        theme::fillRoundRect (g, graph, 0.75f, colour::bg1);
         g.setColour (colour::border);
-        g.drawRoundedRectangle (graph.reduced (0.5f), radius::sm, 1.0f);
+        g.drawRoundedRectangle (graph.reduced (0.5f), 0.75f, 1.0f);
         const auto inner = graph.reduced (4.0f);
         g.setColour (colour::gridBeat);
         for (float hz : { 100.0f, 1000.0f, 10000.0f })
@@ -6771,9 +6797,9 @@ void EffectsPanel::paintEq (juce::Graphics& g)
     g.fillRect (8, (int) box.getY() - 5, getWidth() - 16, 1);
     icons::draw (g, Icon::exportAudio, juce::Rectangle<float> (10.0f, box.getY(), 18.0f, box.getHeight()).withSizeKeepingCentre (16.0f, 16.0f),
                  colour::textSecondary);
-    theme::fillRoundRect (g, box, radius::sm, hoverOutput ? colour::bg4 : colour::bg3);
+    theme::fillRoundRect (g, box, 0.75f, hoverOutput ? colour::bg4 : colour::bg3);
     g.setColour (hoverOutput ? colour::borderStrong : colour::border);
-    g.drawRoundedRectangle (box.reduced (0.5f), radius::sm, 1.0f);
+    g.drawRoundedRectangle (box.reduced (0.5f), 0.75f, 1.0f);
     g.setColour (track == 0 ? colour::textPrimary : colour::textSecondary);
     g.setFont (font (type::body));
     textcache::drawText (g, outputName(), box.withTrimmedLeft (8.0f).withTrimmedRight (18.0f).toNearestInt(), juce::Justification::centredLeft, true);
@@ -7158,7 +7184,7 @@ juce::Rectangle<int> EffectsPanel::slotBounds (int slot) const
     const auto first = firstRow();
     if (slot < first || slot >= first + flEffectSlots)
         return {};
-    return { 8, slotsTop + (slot - first) * slotHeight, getWidth() - 16 - (slotsScroll() ? slotScrollBarWidth + 2 : 0), slotHeight - 3 };
+    return { 8, slotsTop + (slot - first) * slotHeight, getWidth() - 16 - (slotsScroll() ? slotScrollBarWidth + 2 : 0), slotHeight - 1 };
 }
 
 int EffectsPanel::rowCount() const
@@ -7174,7 +7200,7 @@ int EffectsPanel::firstRow() const
 
 juce::Rectangle<int> EffectsPanel::listBounds() const
 {
-    return { 8, slotsTop, getWidth() - 16, flEffectSlots * slotHeight - 3 };
+    return { 8, slotsTop, getWidth() - 16, flEffectSlots * slotHeight - 1 };
 }
 
 juce::Rectangle<int> EffectsPanel::slotScrollBounds() const
@@ -7534,7 +7560,7 @@ void EffectsPanel::paint (juce::Graphics& g)
         {
             const auto armed = engine.isInsertArmed (track);
             const auto a = armBounds().toFloat();
-            theme::fillRoundRect (g, a, radius::sm, armed ? colour::record.withAlpha (0.25f) : hoverInput == 1 ? colour::bg5 : colour::bg3);
+            theme::fillRoundRect (g, a, 0.75f, armed ? colour::record.withAlpha (0.25f) : hoverInput == 1 ? colour::bg5 : colour::bg3);
             const auto dot = a.withSizeKeepingCentre (11.0f, 11.0f);
             g.setColour (armed ? colour::record : colour::bg0);
             g.fillEllipse (dot);
@@ -7553,9 +7579,9 @@ void EffectsPanel::paint (juce::Graphics& g)
         // (issue #371): an insert that other inserts route into records their audio too, so only "nothing feeds it" (or
         // "External input only") warns
         const auto armedNoInput = engine.isInsertArmed (track) && takes::armedRecordsNothing (song, track);
-        theme::fillRoundRect (g, box, radius::sm, hoverInput == 2 ? colour::bg4 : colour::bg3);
+        theme::fillRoundRect (g, box, 0.75f, hoverInput == 2 ? colour::bg4 : colour::bg3);
         g.setColour (armedNoInput ? colour::record : hoverInput == 2 ? colour::borderStrong : colour::border);
-        g.drawRoundedRectangle (box.reduced (0.5f), radius::sm, 1.0f);
+        g.drawRoundedRectangle (box.reduced (0.5f), 0.75f, 1.0f);
 
         // the level, as a thin bar along the bottom of the box (left over right)
         if (mt.inputChannel >= 0)
@@ -7588,7 +7614,7 @@ void EffectsPanel::paint (juce::Graphics& g)
     {
         const auto on = mixerops::effectsOn (song, track); // (round 190to: FL's per-insert switch)
         const auto r = fxSwitchBounds().toFloat();
-        theme::fillRoundRect (g, r, radius::sm, on ? colour::bg5 : colour::bg0);
+        theme::fillRoundRect (g, r, 0.75f, on ? colour::bg5 : colour::bg0);
         g.setColour (muteLed (! on));
         g.fillEllipse (r.withWidth (r.getHeight()).reduced (6.0f).translated (3.0f, 0.0f));
         g.setColour (on ? colour::textPrimary : colour::textDisabled);
@@ -7607,13 +7633,14 @@ void EffectsPanel::paint (juce::Graphics& g)
         const auto filled = i >= 0;
         const auto isSelected = i == selectedSlot && filled;
         const auto slotHovered = row == hoverSlot && dragSlot < 0;
-        theme::fillRoundRect (g, r.toFloat(), radius::sm, isSelected ? colour::bg5 : filled ? (slotHovered ? colour::bg4 : colour::bg3) : (slotHovered ? colour::bg3 : colour::bg2.brighter (0.03f)));
+        theme::fillRoundRect (g, r.toFloat(), 0.75f, isSelected ? colour::bg5 : filled ? (slotHovered ? colour::bg4 : colour::bg3) : (slotHovered ? colour::bg3 : colour::bg2.brighter (0.03f)));
         g.setColour (slotHovered ? colour::borderStrong : colour::border);
-        g.drawRoundedRectangle (r.toFloat().reduced (0.5f), radius::sm, 1.0f);
+        g.drawRect (r, 1);
 
         if (isSelected)
         {
-            theme::fillRoundRect (g, r.toFloat().withWidth (3.0f).reduced (0.0f, 3.0f), 1.5f, colour::accent);
+            g.setColour (colour::accent);
+            g.fillRect (r.withWidth (2));
         }
 
         {
@@ -7742,7 +7769,7 @@ void EffectsPanel::paint (juce::Graphics& g)
     if (dragSlot >= 0 && dropSlot >= 0 && dropSlot != rowOf (dragSlot)) // where the dragged slot lands (FL: swaps with
     {                                                                       // the effect there, or takes the empty slot)
         g.setColour (colour::accent);
-        g.drawRoundedRectangle (slotBounds (dropSlot).toFloat().reduced (0.5f), radius::sm, 2.0f);
+        g.drawRoundedRectangle (slotBounds (dropSlot).toFloat().reduced (0.5f), 0.75f, 2.0f);
     }
 
     if (selectedSlot < 0 || selectedSlot >= (int) s->size())
@@ -7751,7 +7778,7 @@ void EffectsPanel::paint (juce::Graphics& g)
     const auto& slot = (*s)[(std::size_t) selectedSlot];
 
     auto drawButton = [&g] (juce::Rectangle<int> button, const juce::String& text, Icon icon) {
-        theme::fillRoundRect (g, button.toFloat(), radius::md, colour::bg4);
+        theme::fillRoundRect (g, button.toFloat(), 1.0f, colour::bg4);
         const auto f = juce::Font (font (type::body));
         const auto textWidth = juce::GlyphArrangement::getStringWidth (f, text);
         auto content = button.toFloat().withSizeKeepingCentre (juce::jmin ((float) button.getWidth() - 12.0f, textWidth + 22.0f), (float) button.getHeight());
@@ -7850,7 +7877,7 @@ void EffectsPanel::paint (juce::Graphics& g)
     {
         const auto b = editorButtonBounds().toFloat();
         const auto hover = getMouseXYRelative().toFloat();
-        theme::fillRoundRect (g, b, radius::md, b.contains (hover) ? colour::bg5 : colour::bg4);
+        theme::fillRoundRect (g, b, 1.0f, b.contains (hover) ? colour::bg5 : colour::bg4);
         icons::draw (g, Icon::plugin, b.withWidth (22.0f).withSizeKeepingCentre (13.0f, 13.0f).translated (4.0f, 0.0f), colour::textSecondary);
         g.setColour (colour::textPrimary);
         g.setFont (font (type::small));
@@ -7901,7 +7928,7 @@ void EffectsPanel::paint (juce::Graphics& g)
     {
         const auto st = vocoderState (slot);
         const auto area = bandLevelsBounds().toFloat();
-        theme::fillRoundRect (g, area, radius::sm, colour::bg0);
+        theme::fillRoundRect (g, area, 0.75f, colour::bg0);
         const auto w = area.getWidth() / (float) st.bands;
         const auto unity = area.getBottom() - area.getHeight() / maxBandLevel;
         for (int k = 0; k < st.bands; ++k)
@@ -7921,7 +7948,7 @@ void EffectsPanel::paint (juce::Graphics& g)
     if (gate) // 32 steps = 1 bar of 4 beats
     {
         const auto area = gateStepsBounds().toFloat();
-        theme::fillRoundRect (g, area, radius::sm, colour::bg0);
+        theme::fillRoundRect (g, area, 0.75f, colour::bg0);
         const auto w = area.getWidth() / 32.0f;
         for (int i = 0; i < 32; ++i)
         {
@@ -9153,11 +9180,11 @@ void EffectsPanel::paintSidechainButton (juce::Graphics& g, const EffectSlot& sl
         return;
     const auto source = pluginheader::sidechainSourceText (engine.getSong(), slot);
     const auto hover = b.contains (getMouseXYRelative().toFloat());
-    theme::fillRoundRect (g, b, radius::md, hover ? colour::bg5 : colour::bg4);
+    theme::fillRoundRect (g, b, 1.0f, hover ? colour::bg5 : colour::bg4);
     if (source.isNotEmpty()) // linked: the accent edge, as a lit route
     {
         g.setColour (colour::accent.withAlpha (0.8f));
-        g.drawRoundedRectangle (b.reduced (0.5f), radius::md, 1.0f);
+        g.drawRoundedRectangle (b.reduced (0.5f), 1.0f, 1.0f);
     }
     icons::draw (g, Icon::link, b.withWidth (22.0f).withSizeKeepingCentre (13.0f, 13.0f).translated (4.0f, 0.0f),
                  source.isNotEmpty() ? colour::accent : colour::textSecondary);
@@ -10158,9 +10185,9 @@ void MixerLayoutBox::paint (juce::Graphics& g)
     using namespace theme;
     const auto hot = isMouseOverOrDragging();
     auto box = getLocalBounds().toFloat().reduced (1.0f, 2.0f);
-    theme::fillRoundRect (g, box, radius::sm, hot ? colour::bg4 : colour::bg2);
+    theme::fillRoundRect (g, box, 0.75f, hot ? colour::bg4 : colour::bg2);
     g.setColour (hot ? colour::borderStrong : colour::border);
-    g.drawRoundedRectangle (box.reduced (0.5f), radius::sm, 1.0f);
+    g.drawRoundedRectangle (box.reduced (0.5f), 0.75f, 1.0f);
     // round 170e: the strips icon names what the box is (it showed only "Wide")
     icons::draw (g, Icon::mixer, box.withWidth (24.0f).withSizeKeepingCentre (14.0f, 14.0f), hot ? colour::textPrimary : colour::textSecondary);
     g.setColour (colour::accent);
@@ -10211,14 +10238,14 @@ void MixerSwitchChips::paint (juce::Graphics& g)
         if (look == Look::lit) // (S in the strips' solo colour; M in the meters' amber: something is silenced)
         {
             const auto fill = solo ? colour::accent : colour::meterMid;
-            theme::fillRoundRect (g, chip, radius::sm, hot ? fill.brighter (0.2f) : fill);
+            theme::fillRoundRect (g, chip, 0.75f, hot ? fill.brighter (0.2f) : fill);
             g.setColour (solo ? colour::onAccent : colour::bg0);
         }
         else // restore: outlined
         {
-            theme::fillRoundRect (g, chip, radius::sm, hot ? colour::bg4 : colour::bg2);
+            theme::fillRoundRect (g, chip, 0.75f, hot ? colour::bg4 : colour::bg2);
             g.setColour (hot ? colour::textPrimary : colour::textSecondary);
-            g.drawRoundedRectangle (chip.reduced (0.5f), radius::sm, 1.0f);
+            g.drawRoundedRectangle (chip.reduced (0.5f), 0.75f, 1.0f);
         }
         g.setFont (font (type::caption, true));
         textcache::drawText (g, solo ? "S" : "M", chip.toNearestInt(), juce::Justification::centred);

@@ -1572,24 +1572,19 @@ void MainComponent::paint (juce::Graphics& g)
                 // raised (the default's wells are sunk): a lighter face, a control outline and a faint top light
                 const auto frame = r.toFloat().reduced (1.0f, 3.0f);
                 g.setColour (colour::bg4.withAlpha (0.45f));
-                g.fillRoundedRectangle (frame, radius::lg);
+                g.fillRoundedRectangle (frame, 1.0f);
                 g.setColour (colour::borderStrong);
-                g.drawRoundedRectangle (frame.reduced (0.5f), radius::lg, 1.0f);
+                g.drawRoundedRectangle (frame.reduced (0.5f), 1.0f, 1.0f);
                 g.setColour (juce::Colours::white.withAlpha (0.05f));
-                g.fillRect (frame.reduced (radius::lg, 0.0f).withHeight (1.0f).translated (0.0f, 1.0f));
+                g.fillRect (frame.reduced (1.0f, 0.0f).withHeight (1.0f).translated (0.0f, 1.0f));
             }
     }
-    else if (toolbarLayout.separators) // (the toolbar menu's "Separators")
+    else if (toolbarLayout.separators)
     {
-        for (const auto& r : panelBounds)
-            if (! r.isEmpty())
-            {
-                const auto well = r.toFloat().reduced (1.0f, 2.0f);
-                g.setColour (colour::bg1.withAlpha (0.55f));
-                g.fillRoundedRectangle (well, radius::lg);
-                g.setColour (colour::border);
-                g.drawRoundedRectangle (well.reduced (0.5f), radius::lg, 1.0f);
-            }
+        // One continuous console. Only readouts and the transport need a recess.
+        g.setColour (colour::bg1);
+        for (auto x : dividers)
+            g.fillRect (x, bar.getY() + 4, 1, juce::jmax (0, bar.getHeight() - pinRowHeight - 8));
     }
     else
     {
@@ -1607,25 +1602,25 @@ void MainComponent::paint (juce::Graphics& g)
     if (! modeArea.isEmpty())
     {
         g.setColour (colour::bg2);
-        g.fillRoundedRectangle (modeArea.toFloat(), radius::lg);
+        g.fillRoundedRectangle (modeArea.toFloat(), 1.0f);
         g.setColour (colour::borderStrong);
-        g.drawRoundedRectangle (modeArea.toFloat().reduced (0.5f), radius::lg, 1.0f);
+        g.drawRoundedRectangle (modeArea.toFloat().reduced (0.5f), 1.0f, 1.0f);
     }
 
     // play, stop and record share one quiet well
     if (! transportArea.isEmpty())
     {
         g.setColour (colour::bg0);
-        g.fillRoundedRectangle (transportArea.toFloat(), radius::lg);
+        g.fillRoundedRectangle (transportArea.toFloat(), 1.0f);
         g.setColour (colour::borderStrong);
-        g.drawRoundedRectangle (transportArea.toFloat().reduced (0.5f), radius::lg, 1.0f);
+        g.drawRoundedRectangle (transportArea.toFloat().reduced (0.5f), 1.0f, 1.0f);
     }
 
     // the hint bar sits in an inset well under the menu
     if (! hintBar.getBounds().isEmpty())
     {
         g.setColour (colour::bg1);
-        g.fillRoundedRectangle (hintBar.getBounds().toFloat(), radius::md);
+        g.fillRoundedRectangle (hintBar.getBounds().toFloat(), 1.0f);
     }
 
     // the project name, beside the menus (FL's title/hint panel: the title above the hint bar)

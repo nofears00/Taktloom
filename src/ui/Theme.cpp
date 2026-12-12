@@ -558,12 +558,12 @@ static void drawTaktloomStep (juce::Graphics& g, juce::Rectangle<float> box, juc
 {
     // The recess, face and light pipe share one tile for cached and live steps.
     g.setColour (colour::bg0.darker (0.45f));
-    g.fillRoundedRectangle (box, 2.5f);
+    g.fillRect (box);
     const auto face = box.reduced (1.0f);
     const auto base = lit ? fill : fill.interpolatedWith (colour::textSecondary, 0.13f);
     g.setGradientFill (juce::ColourGradient (base.brighter (0.14f), face.getX(), face.getY(),
                                              base.darker (0.14f), face.getX(), face.getBottom(), false));
-    g.fillRoundedRectangle (face, 1.8f);
+    g.fillRect (face);
     const auto strip = face.reduced (2.0f, 0.0f).withHeight (1.0f);
     g.setColour (juce::Colours::white.withAlpha (lit ? 0.52f : 0.16f));
     g.fillRect (strip);
@@ -738,7 +738,12 @@ void fillRoundRect (juce::Graphics& g, juce::Rectangle<float> r, float corner, j
     g.setColour (colour);
     if (r.isEmpty() || ! g.clipRegionIntersects (r.getSmallestIntegerContainer()))
         return;
-    if (! tilesForPrimitives() || corner <= 0.0f)
+    if (corner <= 0.0f)
+    {
+        g.fillRect (r);
+        return;
+    }
+    if (! tilesForPrimitives())
     {
         g.fillRoundedRectangle (r, corner);
         return;
@@ -1948,7 +1953,7 @@ void LookAndFeel::drawButtonBackground (juce::Graphics& g, juce::Button& button,
 
     const auto flatLeft = button.isConnectedOnLeft(), flatRight = button.isConnectedOnRight();
     juce::Path p;
-    p.addRoundedRectangle (bounds.getX(), bounds.getY(), bounds.getWidth(), bounds.getHeight(), radius::md, radius::md, ! flatLeft,
+    p.addRoundedRectangle (bounds.getX(), bounds.getY(), bounds.getWidth(), bounds.getHeight(), 1.0f, 1.0f, ! flatLeft,
                            ! flatRight, ! flatLeft, ! flatRight);
     g.setColour (base);
     g.fillPath (p);
@@ -1957,7 +1962,7 @@ void LookAndFeel::drawButtonBackground (juce::Graphics& g, juce::Button& button,
         // 1 px outline (round 190je, FW idea 6): the fill alone reads 1.1:1 on the panels
         // (on the pixel centres: `bounds` is the button inset by half a pixel, so the line covers exactly its edge pixels)
         juce::Path rim;
-        rim.addRoundedRectangle (bounds.getX(), bounds.getY(), bounds.getWidth(), bounds.getHeight(), radius::md, radius::md, ! flatLeft, ! flatRight,
+        rim.addRoundedRectangle (bounds.getX(), bounds.getY(), bounds.getWidth(), bounds.getHeight(), 1.0f, 1.0f, ! flatLeft, ! flatRight,
                                  ! flatLeft, ! flatRight);
         g.setColour (edge);
         g.strokePath (rim, juce::PathStrokeType (1.0f));
@@ -2183,14 +2188,14 @@ void LookAndFeel::drawComboBox (juce::Graphics& g, int width, int height, bool, 
     const auto own = box.findColour (juce::ComboBox::backgroundColourId);
     // LYNX's own box (bg4) follows the button rule (round 190je): bg5 under the mouse, a 1 px outline at 3:1
     const auto look = buttonColours (themes::ButtonKind::secondary, false, hover ? 1.0f : 0.0f, false, box.isEnabled());
-    fillRounded (g, bounds, radius::md, own == bg4 ? look.fill : hover ? bg5 : own);
+    fillRounded (g, bounds, 1.0f, own == bg4 ? look.fill : hover ? bg5 : own);
 
     if ((box.hasKeyboardFocus (true) || box.getProperties().contains ("lynxSnapshotFocus")) && box.getWantsKeyboardFocus())
-        outlineRounded (g, bounds, radius::md, accent.withAlpha (0.7f));
+        outlineRounded (g, bounds, 1.0f, accent.withAlpha (0.7f));
     else if (const auto rim = box.findColour (juce::ComboBox::outlineColourId); ! rim.isTransparent() && rim != borderStrong)
-        outlineRounded (g, bounds, radius::md, rim);
+        outlineRounded (g, bounds, 1.0f, rim);
     else if (own == bg4 || rim == borderStrong) // (Settings' boxes asked for borderStrong, 1.4:1: the 3:1 outline)
-        outlineRounded (g, bounds.expanded (0.5f), radius::md, look.edge); // (expanded: the helper insets half a pixel, crisp)
+        outlineRounded (g, bounds.expanded (0.5f), 1.0f, look.edge); // (expanded: the helper insets half a pixel, crisp)
 
     const auto arrowSize = juce::jmin (14.0f, (float) height * 0.6f);
     const auto arrowArea = juce::Rectangle<float> ((float) width - arrowSize - 7.0f, ((float) height - arrowSize) * 0.5f, arrowSize, arrowSize);

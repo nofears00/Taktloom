@@ -1361,14 +1361,14 @@ void ChannelRackComponent::paint (juce::Graphics& g)
                     auto plate = hovered (Area::name) ? bg5 : bg4;
                     const auto own = channel.colour != 0 ? theme::tame (juce::Colour (channel.colour)) : bg6.brighter (0.2f);
                     if (channel.colour != 0)
-                        plate = plate.interpolatedWith (own, row == primary ? 0.43f : 0.25f);
+                        plate = plate.interpolatedWith (own, row == primary ? 0.24f : 0.10f);
                     if (channel.muted)
                         plate = plate.interpolatedWith (bg2, 0.5f);
                     g.setColour (bg0);
-                    g.fillRoundedRectangle (nameArea.expanded (1.0f), theme::radius::sm);
-                    g.setGradientFill (juce::ColourGradient (plate.brighter (0.10f), nameArea.getX(), nameArea.getY(),
-                                                             plate.darker (0.12f), nameArea.getX(), nameArea.getBottom(), false));
-                    g.fillRoundedRectangle (nameArea, theme::radius::sm);
+                    g.fillRoundedRectangle (nameArea.expanded (1.0f), 1.0f);
+                    g.setGradientFill (juce::ColourGradient (plate.brighter (0.05f), nameArea.getX(), nameArea.getY(),
+                                                             plate.darker (0.06f), nameArea.getX(), nameArea.getBottom(), false));
+                    g.fillRoundedRectangle (nameArea, 1.0f);
                     theme::fillRoundRect (g, nameArea.withWidth (3.0f).reduced (0.0f, 3.0f).translated (3.0f, 0.0f), 1.5f,
                                           channel.muted ? own.withMultipliedAlpha (0.5f) : own);
                 }
@@ -1379,13 +1379,13 @@ void ChannelRackComponent::paint (juce::Graphics& g)
                         fill = fill.withMultipliedSaturation (0.45f).withMultipliedBrightness (0.7f);
                     if (hovered (Area::name))
                         fill = fill.brighter (0.12f);
-                    theme::fillPlate (g, nameArea, theme::radius::sm, fill.withMultipliedBrightness (1.06f), fill.withMultipliedBrightness (0.94f));
+                    theme::fillPlate (g, nameArea, 1.0f, fill.withMultipliedBrightness (1.06f), fill.withMultipliedBrightness (0.94f));
                 }
 
                 if (row == primary) // the focused channel: a light outline (the selector beside it shows the selection)
                 {
                     g.setColour (theme::soft() ? accent.withAlpha (0.8f) : textPrimary);
-                    g.drawRoundedRectangle (nameArea.reduced (0.5f), theme::radius::sm, 1.0f);
+                    g.drawRoundedRectangle (nameArea.reduced (0.5f), 1.0f, 1.0f);
                 }
 
                 const auto locked = ! channel.receiveFrom.empty();
@@ -1499,7 +1499,7 @@ void ChannelRackComponent::paint (juce::Graphics& g)
             if (g.clipRegionIntersects (addArea.getSmallestIntegerContainer().expanded (1)) || ! ui::paintSavings()) // (round 190ge: a playhead frame repaints the steps only)
             {
                 const auto addHovered = hoverArea == Area::addRow;
-                theme::fillRoundRect (g, addArea.reduced (0.0f, 2.0f), theme::radius::sm, addHovered ? bg5 : bg1);
+                theme::fillRoundRect (g, addArea.reduced (0.0f, 2.0f), 1.0f, addHovered ? bg5 : bg1);
                 g.setColour (addHovered ? accent : textSecondary);
                 const auto centre = addArea.getCentre();
                 g.fillRect (centre.x - 5.0f, centre.y - 0.75f, 10.0f, 1.5f);
@@ -1866,7 +1866,7 @@ void ChannelRackComponent::paintAutomationButton (juce::Graphics& g, int a, int 
         auto plate = hoverArea == Area::autoName && hoverRow == a ? bg5 : bg4;
         if (automation.colour != 0)
             plate = plate.interpolatedWith (own, 0.32f);
-        theme::fillRoundRect (g, nameArea, theme::radius::sm, plate);
+        theme::fillRoundRect (g, nameArea, 1.0f, plate);
         theme::fillRoundRect (g, nameArea.withWidth (3.0f).reduced (0.0f, 3.0f).translated (3.0f, 0.0f), 1.5f, own);
     }
     else if (rest)

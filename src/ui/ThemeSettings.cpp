@@ -26,9 +26,9 @@ themes::Spec defaultTheme()
     if (brand::isTaktloom)
     {
         spec.name = brand::name;
-        spec.background = 0xff293238;
-        spec.accent = 0xffa0e680;
-        spec.workspace = 0xff1a2126;
+        spec.background = 0xff232526;
+        spec.accent = 0xffe6b365;
+        spec.workspace = 0xff161819;
         spec.soft = true;
     }
     return spec;
@@ -126,13 +126,15 @@ juce::ChangeBroadcaster& changes()
 void applyDrawingDots (const themes::Spec& spec)
 {
     using namespace theme;
-    static const auto info = colour::info, meterLow = colour::meterLow, audioClip = colour::audioClip; // (the built-in ones)
+    static const auto info = colour::info, meterLow = colour::meterLow, audioClip = colour::audioClip, led = colour::ledOn; // (the built-in ones)
     const auto dot = [&spec] (themes::Dot d, juce::Colour fallback) {
         const auto c = spec.dots[(std::size_t) d];
         return c != 0 ? juce::Colour (c | 0xff000000u) : fallback;
     };
     colour::info = dot (themes::Dot::option, info);
-    colour::meterLow = dot (themes::Dot::meters, meterLow);
+    const auto studio = spec == defaultTheme();
+    colour::ledOn = studio ? juce::Colour (0xff95bf91) : led;
+    colour::meterLow = dot (themes::Dot::meters, studio ? colour::ledOn : meterLow);
     colour::audioClip = dot (themes::Dot::waves, audioClip);
     colour::stepOn = theme::stepOn = dot (themes::Dot::steps, colour::accent);
     colour::selection = dot (themes::Dot::selection, colour::accent);

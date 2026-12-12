@@ -295,14 +295,6 @@ Icon categoryIcon (Category c)
     return Icon::folder;
 }
 
-// Each top-level folder has its own colour (FL colours its Browser's folders by kind; LYNX uses its own set).
-juce::Colour rootColour (int index)
-{
-    static const juce::Colour colours[] = { juce::Colour (0xff6ea8fe), juce::Colour (0xff3ddc84), juce::Colour (0xffe58fd0),
-                                            juce::Colour (0xffb39ddb), juce::Colour (0xffb39ddb), juce::Colour (0xfff5b942),
-                                            juce::Colour (0xff4cc9c0), juce::Colour (0xfff2a65a), juce::Colour (0xff9fb7d0) };
-    return index >= 0 && index < (int) std::size (colours) ? colours[index] : juce::Colour (0xff8fd18c);
-}
 } // namespace
 
 namespace
@@ -5693,7 +5685,7 @@ void BrowserComponent::rebuildTree()
     {
         if (const auto folder = userTemplatesFolder(); folder.isDirectory())
         {
-            auto n = FileTree::makeFolder (folder, tr ("Templates"), rootColour (99));
+            auto n = FileTree::makeFolder (folder, tr ("Templates"), juce::Colours::transparentBlack);
             n->expanded = true;
             top.push_back (std::move (n));
         }
@@ -5706,8 +5698,8 @@ void BrowserComponent::rebuildTree()
             if (const auto merged = withMerged ({ allRoots[i] });
                 std::all_of (merged.begin(), merged.end(), [this] (const juce::File& f) { return filterHides (f); }))
                 continue; // nothing in it is listed under the content filter (round 164)
-            // the FL folders keep their colour by position; the user's own folders share one
-            auto colour = rootColour (i < 9 ? i : 99);
+            // Inherit the active theme. Only explicit folder tags carry colour.
+            const auto colour = juce::Colours::transparentBlack;
             auto n = FileTree::makeFolder (allRoots[i], allRootNames[i], colour);
             n->also = mergedInto (allRoots[i]);
             if (allRootKinds[(std::size_t) i] == browserview::RootKind::flMidi)

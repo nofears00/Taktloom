@@ -66,11 +66,6 @@ Shape make (Icon icon)
         st.addPath (p.createPathWithRoundedCorners (1.2f));
     };
 
-    // a window outline with a title band (view icons)
-    auto window = [&st] {
-        roundRect (st, 3.5f, 4.5f, 17.0f, 15.0f, 2.0f);
-    };
-
     // a horseshoe magnet with solid poles, opening downwards (the way FL users know the snap), scaled by `k` and moved
     // by (dx, dy) (snap icons)
     auto magnet = [&st, &fi] (float k, float dx, float dy) {
@@ -99,18 +94,14 @@ Shape make (Icon icon)
 
         // --- transport (solid) ---
         case Icon::play:
-        {
-            juce::Path tri;
-            tri.addTriangle (7.0f, 4.5f, 7.0f, 19.5f, 19.5f, 12.0f);
-            fi = tri.createPathWithRoundedCorners (2.0f);
+            fi.addTriangle (6.0f, 3.0f, 6.0f, 21.0f, 21.0f, 12.0f);
             break;
-        }
         case Icon::pause:
-            fi.addRoundedRectangle (6.0f, 5.0f, 4.5f, 14.0f, 1.25f);
-            fi.addRoundedRectangle (13.5f, 5.0f, 4.5f, 14.0f, 1.25f);
+            fi.addRectangle (5.0f, 4.0f, 5.0f, 16.0f);
+            fi.addRectangle (14.0f, 4.0f, 5.0f, 16.0f);
             break;
         case Icon::stop:
-            fi.addRoundedRectangle (5.5f, 5.5f, 13.0f, 13.0f, 2.25f);
+            fi.addRectangle (5.0f, 5.0f, 14.0f, 14.0f);
             break;
         case Icon::record:
             fi.addEllipse (5.0f, 5.0f, 14.0f, 14.0f);
@@ -153,16 +144,17 @@ Shape make (Icon icon)
             break;
 
         // --- modes ---
-        case Icon::pattern: // a 2x2 block of steps, one lit
-            roundRect (st, 4.0f, 4.0f, 6.5f, 6.5f, 1.5f);
-            roundRect (st, 4.0f, 13.5f, 6.5f, 6.5f, 1.5f);
-            roundRect (st, 13.5f, 13.5f, 6.5f, 6.5f, 1.5f);
-            fi.addRoundedRectangle (12.75f, 3.25f, 8.0f, 8.0f, 2.0f);
+        case Icon::pattern:
+            for (int i = 0; i < 4; ++i)
+            {
+                const auto x = 3.0f + 5.0f * (float) i;
+                fi.addRectangle (x, 6.0f, 3.0f, i == 0 || i == 2 ? 12.0f : 7.0f);
+            }
             break;
-        case Icon::song: // clips staggered along three lanes
-            fi.addRoundedRectangle (3.5f, 4.5f, 9.0f, 4.0f, 1.25f);
-            fi.addRoundedRectangle (9.0f, 10.0f, 11.5f, 4.0f, 1.25f);
-            fi.addRoundedRectangle (5.5f, 15.5f, 8.0f, 4.0f, 1.25f);
+        case Icon::song:
+            fi.addRectangle (3.0f, 4.0f, 9.0f, 4.0f);
+            fi.addRectangle (9.0f, 10.0f, 12.0f, 4.0f);
+            fi.addRectangle (5.0f, 16.0f, 8.0f, 4.0f);
             break;
         case Icon::metronome:
         {
@@ -188,7 +180,7 @@ Shape make (Icon icon)
         {
             juce::Path f;
             polyline (f, { { 3.5f, 5.5f }, { 9.0f, 5.5f }, { 11.0f, 7.5f }, { 20.5f, 7.5f }, { 20.5f, 18.5f }, { 3.5f, 18.5f } }, true);
-            st.addPath (f.createPathWithRoundedCorners (1.75f));
+            st.addPath (f);
             break;
         }
         case Icon::open: // a folder with its front flap tipped open
@@ -244,51 +236,44 @@ Shape make (Icon icon)
         }
 
         // --- views (the window buttons) ---
-        case Icon::playlist: // clips on lanes inside a window
-            window();
-            fi.addRoundedRectangle (6.0f, 7.5f, 6.5f, 2.5f, 0.75f);
-            fi.addRoundedRectangle (10.5f, 11.0f, 7.5f, 2.5f, 0.75f);
-            fi.addRoundedRectangle (6.0f, 14.5f, 4.5f, 2.5f, 0.75f);
-            fi.addRoundedRectangle (12.5f, 14.5f, 5.5f, 2.5f, 0.75f);
+        // Silhouettes remain distinct at the smallest toolbar size.
+        case Icon::playlist:
+            fi.addRectangle (3.0f, 4.0f, 2.0f, 16.0f);
+            fi.addRectangle (7.0f, 4.0f, 9.0f, 4.0f);
+            fi.addRectangle (11.0f, 10.0f, 10.0f, 4.0f);
+            fi.addRectangle (7.0f, 16.0f, 6.0f, 4.0f);
+            fi.addRectangle (15.0f, 16.0f, 6.0f, 4.0f);
             break;
-        case Icon::channelRack: // three channels: a name pad and a row of steps each
-            for (int r = 0; r < 3; ++r)
+        case Icon::channelRack:
+            for (int row = 0; row < 3; ++row)
             {
-                const auto y = 4.5f + (float) r * 5.75f;
-                roundRect (st, 3.5f, y, 6.5f, 3.5f, 1.0f);
-                for (int c = 0; c < 3; ++c)
-                {
-                    const auto x = 12.5f + (float) c * 3.0f;
-                    if ((r + c) % 2 == 0)
-                        fi.addRoundedRectangle (x - 0.25f, y - 0.25f, 2.5f, 4.0f, 0.6f);
-                    else
-                        fi.addRoundedRectangle (x + 0.5f, y + 1.25f, 1.0f, 1.0f, 0.3f);
-                }
+                const auto y = 4.0f + 6.0f * (float) row;
+                fi.addRectangle (3.0f, y, 7.0f, 4.0f);
+                for (int step = 0; step < 3; ++step)
+                    fi.addRectangle (12.0f + 3.5f * (float) step, y, 2.0f, 4.0f);
             }
             break;
-        case Icon::pianoRoll: // a keyboard edge and notes
-            window();
-            line (st, 8.0f, 4.5f, 8.0f, 19.5f);
-            line (st, 3.5f, 9.5f, 6.0f, 9.5f);
-            line (st, 3.5f, 14.5f, 6.0f, 14.5f);
-            fi.addRoundedRectangle (10.0f, 7.0f, 4.5f, 2.5f, 0.75f);
-            fi.addRoundedRectangle (13.0f, 10.75f, 5.5f, 2.5f, 0.75f);
-            fi.addRoundedRectangle (10.5f, 14.5f, 4.0f, 2.5f, 0.75f);
+        case Icon::pianoRoll:
+            fi.addRectangle (3.0f, 4.0f, 4.0f, 16.0f);
+            fi.addRectangle (9.0f, 12.0f, 3.0f, 8.0f);
+            fi.addRectangle (14.0f, 12.0f, 3.0f, 8.0f);
+            fi.addRectangle (19.0f, 4.0f, 2.0f, 16.0f);
+            fi.addRectangle (10.0f, 4.0f, 5.0f, 6.0f);
             break;
-        case Icon::mixer: // three faders
+        case Icon::mixer:
             for (int i = 0; i < 3; ++i)
-                line (st, 6.0f + (float) i * 6.0f, 4.0f, 6.0f + (float) i * 6.0f, 20.0f);
-            fi.addRoundedRectangle (3.5f, 12.0f, 5.0f, 3.5f, 1.0f);
-            fi.addRoundedRectangle (9.5f, 6.5f, 5.0f, 3.5f, 1.0f);
-            fi.addRoundedRectangle (15.5f, 14.5f, 5.0f, 3.5f, 1.0f);
+            {
+                const auto x = 5.0f + (float) i * 7.0f;
+                const auto y = i == 0 ? 11.0f : i == 1 ? 6.0f : 14.0f;
+                fi.addRectangle (x - 1.0f, 3.0f, 2.0f, 18.0f);
+                fi.addRectangle (x - 3.0f, y, 6.0f, 4.0f);
+            }
             break;
-        case Icon::browser: // a tree: a folder and two items under it
-            roundRect (st, 3.5f, 4.0f, 6.0f, 5.0f, 1.25f);
-            polyline (st, { { 6.5f, 9.0f }, { 6.5f, 17.5f }, { 10.0f, 17.5f } });
-            line (st, 6.5f, 12.5f, 10.0f, 12.5f);
-            line (st, 12.5f, 6.5f, 20.5f, 6.5f);
-            line (st, 13.0f, 12.5f, 20.5f, 12.5f);
-            line (st, 13.0f, 17.5f, 18.0f, 17.5f);
+        case Icon::browser:
+            fi.addRectangle (3.0f, 4.0f, 5.0f, 16.0f);
+            fi.addRectangle (10.0f, 4.0f, 11.0f, 3.0f);
+            fi.addRectangle (10.0f, 10.0f, 8.0f, 3.0f);
+            fi.addRectangle (10.0f, 16.0f, 10.0f, 3.0f);
             break;
         case Icon::pluginPicker: // a plug
         {
@@ -1484,7 +1469,7 @@ void IconButton::paintFlTile (juce::Graphics& g, bool highlighted, bool down)
         const auto tile = juce::Rectangle<float>::leftTopRightBottom (snap (b.getX() + 0.5f), snap (b.getY() + 0.5f), snap (b.getRight() - 0.5f),
                                                                       snap (b.getBottom() - 0.5f));
         const auto line = std::round (scale) / scale; // one device pixel or more: never a blend
-        const auto r = 4.0f;
+        const auto r = 1.0f;
         // (round 190mh) JUCE's software renderer: the two paths from a cache, filled as its own fillRoundedRectangle and
         // drawRoundedRectangle fill them (LowLevelGraphicsContext's defaults: the same Path, stroked with the context's
         // scale as the extra accuracy, then fillPath with no transform): the same pixels without making them each paint
@@ -1692,7 +1677,7 @@ void IconButton::paintButtonBody (juce::Graphics& g, bool highlighted, bool down
     if (! state.fill.isTransparent() || ! state.edge.isTransparent())
     {
         juce::Path p;
-        p.addRoundedRectangle (bounds.getX(), bounds.getY(), bounds.getWidth(), bounds.getHeight(), radius::md, radius::md,
+        p.addRoundedRectangle (bounds.getX(), bounds.getY(), bounds.getWidth(), bounds.getHeight(), 1.0f, 1.0f,
                                roundLeft, roundRight, roundLeft, roundRight);
         if (! state.fill.isTransparent())
         {
@@ -1702,7 +1687,7 @@ void IconButton::paintButtonBody (juce::Graphics& g, bool highlighted, bool down
         if (! state.edge.isTransparent())
         {
             juce::Path edge; // (on the pixel centres: `bounds` is inset by half a pixel, a crisp 1 px line)
-            edge.addRoundedRectangle (bounds.getX(), bounds.getY(), bounds.getWidth(), bounds.getHeight(), radius::md, radius::md,
+            edge.addRoundedRectangle (bounds.getX(), bounds.getY(), bounds.getWidth(), bounds.getHeight(), 1.0f, 1.0f,
                                       roundLeft, roundRight, roundLeft, roundRight);
             g.setColour (state.edge);
             g.strokePath (edge, juce::PathStrokeType (1.0f));
